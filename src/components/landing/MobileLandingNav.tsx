@@ -136,7 +136,7 @@ export function MobileLandingMenuButton({
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t.nav.menu}
-        className="inline-flex lg:hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gold/60 bg-[#4A1125] text-gold shadow-md active:scale-95 transition-transform cursor-pointer"
+        className="inline-flex lg:hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary text-white shadow-sm active:scale-95 transition-transform cursor-pointer"
       >
         <Menu className="h-5 w-5" />
       </button>

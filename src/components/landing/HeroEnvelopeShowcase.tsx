@@ -67,16 +67,16 @@ export function HeroEnvelopeShowcase() {
         className="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-[radial-gradient(circle_at_60%_20%,rgba(215,182,109,0.28),transparent_58%),radial-gradient(circle_at_20%_85%,rgba(197,45,73,0.28),transparent_55%)] blur-xl"
       />
 
-      <div className="relative rounded-[28px] border border-gold/35 bg-[#360B1B]/90 backdrop-blur-xl p-5 sm:p-7 shadow-[0_24px_80px_rgba(12,2,6,0.55)]">
-        <div className="flex items-center justify-between pb-4 mb-5 border-b border-white/10">
+      <div className="relative rounded-[28px] border border-gold/45 bg-white/90 backdrop-blur-xl p-5 sm:p-7 shadow-[0_24px_70px_rgba(123,23,56,0.14)]">
+        <div className="flex items-center justify-between pb-4 mb-5 border-b border-border">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-gold animate-pulse" />
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gold/90">
+            <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
               {env.demoBadge}
             </span>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/8 px-2.5 py-1 text-[11px] font-medium text-white/80 border border-white/12">
-            <Lock className="h-3 w-3 text-gold" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-2.5 py-1 text-[11px] font-semibold text-primary-deep border border-gold/40">
+            <Lock className="h-3 w-3 text-gold-dark" />
             Zero-Knowledge
           </span>
         </div>
@@ -221,11 +221,11 @@ export function HeroEnvelopeShowcase() {
 
         <div className="mt-4 grid grid-cols-3 gap-2.5 text-center">
           {stripItems.map((item, idx) => (
-            <div key={item.sub} className="rounded-xl bg-white/6 border border-white/10 p-3">
-              <div className={`text-sm font-bold tabular-nums ${idx === 1 ? "text-white" : "text-gold"}`}>
+            <div key={item.sub} className="rounded-xl bg-background border border-border p-3">
+              <div className={`text-sm font-bold tabular-nums ${idx === 1 ? "text-primary" : "text-gold-dark"}`}>
                 {item.top}
               </div>
-              <div className="text-[10px] text-white/70">{item.sub}</div>
+              <div className="text-[10px] font-medium text-muted">{item.sub}</div>
             </div>
           ))}
         </div>

@@ -141,73 +141,84 @@ export default async function HomePage() {
         }}
       />
 
-      {/* HERO STAGE */}
-      <div className="relative overflow-x-clip bg-gradient-to-b from-[#240611] via-[#3E0D1F] to-[#541329] text-white">
+      {/* LUMINOUS WARM HERO STAGE WITH SOFT BACKGROUND PHOTOGRAPHY */}
+      <div className="relative overflow-x-clip bg-gradient-to-br from-[#FFFDF9] via-[#FDF4E9] to-[#F6E4D8] text-foreground">
+        {/* Soft Editorial Background Photography Layer */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, #D7B66D 1px, transparent 1px), linear-gradient(to bottom, #D7B66D 1px, transparent 1px)",
-            backgroundSize: "64px 64px",
-          }}
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="https://images.unsplash.com/photo-1758691737584-a8f17fb34475?auto=format&fit=crop&w=1600&q=80"
+            alt=""
+            className="h-full w-full object-cover opacity-[0.13] scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#FFFDF9]/95 via-[#FDF4E9]/82 to-[#F7E6D8]/70" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#FFFDF9]/75 via-transparent to-[#FAF6EF]" />
+        </div>
+
+        {/* Soft Champagne & Rose Sunlight Halos */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-28 left-1/4 h-[420px] w-[620px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(215,182,109,0.28),transparent_68%)] blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[480px] w-[900px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(215,182,109,0.20),transparent_68%)] blur-2xl"
+          className="pointer-events-none absolute top-24 right-0 h-[380px] w-[520px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(197,45,73,0.12),transparent_68%)] blur-3xl"
         />
 
-        {/* Luxury Glass Top Navigation */}
-        <header className="sticky top-0 z-40 border-b border-gold/15 bg-[#1D050E]/80 backdrop-blur-xl">
+        {/* Airy Frosted-Glass Top Navigation */}
+        <header className="sticky top-0 z-40 border-b border-border/80 bg-white/80 backdrop-blur-xl">
           <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <Link href="/" className="shrink-0">
-              <Logo size="md" showSlogan inverted slogan={t.brand.slogan} />
+              <Logo size="md" showSlogan slogan={t.brand.slogan} />
             </Link>
 
-            <nav className="hidden lg:flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+            <nav className="hidden lg:flex items-center gap-1 rounded-full border border-border bg-surface-muted/75 p-1.5 shadow-2xs">
               <a
                 href="#nasil-calisir"
-                className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium text-white/80 hover:bg-white/10 hover:text-white transition-all"
+                className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium text-foreground/80 hover:bg-white hover:text-primary-deep transition-all"
               >
                 {t.landing.nav.howItWorks}
               </a>
               <a
                 href="#ozellikler"
-                className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium text-white/80 hover:bg-white/10 hover:text-white transition-all"
+                className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium text-foreground/80 hover:bg-white hover:text-primary-deep transition-all"
               >
                 {t.landing.nav.features}
               </a>
               <a
                 href="#paketler"
-                className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium text-white/80 hover:bg-white/10 hover:text-white transition-all"
+                className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium text-foreground/80 hover:bg-white hover:text-primary-deep transition-all"
               >
                 {t.landing.nav.pricing}
               </a>
               <a
                 href="#sss"
-                className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium text-white/80 hover:bg-white/10 hover:text-white transition-all"
+                className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium text-foreground/80 hover:bg-white hover:text-primary-deep transition-all"
               >
                 {t.landing.nav.faq}
               </a>
               <Link
                 href="/ucretsiz-cekilis"
-                className="whitespace-nowrap inline-flex items-center gap-1.5 rounded-full border border-gold/35 bg-gold/12 px-3.5 py-1.5 text-[13px] font-semibold text-gold hover:bg-gold/20 transition-all"
+                className="whitespace-nowrap inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-gold-soft px-3.5 py-1.5 text-[13px] font-semibold text-primary-deep hover:bg-gold/30 transition-all"
               >
-                <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                <Sparkles className="h-3.5 w-3.5 shrink-0 text-gold-dark" />
                 {t.landing.footer.quickDraw}
               </Link>
             </nav>
 
             <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-              <LanguageSwitcher variant="dark" />
+              <LanguageSwitcher variant="light" />
               <span
                 aria-hidden="true"
-                className="hidden md:block h-5 w-px bg-white/15"
+                className="hidden md:block h-5 w-px bg-border-strong"
               />
               {user ? (
                 <Link
                   href={dashboardHref}
-                  className="hidden md:inline-flex whitespace-nowrap items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F3D899] via-gold to-[#C8A14D] px-4.5 py-2 text-[13px] font-bold text-primary-deep hover:brightness-105 transition-all shadow-[0_4px_18px_rgba(215,182,109,0.28)]"
+                  className="hidden md:inline-flex whitespace-nowrap items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-accent px-4.5 py-2 text-[13px] font-bold text-white hover:brightness-105 transition-all shadow-[0_6px_20px_rgba(123,23,56,0.22)]"
                 >
                   {t.landing.nav.goToPanel}
                   <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -216,13 +227,13 @@ export default async function HomePage() {
                 <>
                   <Link
                     href="/giris"
-                    className="hidden md:inline-flex whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-semibold text-white/85 hover:bg-white/10 hover:text-white transition-colors"
+                    className="hidden md:inline-flex whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-semibold text-foreground/85 hover:bg-surface-muted hover:text-primary-deep transition-colors"
                   >
                     {t.landing.nav.login}
                   </Link>
                   <Link
                     href="/kayit"
-                    className="hidden md:inline-flex whitespace-nowrap items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F3D899] via-gold to-[#C8A14D] px-4.5 py-2 text-[13px] font-bold text-primary-deep hover:brightness-105 transition-all shadow-[0_4px_18px_rgba(215,182,109,0.3)]"
+                    className="hidden md:inline-flex whitespace-nowrap items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-accent px-4.5 py-2 text-[13px] font-bold text-white hover:brightness-105 transition-all shadow-[0_6px_20px_rgba(123,23,56,0.22)]"
                   >
                     {t.landing.nav.startFree}
                     <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -241,52 +252,54 @@ export default async function HomePage() {
         <section className="relative z-10 mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:py-24">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/8 px-4 py-1.5 text-xs font-semibold text-gold backdrop-blur-sm">
-                <Sparkles className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-gold/60 bg-white/85 px-4 py-1.5 text-xs font-bold text-primary-deep shadow-2xs backdrop-blur-sm">
+                <Sparkles className="h-3.5 w-3.5 text-gold-dark" />
                 {t.landing.hero.badge}
               </div>
 
-              <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[58px] leading-[1.08]">
+              <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-primary-deep sm:text-5xl lg:text-[58px] leading-[1.08]">
                 {t.landing.hero.titlePrefix}
-                <span className="italic text-gold">{t.landing.hero.titleItalic}</span>
+                <span className="italic bg-gradient-to-r from-primary via-accent to-gold-dark bg-clip-text text-transparent">
+                  {t.landing.hero.titleItalic}
+                </span>
                 {t.landing.hero.titleMid}
-                <span className="underline decoration-gold/60 decoration-2 underline-offset-8">
+                <span className="underline decoration-gold decoration-3 underline-offset-8">
                   {t.landing.hero.titleUnderline}
                 </span>
                 {t.landing.hero.titleSuffix}
               </h1>
 
-              <p className="max-w-xl text-base sm:text-lg text-white/78 leading-relaxed">
+              <p className="max-w-xl text-base sm:text-lg text-foreground/75 leading-relaxed">
                 {t.landing.hero.subtitle}
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3.5 pt-2">
                 <Link
                   href={user ? dashboardHref : "/kayit"}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F3D899] via-gold to-[#C8A14D] px-7 py-3.5 text-sm font-bold text-primary-deep hover:brightness-105 transition-all shadow-[0_10px_30px_rgba(215,182,109,0.32)]"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary via-[#8E1C42] to-accent px-7 py-3.5 text-sm font-bold text-white hover:brightness-105 transition-all shadow-[0_12px_28px_rgba(123,23,56,0.26)]"
                 >
                   {user ? t.landing.hero.ctaAuthed : t.landing.hero.ctaGuest}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <a
                   href="#planlayici"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/8 px-6 py-3.5 text-sm font-semibold text-white hover:bg-white/15 transition-colors backdrop-blur-sm"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-border-strong bg-white/85 px-6 py-3.5 text-sm font-semibold text-primary-deep hover:bg-white transition-colors shadow-2xs backdrop-blur-sm"
                 >
                   {t.landing.hero.ctaPlanner}
                 </a>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-6 border-t border-white/12 text-xs text-white/80">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-6 border-t border-border-strong/60 text-xs font-medium text-foreground/80">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-gold shrink-0" />
+                  <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
                   <span>{t.landing.hero.trust1}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Lock className="h-4 w-4 text-gold shrink-0" />
+                  <Lock className="h-4 w-4 text-primary shrink-0" />
                   <span>{t.landing.hero.trust2}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Users className="h-4 w-4 text-gold shrink-0" />
+                  <Users className="h-4 w-4 text-primary shrink-0" />
                   <span>{t.landing.hero.trust3}</span>
                 </div>
               </div>
@@ -298,7 +311,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
       </div>
 
       {/* EXECUTIVE PROOF METRICS STRIP */}
@@ -515,12 +528,19 @@ export default async function HomePage() {
         <FaqSection />
       </section>
 
-      {/* EXECUTIVE CONVERSION BANNER */}
+      {/* EXECUTIVE CONVERSION BANNER WITH PHOTO BACKDROP */}
       <section className="mx-auto max-w-6xl w-full px-4 pb-18 sm:px-6">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#240611] via-[#4D1126] to-primary p-8 sm:p-12 text-white border border-gold/40 shadow-2xl">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#7B1738] via-[#9E2448] to-[#C88E45] p-8 sm:p-12 text-white border border-gold/50 shadow-2xl">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="https://images.unsplash.com/photo-1512909481869-0eaa1e9817ba?auto=format&fit=crop&w=1400&q=80"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-luminosity"
+          />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-gold/20 blur-3xl"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#6B1532]/90 via-[#8F1F42]/80 to-[#B97B35]/75"
           />
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <div className="max-w-2xl space-y-3">
@@ -562,34 +582,34 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="mt-auto bg-[#240611] text-white border-t border-gold/30 pb-20 md:pb-0">
+      {/* WARM LIGHT FOOTER */}
+      <footer className="mt-auto bg-gradient-to-b from-[#FAF3EA] to-[#F3E6D8] text-foreground border-t border-gold/30 pb-20 md:pb-0">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-8 border-b border-white/10">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-8 border-b border-border-strong/60">
             <div className="space-y-2">
-              <Logo size="md" showSlogan inverted slogan={t.brand.slogan} />
-              <p className="text-xs text-white/65 max-w-md">{t.landing.footer.desc}</p>
+              <Logo size="md" showSlogan slogan={t.brand.slogan} />
+              <p className="text-xs text-muted max-w-md">{t.landing.footer.desc}</p>
             </div>
             <Link
               href={user ? dashboardHref : "/kayit"}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-bold text-primary-deep hover:bg-[#e5c983] transition-colors self-start md:self-auto"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 text-sm font-bold text-white hover:brightness-105 transition-all shadow-md self-start md:self-auto"
             >
               {user ? t.landing.footer.ctaAuthed : t.landing.footer.ctaGuest}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/55">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted">
             <span>
               © {new Date().getFullYear()} Surprillo. {t.landing.footer.rights}
             </span>
             <div className="flex items-center gap-4">
-              <Link href="/ucretsiz-cekilis" className="hover:text-gold">
+              <Link href="/ucretsiz-cekilis" className="hover:text-primary font-medium">
                 {t.landing.footer.quickDraw}
               </Link>
-              <Link href="/kvkk" className="hover:text-gold">
+              <Link href="/kvkk" className="hover:text-primary font-medium">
                 {t.landing.footer.kvkk}
               </Link>
-              <Link href="/gizlilik" className="hover:text-gold">
+              <Link href="/gizlilik" className="hover:text-primary font-medium">
                 {t.landing.footer.privacy}
               </Link>
             </div>
