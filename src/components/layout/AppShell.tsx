@@ -25,6 +25,8 @@ import {
   X,
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { Avatar } from "@/components/ui/avatar";
 import { Breadcrumb, type BreadcrumbItem } from "@/components/ui/breadcrumb";
 import {
@@ -58,20 +60,6 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
-const ROUTE_TITLES: Array<{ match: string; title: string }> = [
-  { match: "/yonetici", title: "Genel Bakış" },
-  { match: "/panel", title: "Çalışan Paneli" },
-  { match: "/etkinlikler/yeni", title: "Yeni Etkinlik" },
-  { match: "/etkinlikler", title: "Etkinlik Merkezi" },
-  { match: "/davetler", title: "Çalışanlar & Davetler" },
-  { match: "/sirket-ayarlari", title: "Şirket Ayarları" },
-  { match: "/abonelik", title: "Abonelik & Planlar" },
-  { match: "/bildirimler", title: "Bildirimler" },
-  { match: "/gecmis", title: "Etkinlik Geçmişi" },
-  { match: "/profil", title: "Profil Ayarları" },
-  { match: "/sistem-yonetimi", title: "Sistem Yönetimi" },
-];
-
 export function AppShell({
   user,
   company,
@@ -81,33 +69,48 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const pathname = usePathname();
+  const { t } = useI18n();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const perms = new Set<Permission>(company?.permissions ?? []);
   const isManager = Boolean(company?.isManager || perms.size > 0);
   const isSysAdmin = user.role === "SYSTEM_ADMIN";
 
+  const localizedRouteTitles: Array<{ match: string; title: string }> = [
+    { match: "/yonetici", title: t.nav.overview },
+    { match: "/panel", title: t.nav.employeePanel },
+    { match: "/etkinlikler/yeni", title: t.nav.createEvent },
+    { match: "/etkinlikler", title: t.nav.eventCenter },
+    { match: "/davetler", title: t.nav.employeesInvites },
+    { match: "/sirket-ayarlari", title: t.nav.companySettings },
+    { match: "/abonelik", title: t.nav.subscription },
+    { match: "/bildirimler", title: t.nav.notifications },
+    { match: "/gecmis", title: t.nav.eventHistory },
+    { match: "/profil", title: t.nav.profile },
+    { match: "/sistem-yonetimi", title: t.nav.superAdmin },
+  ];
+
   const resolvedTitle =
     pageTitle ??
-    ROUTE_TITLES.find((r) => pathname.startsWith(r.match))?.title ??
+    localizedRouteTitles.find((r) => pathname.startsWith(r.match))?.title ??
     "Hediye Ofis";
 
   const primaryNav = [
     ...(isManager
-      ? [{ href: "/yonetici", label: "Genel Bakış", icon: LayoutDashboard }]
+      ? [{ href: "/yonetici", label: t.nav.overview, icon: LayoutDashboard }]
       : []),
-    { href: "/panel", label: "Çalışan Paneli", icon: Gift },
-    { href: "/etkinlikler", label: "Etkinlik Merkezi", icon: CalendarDays },
+    { href: "/panel", label: t.nav.employeePanel, icon: Gift },
+    { href: "/etkinlikler", label: t.nav.eventCenter, icon: CalendarDays },
     ...(perms.has("events.manage")
-      ? [{ href: "/etkinlikler/yeni", label: "Etkinlik Oluştur", icon: Plus }]
+      ? [{ href: "/etkinlikler/yeni", label: t.nav.createEvent, icon: Plus }]
       : []),
     ...(perms.has("members.manage")
-      ? [{ href: "/davetler", label: "Çalışanlar & Davetler", icon: Users }]
+      ? [{ href: "/davetler", label: t.nav.employeesInvites, icon: Users }]
       : []),
-    { href: "/gecmis", label: "Etkinlik Geçmişi", icon: History },
+    { href: "/gecmis", label: t.nav.eventHistory, icon: History },
     {
       href: "/bildirimler",
-      label: "Bildirimler",
+      label: t.nav.notifications,
       icon: Bell,
       badge: unreadNotifications,
     },
@@ -115,27 +118,27 @@ export function AppShell({
 
   const secondaryNav = [
     ...(perms.has("company.manage") || perms.has("departments.manage")
-      ? [{ href: "/sirket-ayarlari", label: "Şirket Ayarları", icon: Settings }]
+      ? [{ href: "/sirket-ayarlari", label: t.nav.companySettings, icon: Settings }]
       : []),
     ...(perms.has("billing.manage")
-      ? [{ href: "/abonelik", label: "Abonelik", icon: CreditCard }]
+      ? [{ href: "/abonelik", label: t.nav.subscription, icon: CreditCard }]
       : []),
-    { href: "/profil", label: "Profilim", icon: User },
+    { href: "/profil", label: t.nav.profile, icon: User },
     ...(isSysAdmin
-      ? [{ href: "/sistem-yonetimi", label: "Süper Admin", icon: ShieldCheck }]
+      ? [{ href: "/sistem-yonetimi", label: t.nav.superAdmin, icon: ShieldCheck }]
       : []),
   ];
 
   const mobileTabs = [
-    { href: isManager ? "/yonetici" : "/panel", label: "Panel", icon: Gift },
-    { href: "/etkinlikler", label: "Etkinlikler", icon: CalendarDays },
+    { href: isManager ? "/yonetici" : "/panel", label: t.nav.mobilePanel, icon: Gift },
+    { href: "/etkinlikler", label: t.nav.mobileEvents, icon: CalendarDays },
     {
       href: "/bildirimler",
-      label: "Bildirim",
+      label: t.nav.mobileNotif,
       icon: Bell,
       badge: unreadNotifications,
     },
-    { href: "/profil", label: "Profil", icon: User },
+    { href: "/profil", label: t.nav.mobileProfile, icon: User },
   ];
 
   const renderNavLinks = (onNavigate?: () => void) => (
@@ -161,7 +164,7 @@ export function AppShell({
                   {company.name}
                 </p>
                 <p className="text-[10px] font-medium text-muted">
-                  {ROLE_LABELS[company.role] ?? company.role}
+                  {t.nav.roles[company.role] ?? ROLE_LABELS[company.role] ?? company.role}
                 </p>
               </div>
             </div>
@@ -170,7 +173,7 @@ export function AppShell({
 
         <div className="space-y-1">
           <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted/80">
-            Menü
+            {t.nav.menu}
           </p>
           {primaryNav.map((item) => {
             const active =
@@ -217,7 +220,7 @@ export function AppShell({
 
         <div className="space-y-1">
           <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted/80">
-            Yönetim & Hesap
+            {t.nav.management}
           </p>
           {secondaryNav.map((item) => {
             const active = pathname === item.href;
@@ -254,7 +257,7 @@ export function AppShell({
           className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-muted hover:bg-error-soft hover:text-error transition-colors cursor-pointer"
         >
           <LogOut className="h-4 w-4" />
-          Güvenli Çıkış Yap
+          {t.nav.logout}
         </button>
       </div>
     </div>
@@ -344,9 +347,10 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <LanguageSwitcher variant="light" />
             <Link
               href="/bildirimler"
-              aria-label="Bildirimler"
+              aria-label={t.nav.notifications}
               className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background text-foreground/80 hover:bg-surface-muted hover:text-primary transition-colors"
             >
               <Bell className="h-4 w-4" />
@@ -386,13 +390,13 @@ export function AppShell({
                 <DropdownMenuItem asChild>
                   <Link href="/profil" className="w-full">
                     <User className="h-3.5 w-3.5 text-muted" />
-                    Profilim
+                    {t.nav.profile}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/bildirimler" className="w-full">
                     <Bell className="h-3.5 w-3.5 text-muted" />
-                    Bildirimler
+                    {t.nav.notifications}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -401,7 +405,7 @@ export function AppShell({
                   className="text-error hover:bg-error-soft hover:text-error"
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  Çıkış Yap
+                  {t.nav.logout}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

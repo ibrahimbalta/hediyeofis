@@ -17,8 +17,9 @@ import { HeroEnvelopeShowcase } from "@/components/landing/HeroEnvelopeShowcase"
 import { CorporatePlanner } from "@/components/landing/CorporatePlanner";
 import { BentoShowcase } from "@/components/landing/BentoShowcase";
 import { FaqSection } from "@/components/landing/FaqSection";
-import { FAQ_ITEMS } from "@/components/landing/faq-data";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { getSessionUser } from "@/lib/session";
+import { getServerI18n } from "@/lib/i18n/server";
 import { isManagerRole } from "@/modules/rbac/permissions";
 import { formatPriceKurus, PLAN_ORDER, PLANS } from "@/modules/billing/plans";
 
@@ -26,8 +27,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+const STEP_ICONS = [Building2, Gift, Heart, Mail];
+
 export default async function HomePage() {
-  const user = await getSessionUser();
+  const [user, { locale, t }] = await Promise.all([
+    getSessionUser(),
+    getServerI18n(),
+  ]);
+
   const primaryRole = user?.memberships[0]?.role;
   const dashboardHref = !user
     ? "/kayit"
@@ -37,43 +44,36 @@ export default async function HomePage() {
         ? "/yonetici"
         : "/panel";
 
-  const steps = [
-    {
-      num: "01",
-      title: "Şirket Alanınızı Açın",
-      desc: "Bir dakikada şirketinizi oluşturun, çalışanlarınızı güvenli davet bağlantısıyla ekleyin.",
-      icon: Building2,
-    },
-    {
-      num: "02",
-      title: "Etkinliği Planlayın",
-      desc: "Bütçe aralığını, katılım son tarihini, yasaklı eşleşmeleri ve teslim gününü belirleyin.",
-      icon: Gift,
-    },
-    {
-      num: "03",
-      title: "Tercihleri Toplayın",
-      desc: "Her çalışan hobilerini ve hediye notunu yalnızca kendi gizli eşleşmesine özel paylaşsın.",
-      icon: Heart,
-    },
-    {
-      num: "04",
-      title: "Gizemli Zarf Sürprizi",
-      desc: "Kriptografik çekilişle herkes eşleşsin; çalışanlar altın mühürlü zarfı konfetiyle açsın.",
-      icon: Mail,
-    },
-  ];
+  const steps = t.landing.steps.items.map((item, idx) => ({
+    ...item,
+    icon: STEP_ICONS[idx] ?? Gift,
+  }));
 
   const plans = PLAN_ORDER.map((tier) => {
     const p = PLANS[tier];
+    const lp = t.landing.pricing.plans[tier];
+    const price =
+      p.priceMonthlyKurus === null
+        ? t.landing.pricing.customOffer
+        : p.priceMonthlyKurus === 0
+          ? t.landing.pricing.freePrice
+          : formatPriceKurus(p.priceMonthlyKurus);
     return {
-      name: p.name,
-      price: formatPriceKurus(p.priceMonthlyKurus),
-      period: p.maxMembers ? `${p.maxMembers} çalışana kadar` : "Sınırsız çalışan",
-      desc: p.tagline,
+      tier,
+      name: lp.name,
+      price,
+      period: p.maxMembers
+        ? `${p.maxMembers} ${t.landing.pricing.upToMembers}`
+        : t.landing.pricing.unlimitedMembers,
+      desc: lp.tagline,
       featured: tier === "PRO",
-      cta: tier === "ENTERPRISE" ? "Kurumsal Hesap Aç" : tier === "FREE" ? "Ücretsiz Başla" : "Hemen Başla",
-      features: p.highlights,
+      cta:
+        tier === "ENTERPRISE"
+          ? t.landing.pricing.ctaEnterprise
+          : tier === "FREE"
+            ? t.landing.pricing.ctaFree
+            : t.landing.pricing.ctaPaid,
+      features: lp.highlights,
     };
   });
 
@@ -83,7 +83,7 @@ export default async function HomePage() {
       "@context": "https://schema.org",
       "@type": "Organization",
       name: "Hediye Ofis",
-      slogan: "Ofiste mutluluk paylaşılır!",
+      slogan: t.brand.slogan,
       url: baseUrl,
     },
     {
@@ -92,18 +92,18 @@ export default async function HomePage() {
       name: "Hediye Ofis",
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
-      inLanguage: "tr",
-      offers: PLAN_ORDER.filter((t) => PLANS[t].priceMonthlyKurus !== null).map((t) => ({
+      inLanguage: locale,
+      offers: PLAN_ORDER.filter((tier) => PLANS[tier].priceMonthlyKurus !== null).map((tier) => ({
         "@type": "Offer",
-        name: PLANS[t].name,
-        price: ((PLANS[t].priceMonthlyKurus ?? 0) / 100).toFixed(2),
+        name: t.landing.pricing.plans[tier].name,
+        price: ((PLANS[tier].priceMonthlyKurus ?? 0) / 100).toFixed(2),
         priceCurrency: "TRY",
       })),
     },
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: FAQ_ITEMS.map((item) => ({
+      mainEntity: t.landing.faq.items.map((item) => ({
         "@type": "Question",
         name: item.q,
         acceptedAnswer: { "@type": "Answer", text: item.a },
@@ -119,11 +119,9 @@ export default async function HomePage() {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      {/* =====================================================================
-          HERO STAGE — DEEP VELVET BURGUNDY & CHAMPAGNE GOLD LUXURY EDITORIAL
-         ===================================================================== */}
+
+      {/* HERO STAGE */}
       <div className="relative overflow-hidden bg-gradient-to-b from-[#240611] via-[#3E0D1F] to-[#541329] text-white">
-        {/* Subtle Architectural Hairline Grid */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-[0.07]"
@@ -133,7 +131,6 @@ export default async function HomePage() {
             backgroundSize: "64px 64px",
           }}
         />
-        {/* Radial Champagne Aurora */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[480px] w-[900px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(215,182,109,0.20),transparent_68%)] blur-2xl"
@@ -141,51 +138,52 @@ export default async function HomePage() {
 
         {/* Glass Top Navigation */}
         <header className="relative z-30 border-b border-white/10 bg-[#240611]/55 backdrop-blur-md">
-          <div className="mx-auto flex h-18 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <div className="mx-auto flex h-18 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
             <Link href="/">
-              <Logo size="md" showSlogan inverted />
+              <Logo size="md" showSlogan inverted slogan={t.brand.slogan} />
             </Link>
 
-            <nav className="hidden md:flex items-center gap-7 text-xs font-semibold uppercase tracking-[0.12em] text-white/75">
+            <nav className="hidden lg:flex items-center gap-6 text-xs font-semibold uppercase tracking-[0.12em] text-white/75">
               <a href="#nasil-calisir" className="hover:text-gold transition-colors">
-                Nasıl Çalışır
+                {t.landing.nav.howItWorks}
               </a>
               <a href="#ozellikler" className="hover:text-gold transition-colors">
-                Özellikler
+                {t.landing.nav.features}
               </a>
               <a href="#paketler" className="hover:text-gold transition-colors">
-                Paketler
+                {t.landing.nav.pricing}
               </a>
               <Link href="/ucretsiz-cekilis" className="text-gold hover:underline">
-                Ücretsiz Çekiliş Yap
+                {t.landing.nav.quickDraw}
               </Link>
               <a href="#sss" className="hover:text-gold transition-colors">
-                SSS
+                {t.landing.nav.faq}
               </a>
             </nav>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
+              <LanguageSwitcher variant="dark" />
               {user ? (
                 <Link
                   href={dashboardHref}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-xs sm:text-sm font-bold text-primary-deep hover:bg-[#e5c983] transition-colors shadow-md"
+                  className="inline-flex items-center gap-2 rounded-xl bg-gold px-3.5 py-2 text-xs sm:text-sm font-bold text-primary-deep hover:bg-[#e5c983] transition-colors shadow-md"
                 >
-                  Panele Git
+                  {t.landing.nav.goToPanel}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               ) : (
                 <>
                   <Link
                     href="/giris"
-                    className="rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-white/85 hover:bg-white/10 transition-colors"
+                    className="hidden sm:inline-flex rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-white/85 hover:bg-white/10 transition-colors"
                   >
-                    Giriş Yap
+                    {t.landing.nav.login}
                   </Link>
                   <Link
                     href="/kayit"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-gold px-4 py-2.5 text-xs sm:text-sm font-bold text-primary-deep hover:bg-[#e5c983] transition-colors shadow-[0_6px_20px_rgba(215,182,109,0.28)]"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-gold px-3.5 py-2 text-xs sm:text-sm font-bold text-primary-deep hover:bg-[#e5c983] transition-colors shadow-[0_6px_20px_rgba(215,182,109,0.28)]"
                   >
-                    Ücretsiz Başla
+                    {t.landing.nav.startFree}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </>
@@ -197,27 +195,24 @@ export default async function HomePage() {
         {/* Hero Split Stage */}
         <section className="relative z-10 mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:py-24">
           <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-            {/* Left Editorial Narrative */}
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/8 px-4 py-1.5 text-xs font-semibold text-gold backdrop-blur-sm">
                 <Sparkles className="h-3.5 w-3.5" />
-                Kurumsal Gizli Hediyeleşme Platformu
+                {t.landing.hero.badge}
               </div>
 
               <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[58px] leading-[1.08]">
-                Şirket içi gizli hediyeleşmenin{" "}
-                <span className="italic text-gold">en zarif</span> ve{" "}
+                {t.landing.hero.titlePrefix}
+                <span className="italic text-gold">{t.landing.hero.titleItalic}</span>
+                {t.landing.hero.titleMid}
                 <span className="underline decoration-gold/60 decoration-2 underline-offset-8">
-                  güvenli
-                </span>{" "}
-                yolu.
+                  {t.landing.hero.titleUnderline}
+                </span>
+                {t.landing.hero.titleSuffix}
               </h1>
 
               <p className="max-w-xl text-base sm:text-lg text-white/78 leading-relaxed">
-                Hediye Ofis ile birkaç dakikada yılbaşı veya ekip hediyeleşme
-                etkinliğinizi kurun. Çalışanlarınızın hediye tercihlerini paylaşmasını
-                sağlayın, kriptografik gizli çekilişi başlatın ve mutluluğu birlikte
-                yaşayın.
+                {t.landing.hero.subtitle}
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3.5 pt-2">
@@ -225,60 +220,52 @@ export default async function HomePage() {
                   href={user ? dashboardHref : "/kayit"}
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F3D899] via-gold to-[#C8A14D] px-7 py-3.5 text-sm font-bold text-primary-deep hover:brightness-105 transition-all shadow-[0_10px_30px_rgba(215,182,109,0.32)]"
                 >
-                  {user ? "Çalışma Alanıma Git" : "Şirket Hesabı Oluştur"}
+                  {user ? t.landing.hero.ctaAuthed : t.landing.hero.ctaGuest}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <a
                   href="#planlayici"
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/8 px-6 py-3.5 text-sm font-semibold text-white hover:bg-white/15 transition-colors backdrop-blur-sm"
                 >
-                  Kurumsal Planlayıcıyı Dene
+                  {t.landing.hero.ctaPlanner}
                 </a>
               </div>
 
-              {/* Trust Badges */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-6 border-t border-white/12 text-xs text-white/80">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-gold shrink-0" />
-                  <span>KVKK & Şirket İzolasyonu</span>
+                  <span>{t.landing.hero.trust1}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Lock className="h-4 w-4 text-gold shrink-0" />
-                  <span>Yöneticiye Bile Gizli</span>
+                  <span>{t.landing.hero.trust2}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Users className="h-4 w-4 text-gold shrink-0" />
-                  <span>2&apos;den 1.000+ Çalışana</span>
+                  <span>{t.landing.hero.trust3}</span>
                 </div>
               </div>
             </div>
 
-            {/* Right Interactive Playable Mystery Envelope */}
             <div className="lg:col-span-5">
               <HeroEnvelopeShowcase />
             </div>
           </div>
         </section>
 
-        {/* Bottom Gold Hairline Divider */}
         <div className="h-px w-full bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
       </div>
 
-      {/* =====================================================================
-          4 ADIMDA HEDİYELEŞME
-         ===================================================================== */}
+      {/* 4 STEPS */}
       <section id="nasil-calisir" className="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-22">
         <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-            4 Adımda Kusursuz Deneyim
+            {t.landing.steps.eyebrow}
           </p>
           <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-primary-deep">
-            Kağıt kuralara ve karmaşık Excel dosyalarına veda edin
+            {t.landing.steps.heading}
           </h2>
-          <p className="text-sm sm:text-base text-muted">
-            İK ekipleri için 3 dakikalık zahmetsiz yönetim; çalışanlar için ofiste
-            yıllarca konuşulacak unutulmaz bir sürpriz.
-          </p>
+          <p className="text-sm sm:text-base text-muted">{t.landing.steps.subheading}</p>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -305,56 +292,44 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* =====================================================================
-          ASYMMETRIC LUXURY BENTO SHOWCASE
-         ===================================================================== */}
+      {/* BENTO SHOWCASE */}
       <section id="ozellikler" className="border-y border-border bg-surface py-18 sm:py-22">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-12">
           <div className="max-w-2xl space-y-3">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-dark">
-              Neden Hediye Ofis?
+              {t.landing.bento.eyebrow}
             </p>
             <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-primary-deep">
-              Modern ekipler için özenle tasarlanmış kurumsal hediyeleşme deneyimi
+              {t.landing.bento.heading}
             </h2>
-            <p className="text-sm sm:text-base text-muted">
-              Sıradan bir kura sitesi değil; kurumsal güvenlik, kriptografik gizlilik
-              ve lüks kullanıcı deneyimini birleştiren gerçek bir SaaS platformu.
-            </p>
+            <p className="text-sm sm:text-base text-muted">{t.landing.bento.subheading}</p>
           </div>
           <BentoShowcase />
         </div>
       </section>
 
-      {/* =====================================================================
-          INTERACTIVE CORPORATE EVENT & ROI PLANNER
-         ===================================================================== */}
+      {/* INTERACTIVE CORPORATE PLANNER */}
       <section id="planlayici" className="mx-auto max-w-6xl w-full px-4 py-18 sm:px-6 sm:py-22">
         <CorporatePlanner ctaHref={user ? dashboardHref : "/kayit"} />
       </section>
 
-      {/* =====================================================================
-          B2B KURUMSAL PAKETLER
-         ===================================================================== */}
+      {/* PRICING */}
       <section id="paketler" className="border-y border-border bg-surface py-18 sm:py-22">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-              Şeffaf Kurumsal Planlar
+              {t.landing.pricing.eyebrow}
             </p>
             <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-primary-deep">
-              Her ölçekte ofis ve şirket için hazır
+              {t.landing.pricing.heading}
             </h2>
-            <p className="text-sm sm:text-base text-muted">
-              25 çalışana kadar tamamen ücretsiz başlayın; ekibiniz büyüdükçe kurumsal
-              özelliklerle ölçeklenin.
-            </p>
+            <p className="text-sm sm:text-base text-muted">{t.landing.pricing.subheading}</p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 lg:items-stretch">
             {plans.map((plan) => (
               <div
-                key={plan.name}
+                key={plan.tier}
                 className={`rounded-3xl p-7 flex flex-col justify-between gap-6 transition-all ${
                   plan.featured
                     ? "bg-gradient-to-b from-primary-deep to-primary text-white border-2 border-gold shadow-2xl lg:-translate-y-2"
@@ -362,7 +337,7 @@ export default async function HomePage() {
                 }`}
               >
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span
                       className={`text-sm font-bold ${
                         plan.featured ? "text-gold" : "text-primary"
@@ -372,7 +347,7 @@ export default async function HomePage() {
                     </span>
                     {plan.featured && (
                       <span className="rounded-full bg-gold px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-deep">
-                        En Çok Tercih Edilen
+                        {t.landing.pricing.popularBadge}
                       </span>
                     )}
                   </div>
@@ -429,53 +404,48 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* =====================================================================
-          FAQ SECTION
-         ===================================================================== */}
+      {/* FAQ */}
       <section id="sss" className="mx-auto max-w-3xl w-full px-4 py-18 sm:px-6 sm:py-22">
         <div className="text-center space-y-2 mb-10">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-            Sık Sorulan Sorular
+            {t.landing.faq.eyebrow}
           </p>
           <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-primary-deep">
-            Kurumların en çok merak ettikleri
+            {t.landing.faq.heading}
           </h2>
         </div>
         <FaqSection />
       </section>
 
-      {/* =====================================================================
-          LUXURY VELVET FOOTER
-         ===================================================================== */}
+      {/* FOOTER */}
       <footer className="mt-auto bg-[#240611] text-white border-t border-gold/30">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-8 border-b border-white/10">
             <div className="space-y-2">
-              <Logo size="md" showSlogan inverted />
-              <p className="text-xs text-white/65 max-w-md">
-                Modern şirketler için güvenli, gizli ve unutulmaz ofis içi hediyeleşme
-                platformu.
-              </p>
+              <Logo size="md" showSlogan inverted slogan={t.brand.slogan} />
+              <p className="text-xs text-white/65 max-w-md">{t.landing.footer.desc}</p>
             </div>
             <Link
               href={user ? dashboardHref : "/kayit"}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-bold text-primary-deep hover:bg-[#e5c983] transition-colors self-start md:self-auto"
             >
-              {user ? "Panele Git" : "Şirket Hesabınızı Oluşturun"}
+              {user ? t.landing.footer.ctaAuthed : t.landing.footer.ctaGuest}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/55">
-            <span>© {new Date().getFullYear()} Hediye Ofis. Tüm hakları saklıdır.</span>
+            <span>
+              © {new Date().getFullYear()} Hediye Ofis. {t.landing.footer.rights}
+            </span>
             <div className="flex items-center gap-4">
               <Link href="/ucretsiz-cekilis" className="hover:text-gold">
-                Ücretsiz Çekiliş
+                {t.landing.footer.quickDraw}
               </Link>
               <Link href="/kvkk" className="hover:text-gold">
-                KVKK Aydınlatma Metni
+                {t.landing.footer.kvkk}
               </Link>
               <Link href="/gizlilik" className="hover:text-gold">
-                Gizlilik Politikası
+                {t.landing.footer.privacy}
               </Link>
             </div>
           </div>

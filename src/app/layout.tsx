@@ -7,6 +7,8 @@ import "@fontsource/inter/700.css";
 import "@fontsource/playfair-display/600.css";
 import "@fontsource/playfair-display/700.css";
 import { PwaRegister } from "@/components/layout/PwaRegister";
+import { I18nProvider } from "@/components/i18n/I18nProvider";
+import { getServerLocale } from "@/lib/i18n/server";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -54,27 +56,31 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getServerLocale();
+
   return (
-    <html lang="tr" className="h-full antialiased">
+    <html lang={locale} className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        <PwaRegister />
-        {children}
-        <Toaster
-          position="top-right"
-          richColors
-          toastOptions={{
-            style: {
-              fontFamily: "var(--font-sans)",
-              borderRadius: "14px",
-              border: "1px solid #EDE5DC",
-            },
-          }}
-        />
+        <I18nProvider initialLocale={locale}>
+          <PwaRegister />
+          {children}
+          <Toaster
+            position="top-right"
+            richColors
+            toastOptions={{
+              style: {
+                fontFamily: "var(--font-sans)",
+                borderRadius: "14px",
+                border: "1px solid #EDE5DC",
+              },
+            }}
+          />
+        </I18nProvider>
       </body>
     </html>
   );

@@ -27,6 +27,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input, Select } from "@/components/ui/input";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
@@ -186,6 +187,8 @@ function statusBadgeVariant(
 }
 
 export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }) {
+  const { t } = useI18n();
+  const sa = t.superAdmin;
   const [stats, setStats] = useState(initial.stats);
   const [companies, setCompanies] = useState(initial.companies);
   const [users, setUsers] = useState(initial.users);
@@ -393,10 +396,10 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-altin-dark">
-              Süper Admin Paneli
+              {sa.badge}
             </p>
             <h1 className="text-2xl font-bold text-bordo-dark">
-              Kullanıcı & Abonelik Kontrol Merkezi
+              {sa.title}
             </h1>
           </div>
         </div>
@@ -407,7 +410,7 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
           disabled={refreshing}
         >
           <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-          Yenile
+          {sa.refresh}
         </Button>
       </div>
 
@@ -415,9 +418,7 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
       <div className="flex items-start gap-2.5 rounded-xl border border-altin/35 bg-altin/10 px-4 py-3 text-xs text-bordo-dark">
         <Lock className="h-4 w-4 shrink-0 text-altin-dark mt-0.5" />
         <p>
-          <strong>Gizlilik Koruması Aktif:</strong> Bu panel yalnızca kullanıcı
-          hesapları, şirket abonelikleri ve faturaları yönetmek içindir. Gizli
-          çekiliş eşleşmeleri Süper Admin yetkisiyle dahi görüntülenemez.
+          <strong>{sa.privacyTitle}</strong> {sa.privacyDesc}
         </p>
       </div>
 
@@ -425,31 +426,31 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="card-surface rounded-2xl p-4">
           <div className="text-xs text-bordo-dark/65 flex items-center gap-1.5">
-            <Users className="h-3.5 w-3.5 text-bordo" /> Kullanıcılar
+            <Users className="h-3.5 w-3.5 text-bordo" /> {sa.kpiUsers}
           </div>
           <div className="text-2xl font-bold text-bordo-dark mt-1">
             {stats.totalUsers}
           </div>
           <div className="text-[11px] text-bordo-dark/60 mt-0.5">
-            {stats.activeUsers} aktif · {stats.suspendedUsers} askıda
+            {stats.activeUsers} {sa.kpiActive} · {stats.suspendedUsers} {sa.kpiSuspended}
           </div>
         </div>
 
         <div className="card-surface rounded-2xl p-4">
           <div className="text-xs text-bordo-dark/65 flex items-center gap-1.5">
-            <Building2 className="h-3.5 w-3.5 text-bordo" /> Şirketler
+            <Building2 className="h-3.5 w-3.5 text-bordo" /> {sa.kpiCompanies}
           </div>
           <div className="text-2xl font-bold text-bordo-dark mt-1">
             {stats.totalCompanies}
           </div>
           <div className="text-[11px] text-bordo-dark/60 mt-0.5">
-            {stats.superAdmins} süper admin
+            {stats.superAdmins} {sa.kpiSuperAdmins}
           </div>
         </div>
 
         <div className="card-surface rounded-2xl p-4">
           <div className="text-xs text-bordo-dark/65 flex items-center gap-1.5">
-            <CreditCard className="h-3.5 w-3.5 text-altin-dark" /> Ücretli Abonelik
+            <CreditCard className="h-3.5 w-3.5 text-altin-dark" /> {sa.kpiPaidSubs}
           </div>
           <div className="text-2xl font-bold text-bordo-dark mt-1">
             {stats.activePaidSubscriptions}
@@ -461,30 +462,30 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
 
         <div className="card-surface rounded-2xl p-4">
           <div className="text-xs text-bordo-dark/65 flex items-center gap-1.5">
-            <Receipt className="h-3.5 w-3.5 text-emerald-700" /> Toplam Gelir
+            <Receipt className="h-3.5 w-3.5 text-emerald-700" /> {sa.kpiRevenue}
           </div>
           <div className="text-2xl font-bold text-bordo-dark mt-1">
             {formatTRY(stats.totalRevenueKurus)}
           </div>
           <div className="text-[11px] text-bordo-dark/60 mt-0.5">
-            Ödenen faturalar
+            {sa.kpiPaidInvoices}
           </div>
         </div>
 
         <div className="card-surface rounded-2xl p-4">
           <div className="text-xs text-bordo-dark/65 flex items-center gap-1.5">
-            <CalendarDays className="h-3.5 w-3.5 text-kirmizi" /> Etkinlikler
+            <CalendarDays className="h-3.5 w-3.5 text-kirmizi" /> {sa.kpiEvents}
           </div>
           <div className="text-2xl font-bold text-bordo-dark mt-1">
             {stats.totalEvents}
           </div>
           <div className="text-[11px] text-bordo-dark/60 mt-0.5">
-            {stats.drawnEvents} çekiliş tamamlandı
+            {stats.drawnEvents} {sa.kpiDrawsDone}
           </div>
         </div>
 
         <div className="card-surface rounded-2xl p-4">
-          <div className="text-xs text-bordo-dark/65">Paket Dağılımı</div>
+          <div className="text-xs text-bordo-dark/65">{sa.kpiPlanDist}</div>
           <div className="mt-1.5 flex flex-wrap gap-1 text-[10px]">
             <Badge variant="outline">FREE: {stats.planDistribution.FREE}</Badge>
             <Badge variant="success">STR: {stats.planDistribution.STARTER}</Badge>
@@ -498,14 +499,16 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
       <Tabs defaultValue="subscriptions">
         <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="subscriptions">
-            Abonelikler & Şirketler ({companies.length})
+            {sa.tabSubscriptions} ({companies.length})
           </TabsTrigger>
-          <TabsTrigger value="users">Kullanıcılar ({users.length})</TabsTrigger>
+          <TabsTrigger value="users">
+            {sa.tabUsers} ({users.length})
+          </TabsTrigger>
           <TabsTrigger value="invoices">
-            Faturalar ({invoices.length})
+            {sa.tabInvoices} ({invoices.length})
           </TabsTrigger>
           <TabsTrigger value="audit">
-            Denetim Kayıtları ({auditLogs.length})
+            {sa.tabAudit} ({auditLogs.length})
           </TabsTrigger>
         </TabsList>
 

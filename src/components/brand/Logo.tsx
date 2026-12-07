@@ -3,6 +3,7 @@ import React from "react";
 interface LogoProps {
   size?: "sm" | "md" | "lg";
   showSlogan?: boolean;
+  slogan?: string;
   inverted?: boolean;
   className?: string;
 }
@@ -71,6 +72,7 @@ export function LogoMark({
 export function Logo({
   size = "md",
   showSlogan = false,
+  slogan = "Ofiste mutluluk paylaşılır!",
   inverted = false,
   className = "",
 }: LogoProps) {
@@ -106,7 +108,7 @@ export function Logo({
               inverted ? "text-gold/80" : "text-muted"
             }`}
           >
-            Ofiste mutluluk paylaşılır!
+            {slogan}
           </span>
         )}
       </div>

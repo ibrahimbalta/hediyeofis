@@ -20,12 +20,15 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/states";
 import { prisma } from "@/lib/prisma";
 import { requirePageUser } from "@/lib/page-auth";
+import { getServerI18n } from "@/lib/i18n/server";
 import { formatBudgetTR, formatDateTR } from "@/lib/format";
 
 export default async function EmployeeDashboardPage() {
-  const { user, company, unreadNotifications } = await requirePageUser({
-    requireCompany: true,
-  });
+  const [{ user, company, unreadNotifications }, { t }] = await Promise.all([
+    requirePageUser({ requireCompany: true }),
+    getServerI18n(),
+  ]);
+  const e = t.employeeDashboard;
 
   if (!company) return null;
 
@@ -61,8 +64,8 @@ export default async function EmployeeDashboardPage() {
       user={user}
       company={company}
       unreadNotifications={unreadNotifications}
-      pageTitle="Çalışan Paneli"
-      breadcrumbs={[{ label: company.name }, { label: "Çalışan Paneli" }]}
+      pageTitle={e.title}
+      breadcrumbs={[{ label: company.name }, { label: e.title }]}
     >
       <div className="space-y-6">
         {/* Warm Personal Greeting */}
@@ -72,18 +75,16 @@ export default async function EmployeeDashboardPage() {
               {company.name} · Hediye Ofis
             </p>
             <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-primary-deep">
-              Merhaba {user.name.split(" ")[0]}, seni güzel bir sürpriz bekliyor! 🎁
+              {e.greetingPrefix} {user.name.split(" ")[0]}, {e.greetingSuffix}
             </h1>
-            <p className="text-sm text-muted">
-              Aktif hediyeleşme etkinliğini takip et, tercihlerini paylaş ve gizemli zarfını aç.
-            </p>
+            <p className="text-sm text-muted">{e.subtitle}</p>
           </div>
           <Link
             href="/gecmis"
             className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors self-start sm:self-auto"
           >
             <History className="h-4 w-4 text-primary" />
-            Etkinlik Geçmişim ({pastEvents.length})
+            {e.historyBtn} ({pastEvents.length})
           </Link>
         </div>
 
@@ -100,8 +101,8 @@ export default async function EmployeeDashboardPage() {
                     }
                   >
                     {activeEvent.status === EventStatus.DRAWN
-                      ? "Çekiliş Tamamlandı"
-                      : "Katılıma Açık"}
+                      ? e.statusDrawn
+                      : e.statusOpen}
                   </Badge>
                   <CountdownBadge
                     targetDate={
@@ -111,8 +112,8 @@ export default async function EmployeeDashboardPage() {
                     }
                     label={
                       activeEvent.status === EventStatus.DRAWN
-                        ? "Hediye Gününe"
-                        : "Çekilişe"
+                        ? e.countdownGiftDay
+                        : e.countdownDraw
                     }
                   />
                 </div>

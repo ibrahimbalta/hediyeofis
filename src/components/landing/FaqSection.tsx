@@ -3,14 +3,15 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { FAQ_ITEMS } from "./faq-data";
+import { useI18n } from "@/components/i18n/I18nProvider";
 
 export function FaqSection() {
+  const { t } = useI18n();
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
   return (
     <div className="space-y-3">
-      {FAQ_ITEMS.map((item, idx) => {
+      {t.landing.faq.items.map((item, idx) => {
         const isOpen = openIdx === idx;
         return (
           <div

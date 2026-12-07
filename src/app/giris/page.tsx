@@ -6,9 +6,12 @@ import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Loader2, Lock, Mail } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { useI18n } from "@/components/i18n/I18nProvider";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -57,18 +60,17 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-krem flex flex-col items-center justify-center px-4 py-12">
       <div className="w-full max-w-md space-y-6">
-        <div className="flex justify-center">
+        <div className="flex flex-col items-center gap-3">
           <Link href="/">
-            <Logo size="lg" showSlogan />
+            <Logo size="lg" showSlogan slogan={t.brand.slogan} />
           </Link>
+          <LanguageSwitcher variant="light" />
         </div>
 
         <div className="card-surface rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="space-y-1 text-center">
-            <h1 className="text-2xl font-bold text-bordo-dark">Hesabınıza Giriş Yapın</h1>
-            <p className="text-sm text-bordo-dark/70">
-              Hediye Ofis çalışma alanınıza erişmek için bilgilerinizi girin.
-            </p>
+            <h1 className="text-2xl font-bold text-bordo-dark">{t.auth.loginTitle}</h1>
+            <p className="text-sm text-bordo-dark/70">{t.auth.loginSubtitle}</p>
           </div>
 
           {error && (
@@ -80,7 +82,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
               <label htmlFor="email" className="block text-sm font-semibold text-bordo-dark">
-                E-posta Adresi
+                {t.auth.emailLabel}
               </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-bordo/50" />
@@ -91,7 +93,7 @@ export default function LoginPage() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="ad.soyad@sirket.com"
+                  placeholder="name@company.com"
                   className="w-full rounded-xl border border-krem-border bg-krem/40 py-2.5 pl-10 pr-4 text-sm text-bordo-dark placeholder:text-bordo/40 focus:border-bordo focus:bg-white focus:outline-none"
                 />
               </div>
@@ -99,7 +101,7 @@ export default function LoginPage() {
 
             <div className="space-y-1.5">
               <label htmlFor="password" className="block text-sm font-semibold text-bordo-dark">
-                Parola
+                {t.auth.passwordLabel}
               </label>
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-bordo/50" />
@@ -122,14 +124,14 @@ export default function LoginPage() {
               className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-bordo py-3 text-sm font-semibold text-white hover:bg-bordo-dark disabled:opacity-60 transition-colors cursor-pointer"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {loading ? "Giriş yapılıyor..." : "Giriş Yap"}
+              {loading ? t.auth.loggingIn : t.auth.loginButton}
             </button>
           </form>
 
           <p className="text-center text-sm text-bordo-dark/75">
-            Henüz hesabınız yok mu?{" "}
+            {t.auth.noAccount}{" "}
             <Link href="/kayit" className="font-semibold text-kirmizi hover:underline">
-              Ücretsiz Kayıt Ol
+              {t.auth.createAccountLink}
             </Link>
           </p>
         </div>

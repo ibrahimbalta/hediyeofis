@@ -23,12 +23,15 @@ import { ProgressBar } from "@/components/ui/progress";
 import { EmptyState } from "@/components/ui/states";
 import { prisma } from "@/lib/prisma";
 import { requirePageUser } from "@/lib/page-auth";
+import { getServerI18n } from "@/lib/i18n/server";
 import { formatBudgetTR, formatDateTR, formatDateTimeTR, getDaysRemaining } from "@/lib/format";
 
 export default async function AdminDashboardPage() {
-  const { user, company, unreadNotifications } = await requirePageUser({
-    requireCompany: true,
-  });
+  const [{ user, company, unreadNotifications }, { t }] = await Promise.all([
+    requirePageUser({ requireCompany: true }),
+    getServerI18n(),
+  ]);
+  const m = t.managerDashboard;
 
   if (!company || !company.isManager) {
     redirect("/panel");
@@ -92,37 +95,37 @@ export default async function AdminDashboardPage() {
 
   const kpis = [
     {
-      label: "Toplam Çalışan",
+      label: m.kpiEmployees,
       value: totalEmployees,
-      sub: `${pendingInvitesCount} bekleyen davet`,
+      sub: `${pendingInvitesCount} ${m.kpiPendingInvites}`,
       icon: Users,
       iconBg: "bg-primary/10 text-primary",
     },
     {
-      label: "Aktif Etkinlik",
+      label: m.kpiActiveEvents,
       value: activeEvents.length,
-      sub: `Toplam ${events.length} etkinlik`,
+      sub: `${events.length} ${m.kpiTotalEvents}`,
       icon: Gift,
       iconBg: "bg-accent/10 text-accent",
     },
     {
-      label: "Katılımcı Sayısı",
+      label: m.kpiParticipants,
       value: joinedCount,
       sub: featuredEvent
-        ? `${notJoinedCount} kişi henüz katılmadı`
-        : "Aktif etkinlik bekleniyor",
+        ? `${notJoinedCount} ${m.kpiNotJoined}`
+        : m.kpiAwaitingEvent,
       icon: CheckCircle2,
       iconBg: "bg-success-soft text-success",
     },
     {
-      label: "Tamamlanan Çekilişler",
+      label: m.kpiCompletedDraws,
       value: completedDraws,
       sub:
         daysToDelivery !== null
           ? daysToDelivery > 0
-            ? `Teslime ${daysToDelivery} gün kaldı`
-            : "Teslim günü geldi"
-          : "İlk çekilişi başlatın",
+            ? `${daysToDelivery} ${m.kpiDaysLeft}`
+            : m.kpiNoDate
+          : m.kpiNoDate,
       icon: Sparkles,
       iconBg: "bg-gold-soft text-gold-dark",
     },
@@ -144,22 +147,20 @@ export default async function AdminDashboardPage() {
       user={user}
       company={company}
       unreadNotifications={unreadNotifications}
-      pageTitle="Genel Bakış"
-      breadcrumbs={[{ label: company.name }, { label: "Genel Bakış" }]}
+      pageTitle={m.title}
+      breadcrumbs={[{ label: company.name }, { label: m.title }]}
     >
       <div className="space-y-6">
         {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div className="space-y-1">
             <p className="text-xs font-bold uppercase tracking-widest text-gold-dark">
-              Yönetici Paneli
+              {m.title}
             </p>
             <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-primary-deep">
               {company.name}
             </h1>
-            <p className="text-sm text-muted">
-              Ekip katılımını, hediye tercihlerini ve çekiliş süreçlerini tek ekrandan yönetin.
-            </p>
+            <p className="text-sm text-muted">{m.subtitle}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
@@ -167,14 +168,14 @@ export default async function AdminDashboardPage() {
               className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
             >
               <UserPlus className="h-4 w-4 text-primary" />
-              Çalışan Davet Et
+              {m.inviteTeam}
             </Link>
             <Link
               href="/etkinlikler/yeni"
               className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-deep transition-colors shadow-sm"
             >
               <Plus className="h-4 w-4" />
-              Yeni Etkinlik
+              {m.newEvent}
             </Link>
           </div>
         </div>

@@ -6,9 +6,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Loader2 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { useI18n } from "@/components/i18n/I18nProvider";
 
 function RegisterForm() {
   const router = useRouter();
+  const { t } = useI18n();
   const searchParams = useSearchParams();
   const inviteToken = searchParams.get("davet") ?? "";
   const prefillEmail = searchParams.get("email") ?? "";
@@ -75,12 +78,8 @@ function RegisterForm() {
   return (
     <div className="card-surface rounded-2xl p-6 sm:p-8 space-y-6">
       <div className="space-y-1 text-center">
-        <h1 className="text-2xl font-bold text-bordo-dark">Hediye Ofis&apos;e Katılın</h1>
-        <p className="text-sm text-bordo-dark/70">
-          {inviteToken
-            ? "Davet bağlantınız algılandı. Kaydınızı tamamlayarak şirketinize katılın."
-            : "Ücretsiz hesabınızı oluşturun ve şirketinizi kurun."}
-        </p>
+        <h1 className="text-2xl font-bold text-bordo-dark">{t.auth.registerTitle}</h1>
+        <p className="text-sm text-bordo-dark/70">{t.auth.registerSubtitle}</p>
       </div>
 
       {error && (
@@ -184,14 +183,14 @@ function RegisterForm() {
           className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-bordo py-3 text-sm font-semibold text-white hover:bg-bordo-dark disabled:opacity-60 transition-colors cursor-pointer"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-          {loading ? "Hesap oluşturuluyor..." : "Hesap Oluştur"}
+          {loading ? t.auth.registering : t.auth.registerButton}
         </button>
       </form>
 
       <p className="text-center text-sm text-bordo-dark/75">
-        Zaten hesabınız var mı?{" "}
+        {t.auth.haveAccount}{" "}
         <Link href="/giris" className="font-semibold text-kirmizi hover:underline">
-          Giriş Yap
+          {t.auth.loginLink}
         </Link>
       </p>
     </div>
@@ -202,10 +201,11 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-krem flex flex-col items-center justify-center px-4 py-12">
       <div className="w-full max-w-md space-y-6">
-        <div className="flex justify-center">
+        <div className="flex flex-col items-center gap-3">
           <Link href="/">
             <Logo size="lg" showSlogan />
           </Link>
+          <LanguageSwitcher variant="light" />
         </div>
         <Suspense
           fallback={
