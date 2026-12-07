@@ -51,9 +51,17 @@ export default async function HomePage() {
         ? "/yonetici"
         : "/panel";
 
+  const STEP_IMAGES = [
+    "https://images.unsplash.com/photo-1542744094-3a31243264d0?auto=format&fit=crop&w=700&q=80",
+    "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=700&q=80",
+    "https://images.unsplash.com/photo-1512909481869-0eaa1e9817ba?auto=format&fit=crop&w=700&q=80",
+    "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=700&q=80",
+  ];
+
   const steps = t.landing.steps.items.map((item, idx) => ({
     ...item,
     icon: STEP_ICONS[idx] ?? Gift,
+    image: STEP_IMAGES[idx] ?? STEP_IMAGES[0],
   }));
 
   const globalPrices: Record<string, { en: string; de: string }> = {
@@ -379,18 +387,31 @@ export default async function HomePage() {
             return (
               <div
                 key={step.num}
-                className="group card-surface rounded-2xl p-6 flex flex-col gap-4 transition-all duration-200 hover:-translate-y-1 hover:border-gold/70"
+                className="group card-surface rounded-2xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:border-gold/70 shadow-xs"
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-gold shadow-sm group-hover:scale-105 transition-transform">
-                    <Icon className="h-5 w-5" />
+                <div className="relative h-36 w-full overflow-hidden bg-surface-muted">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={step.image}
+                    alt={step.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#240611]/70 via-[#240611]/15 to-transparent" />
+                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/95 text-gold shadow-md backdrop-blur-sm">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <span className="rounded-full bg-white/90 px-2.5 py-0.5 font-[family-name:var(--font-display)] text-sm font-bold text-primary-deep tabular-nums shadow-sm">
+                      {step.num}
+                    </span>
                   </div>
-                  <span className="font-[family-name:var(--font-display)] text-2xl font-bold text-gold/80 tabular-nums">
-                    {step.num}
-                  </span>
                 </div>
-                <h3 className="text-base font-bold text-foreground">{step.title}</h3>
-                <p className="text-sm text-muted leading-relaxed">{step.desc}</p>
+                <div className="p-5 flex flex-col gap-2.5 flex-1">
+                  <h3 className="text-base font-bold text-foreground">{step.title}</h3>
+                  <p className="text-sm text-muted leading-relaxed">{step.desc}</p>
+                </div>
               </div>
             );
           })}
@@ -515,17 +536,73 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* FAQ */}
-      <section id="sss" className="mx-auto max-w-3xl w-full px-4 py-18 sm:px-6 sm:py-22">
-        <div className="text-center space-y-2 mb-10">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-            {t.landing.faq.eyebrow}
-          </p>
-          <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-primary-deep">
-            {t.landing.faq.heading}
-          </h2>
+      {/* FAQ WITH EDITORIAL VISUAL SIDEBAR */}
+      <section id="sss" className="mx-auto max-w-6xl w-full px-4 py-18 sm:px-6 sm:py-22">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-5 space-y-6">
+            <div className="space-y-3">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+                {t.landing.faq.eyebrow}
+              </p>
+              <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-primary-deep leading-tight">
+                {t.landing.faq.heading}
+              </h2>
+              <p className="text-sm text-muted leading-relaxed">
+                {locale === "tr"
+                  ? "Gizlilik mimarisi, çoklu departman kuralları ve kurumsal faturalandırma hakkında İK ekiplerinin en çok sorduğu sorular."
+                  : locale === "de"
+                    ? "Die häufigsten Fragen von HR-Teams zu Datenschutz, Abteilungsregeln und Unternehmens-Lizenzen."
+                    : "Answers to the most common questions from HR, People Ops, and IT security teams."}
+              </p>
+            </div>
+
+            <div className="group relative overflow-hidden rounded-3xl border border-gold/40 shadow-md min-h-[260px] flex flex-col justify-end p-6 text-white">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&q=80"
+                alt={
+                  locale === "tr"
+                    ? "İK ekibi kurumsal etkinlik planlıyor"
+                    : locale === "de"
+                      ? "HR-Team plant Firmenevent"
+                      : "HR team planning corporate gifting"
+                }
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#240611]/92 via-[#240611]/45 to-transparent" />
+              <div className="relative z-10 space-y-3">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/25 px-3 py-1 text-[11px] font-bold text-gold backdrop-blur-md">
+                  <Sparkles className="h-3 w-3" />
+                  {locale === "tr"
+                    ? "Kurumsal Destek"
+                    : locale === "de"
+                      ? "Enterprise-Support"
+                      : "Dedicated HR Onboarding"}
+                </span>
+                <p className="font-[family-name:var(--font-display)] text-lg font-bold leading-snug">
+                  {locale === "tr"
+                    ? "100+ kişilik ekibiniz için dakikalar içinde özel kurulum yapın."
+                    : locale === "de"
+                      ? "Starten Sie mit Ihrem Team ab 100+ Personen in wenigen Minuten."
+                      : "Launching for 100+ employees across multiple offices?"}
+                </p>
+                <Link
+                  href={user ? dashboardHref : "/kayit"}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-gold hover:underline"
+                >
+                  {user ? t.landing.hero.ctaAuthed : t.landing.hero.ctaGuest}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            <FaqSection />
+          </div>
         </div>
-        <FaqSection />
       </section>
 
       {/* EXECUTIVE CONVERSION BANNER WITH PHOTO BACKDROP */}
