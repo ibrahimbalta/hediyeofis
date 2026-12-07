@@ -125,7 +125,7 @@ export default async function HomePage() {
       />
 
       {/* HERO STAGE */}
-      <div className="relative overflow-hidden bg-gradient-to-b from-[#240611] via-[#3E0D1F] to-[#541329] text-white">
+      <div className="relative overflow-x-clip bg-gradient-to-b from-[#240611] via-[#3E0D1F] to-[#541329] text-white">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-[0.07]"
@@ -140,55 +140,75 @@ export default async function HomePage() {
           className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[480px] w-[900px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(215,182,109,0.20),transparent_68%)] blur-2xl"
         />
 
-        {/* Glass Top Navigation */}
-        <header className="relative z-30 border-b border-white/10 bg-[#240611]/55 backdrop-blur-md">
-          <div className="mx-auto flex h-18 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-            <Link href="/">
+        {/* Luxury Glass Top Navigation */}
+        <header className="sticky top-0 z-40 border-b border-gold/15 bg-[#1D050E]/80 backdrop-blur-xl">
+          <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+            <Link href="/" className="shrink-0">
               <Logo size="md" showSlogan inverted slogan={t.brand.slogan} />
             </Link>
 
-            <nav className="hidden lg:flex items-center gap-6 text-xs font-semibold uppercase tracking-[0.12em] text-white/75">
-              <a href="#nasil-calisir" className="hover:text-gold transition-colors">
+            <nav className="hidden lg:flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+              <a
+                href="#nasil-calisir"
+                className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium text-white/80 hover:bg-white/10 hover:text-white transition-all"
+              >
                 {t.landing.nav.howItWorks}
               </a>
-              <a href="#ozellikler" className="hover:text-gold transition-colors">
+              <a
+                href="#ozellikler"
+                className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium text-white/80 hover:bg-white/10 hover:text-white transition-all"
+              >
                 {t.landing.nav.features}
               </a>
-              <a href="#paketler" className="hover:text-gold transition-colors">
+              <a
+                href="#paketler"
+                className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium text-white/80 hover:bg-white/10 hover:text-white transition-all"
+              >
                 {t.landing.nav.pricing}
               </a>
-              <Link href="/ucretsiz-cekilis" className="text-gold hover:underline">
-                {t.landing.nav.quickDraw}
-              </Link>
-              <a href="#sss" className="hover:text-gold transition-colors">
+              <a
+                href="#sss"
+                className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium text-white/80 hover:bg-white/10 hover:text-white transition-all"
+              >
                 {t.landing.nav.faq}
               </a>
+              <Link
+                href="/ucretsiz-cekilis"
+                className="whitespace-nowrap inline-flex items-center gap-1.5 rounded-full border border-gold/35 bg-gold/12 px-3.5 py-1.5 text-[13px] font-semibold text-gold hover:bg-gold/20 transition-all"
+              >
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                {t.landing.footer.quickDraw}
+              </Link>
             </nav>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
               <LanguageSwitcher variant="dark" />
+              <span
+                aria-hidden="true"
+                className="hidden md:block h-5 w-px bg-white/15"
+              />
               {user ? (
                 <Link
                   href={dashboardHref}
-                  className="hidden md:inline-flex items-center gap-2 rounded-xl bg-gold px-3.5 py-2 text-xs sm:text-sm font-bold text-primary-deep hover:bg-[#e5c983] transition-colors shadow-md"
+                  className="hidden md:inline-flex whitespace-nowrap items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F3D899] via-gold to-[#C8A14D] px-4.5 py-2 text-[13px] font-bold text-primary-deep hover:brightness-105 transition-all shadow-[0_4px_18px_rgba(215,182,109,0.28)]"
                 >
                   {t.landing.nav.goToPanel}
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                 </Link>
               ) : (
                 <>
                   <Link
                     href="/giris"
-                    className="hidden md:inline-flex rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-white/85 hover:bg-white/10 transition-colors"
+                    className="hidden md:inline-flex whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-semibold text-white/85 hover:bg-white/10 hover:text-white transition-colors"
                   >
                     {t.landing.nav.login}
                   </Link>
                   <Link
                     href="/kayit"
-                    className="hidden md:inline-flex items-center gap-1.5 rounded-xl bg-gold px-3.5 py-2 text-xs sm:text-sm font-bold text-primary-deep hover:bg-[#e5c983] transition-colors shadow-[0_6px_20px_rgba(215,182,109,0.28)]"
+                    className="hidden md:inline-flex whitespace-nowrap items-center gap-1.5 rounded-full bg-gradient-to-r from-[#F3D899] via-gold to-[#C8A14D] px-4.5 py-2 text-[13px] font-bold text-primary-deep hover:brightness-105 transition-all shadow-[0_4px_18px_rgba(215,182,109,0.3)]"
                   >
                     {t.landing.nav.startFree}
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                   </Link>
                 </>
               )}
