@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { HeroEnvelopeShowcase } from "@/components/landing/HeroEnvelopeShowcase";
+import { PlatformShowcase } from "@/components/landing/PlatformShowcase";
+import { ComparisonSection } from "@/components/landing/ComparisonSection";
 import { CorporatePlanner } from "@/components/landing/CorporatePlanner";
 import { BentoShowcase } from "@/components/landing/BentoShowcase";
 import { FaqSection } from "@/components/landing/FaqSection";
@@ -298,8 +300,50 @@ export default async function HomePage() {
         <div className="h-px w-full bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
       </div>
 
+      {/* EXECUTIVE PROOF METRICS STRIP */}
+      <section className="border-b border-border bg-surface">
+        <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+            {(locale === "tr"
+              ? [
+                  { val: "3 dk", label: "İK Kurulum Süresi" },
+                  { val: "%0", label: "Yönetici Görme / Tekrar Riski" },
+                  { val: "9 Modül", label: "Yıl Boyu Etkinlik Merkezi" },
+                  { val: "EN · DE · TR", label: "Global Çok Dilli Deneyim" },
+                ]
+              : locale === "de"
+                ? [
+                    { val: "3 Min.", label: "HR-Einrichtungszeit" },
+                    { val: "0 %", label: "Admin-Einblick & Wiederholungen" },
+                    { val: "9 Events", label: "Ganzjährige Team-Anlässe" },
+                    { val: "EN · DE · TR", label: "International & DSGVO-ready" },
+                  ]
+                : [
+                    { val: "3 min", label: "Average HR Setup" },
+                    { val: "0%", label: "Admin Peek & Repeat Risk" },
+                    { val: "9 Types", label: "Year-Round Gifting Hub" },
+                    { val: "EN · DE · TR", label: "Global Multi-Language Ready" },
+                  ]
+            ).map((stat) => (
+              <div key={stat.label} className="space-y-1">
+                <div className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-primary-deep tabular-nums">
+                  {stat.val}
+                </div>
+                <div className="text-xs font-medium text-muted">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* YEAR-ROUND OCCASIONS + INTERACTIVE 4-TAB PRODUCT TOUR */}
+      <section className="mx-auto max-w-6xl w-full px-4 py-18 sm:px-6 sm:py-22">
+        <PlatformShowcase />
+      </section>
+
       {/* 4 STEPS */}
-      <section id="nasil-calisir" className="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-22">
+      <section id="nasil-calisir" className="border-t border-border bg-surface/60">
+        <div className="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-22">
         <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
             {t.landing.steps.eyebrow}
@@ -332,6 +376,7 @@ export default async function HomePage() {
             );
           })}
         </div>
+        </div>
       </section>
 
       {/* BENTO SHOWCASE */}
@@ -348,6 +393,11 @@ export default async function HomePage() {
           </div>
           <BentoShowcase />
         </div>
+      </section>
+
+      {/* WHY COMPANIES SWITCH TO SURPRILLO — COMPARISON MATRIX */}
+      <section className="mx-auto max-w-6xl w-full px-4 py-18 sm:px-6 sm:py-22">
+        <ComparisonSection />
       </section>
 
       {/* INTERACTIVE CORPORATE PLANNER */}
@@ -457,6 +507,53 @@ export default async function HomePage() {
           </h2>
         </div>
         <FaqSection />
+      </section>
+
+      {/* EXECUTIVE CONVERSION BANNER */}
+      <section className="mx-auto max-w-6xl w-full px-4 pb-18 sm:px-6">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#240611] via-[#4D1126] to-primary p-8 sm:p-12 text-white border border-gold/40 shadow-2xl">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-gold/20 blur-3xl"
+          />
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+            <div className="max-w-2xl space-y-3">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-gold">
+                <Sparkles className="h-3.5 w-3.5" />
+                Surprillo for Teams
+              </span>
+              <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold leading-tight">
+                {locale === "tr"
+                  ? "Şirketinizde unutulmaz bir hediyeleşme kültürü başlatmaya hazır mısınız?"
+                  : locale === "de"
+                    ? "Bereit für eine unvergessliche Geschenkekultur in Ihrem Unternehmen?"
+                    : "Ready to transform how your company celebrates together?"}
+              </h2>
+              <p className="text-sm sm:text-base text-white/80 leading-relaxed">
+                {locale === "tr"
+                  ? "25 çalışana kadar kredi kartı gerektirmeden ücretsiz başlayın; ilk etkinliğinizi 3 dakikada yayınlayın."
+                  : locale === "de"
+                    ? "Starten Sie kostenlos für bis zu 25 Mitarbeitende ohne Kreditkarte — Ihr erstes Event ist in 3 Minuten live."
+                    : "Start free for up to 25 employees with no credit card required — launch your first corporate event in 3 minutes."}
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+              <Link
+                href={user ? dashboardHref : "/kayit"}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F3D899] via-gold to-[#C8A14D] px-7 py-3.5 text-sm font-bold text-primary-deep hover:brightness-105 transition-all shadow-lg"
+              >
+                {user ? t.landing.hero.ctaAuthed : t.landing.hero.ctaGuest}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/ucretsiz-cekilis"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white hover:bg-white/15 transition-colors"
+              >
+                {t.landing.nav.quickDraw}
+              </Link>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* FOOTER */}
