@@ -7,7 +7,6 @@ import confetti from "canvas-confetti";
 import {
   ArrowLeft,
   ArrowRight,
-  Gift,
   Heart,
   Loader2,
   Lock,
@@ -19,8 +18,8 @@ import { LogoMark } from "@/components/brand/Logo";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatBudgetTR, formatDateTR } from "@/lib/format";
-import { getEventTheme } from "@/modules/events/themes";
+import { useI18n } from "@/components/i18n/I18nProvider";
+import { getLocalizedEventTheme } from "@/modules/events/themes";
 
 interface AssignmentData {
   event: {
@@ -71,10 +70,106 @@ export function MysteryEnvelopeClient({
   eventTitle: string;
   eventType?: string;
 }) {
-  const theme = getEventTheme(eventType);
+  const { locale } = useI18n();
+  const theme = getLocalizedEventTheme(eventType, locale);
   const [stage, setStage] = useState<"sealed" | "opening" | "revealed">("sealed");
   const [data, setData] = useState<AssignmentData | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const dateLocale = locale === "tr" ? "tr-TR" : locale === "de" ? "de-DE" : "en-US";
+  const fmtDate = (iso: string) =>
+    new Intl.DateTimeFormat(dateLocale, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(new Date(iso));
+  const fmtBudget = (min: number, max: number, currency: string) => {
+    const sym = currency === "TRY" ? "₺" : currency === "EUR" ? "€" : currency === "USD" ? "$" : currency;
+    const f = new Intl.NumberFormat(dateLocale);
+    return `${f.format(min)} – ${f.format(max)} ${sym}`;
+  };
+
+  const c =
+    locale === "tr"
+      ? {
+          errFetch: "Eşleşme bilgisi alınamadı.",
+          errNoMatch: "Bu etkinlikte size ait bir çekiliş eşleşmesi bulunamadı.",
+          errUnexpected: "Beklenmeyen bir hata oluştu.",
+          back: "Etkinliğe Dön",
+          privateOnly: "Yalnızca sana özel",
+          sealedTitle: "Senin için küçük bir sürprizimiz var!",
+          sealedDesc:
+            "Gizli çekiliş tamamlandı. Altın mühürlü zarfı açarak bu yıl kime hediye alacağını ve hediye tercihlerini öğren.",
+          opening: "Zarf Açılıyor...",
+          openBtn: "Zarfı Aç",
+          budget: "Bütçe:",
+          eventDay: "Teslim Günü:",
+          wishlistTitle: (first: string) => `${first}'in Hediye Tercihleri`,
+          hobbies: "Hobiler",
+          interests: "İlgi Alanları",
+          colors: "Sevdiği Renkler",
+          desired: "Hediye Önerileri",
+          disliked: "Sevmediği Hediyeler / Alerjiler",
+          note: "Hediye Notu",
+          noWishlist:
+            "Çalışma arkadaşın henüz hediye tercihlerini doldurmamış. Daha sonra tekrar kontrol edebilirsin.",
+          footerHint:
+            "Bu sonuca dilediğin zaman \"Hediye Sonucum\" sayfasından tekrar ulaşabilirsin.",
+          goResult: "Hediye Sonucuma Git",
+        }
+      : locale === "de"
+        ? {
+            errFetch: "Zuordnung konnte nicht geladen werden.",
+            errNoMatch: "Für Sie wurde in diesem Event keine Zuordnung gefunden.",
+            errUnexpected: "Ein unerwarteter Fehler ist aufgetreten.",
+            back: "Zurück zum Event",
+            privateOnly: "Nur für Sie sichtbar",
+            sealedTitle: "Wir haben eine kleine Überraschung für Sie!",
+            sealedDesc:
+              "Die geheime Auslosung ist abgeschlossen. Öffnen Sie den goldversiegelten Umschlag, um Ihr Match und die Wunschliste zu sehen.",
+            opening: "Umschlag wird geöffnet...",
+            openBtn: "Umschlag öffnen",
+            budget: "Budget:",
+            eventDay: "Übergabetag:",
+            wishlistTitle: (first: string) => `${first}s Geschenkwünsche`,
+            hobbies: "Hobbys",
+            interests: "Interessen",
+            colors: "Lieblingsfarben",
+            desired: "Geschenkideen",
+            disliked: "Abneigungen / Allergien",
+            note: "Persönliche Notiz",
+            noWishlist:
+              "Ihr Teammitglied hat noch keine Wunschliste ausgefüllt. Schauen Sie später noch einmal vorbei.",
+            footerHint:
+              "Sie können dieses Ergebnis jederzeit auf der Seite \"Mein Ergebnis\" wieder ansehen.",
+            goResult: "Zu meinem Ergebnis",
+          }
+        : {
+            errFetch: "Could not retrieve your match.",
+            errNoMatch: "No draw assignment was found for you in this event.",
+            errUnexpected: "An unexpected error occurred.",
+            back: "Back to Event",
+            privateOnly: "Just for your eyes",
+            sealedTitle: "We have a special surprise for you!",
+            sealedDesc:
+              "The secret draw is complete. Break the gold seal on your envelope to discover who you're gifting and see their wishlist.",
+            opening: "Opening Envelope...",
+            openBtn: "Open Envelope",
+            budget: "Budget:",
+            eventDay: "Exchange Day:",
+            wishlistTitle: (first: string) => `${first}'s Gift Preferences`,
+            hobbies: "Hobbies",
+            interests: "Interests",
+            colors: "Favorite Colors",
+            desired: "Desired Gifts",
+            disliked: "Dislikes / Allergies",
+            note: "Personal Note",
+            noWishlist:
+              "Your teammate hasn't filled out their gift preferences yet. Check back soon!",
+            footerHint:
+              "You can revisit this match anytime from the \"My Match & Gift\" page.",
+            goResult: "Go to My Match",
+          };
 
   function fireCelebrationConfetti() {
     if (
@@ -127,10 +222,10 @@ export function MysteryEnvelopeClient({
 
       const json = (await res.json()) as AssignmentData & { error?: string };
       if (!res.ok) {
-        throw new Error(json.error || "Eşleşme bilgisi alınamadı.");
+        throw new Error(json.error || c.errFetch);
       }
       if (!json.assignment) {
-        throw new Error("Bu etkinlikte size ait bir çekiliş eşleşmesi bulunamadı.");
+        throw new Error(c.errNoMatch);
       }
 
       // Mark revealed timestamp in PostgreSQL
@@ -144,7 +239,7 @@ export function MysteryEnvelopeClient({
       setStage("revealed");
       fireCelebrationConfetti();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Beklenmeyen bir hata oluştu.");
+      setError(err instanceof Error ? err.message : c.errUnexpected);
       setStage("sealed");
     }
   }
@@ -157,11 +252,11 @@ export function MysteryEnvelopeClient({
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
-          Etkinliğe Dön
+          {c.back}
         </Link>
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted">
           <Lock className="h-3.5 w-3.5 text-success" />
-          Yalnızca sana özel
+          {c.privateOnly}
         </span>
       </div>
 
@@ -212,11 +307,10 @@ export function MysteryEnvelopeClient({
                 {eventTitle}
               </p>
               <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold leading-tight">
-                Senin için küçük bir sürprizimiz var!
+                {c.sealedTitle}
               </h1>
               <p className="text-sm text-white/80 max-w-md mx-auto leading-relaxed">
-                Gizli çekiliş tamamlandı. Altın mühürlü zarfı açarak bu yıl kime
-                hediye alacağını ve hediye tercihlerini öğren.
+                {c.sealedDesc}
               </p>
             </div>
 
@@ -304,12 +398,12 @@ export function MysteryEnvelopeClient({
                 {stage === "opening" ? (
                   <>
                     <Loader2 className="h-5 w-5 animate-spin" />
-                    Zarf Açılıyor...
+                    {c.opening}
                   </>
                 ) : (
                   <>
                     <Sparkles className="h-5 w-5" />
-                    Zarfı Aç
+                    {c.openBtn}
                   </>
                 )}
               </Button>
@@ -356,15 +450,15 @@ export function MysteryEnvelopeClient({
 
               <div className="flex flex-wrap justify-center gap-2 pt-1">
                 <Badge variant="default" className="px-3 py-1">
-                  Bütçe:{" "}
-                  {formatBudgetTR(
+                  {c.budget}{" "}
+                  {fmtBudget(
                     data.event.minBudget,
                     data.event.maxBudget,
                     data.event.currency
                   )}
                 </Badge>
                 <Badge variant="gold" className="px-3 py-1">
-                  Teslim Günü: {formatDateTR(data.event.eventDate)}
+                  {c.eventDay} {fmtDate(data.event.eventDate)}
                 </Badge>
               </div>
             </div>
@@ -378,7 +472,7 @@ export function MysteryEnvelopeClient({
             >
               <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
                 <Heart className="h-4 w-4 text-accent" />
-                {data.assignment.receiver.name.split(" ")[0]}&apos;in Hediye Tercihleri
+                {c.wishlistTitle(data.assignment.receiver.name.split(" ")[0])}
               </h2>
 
               {data.receiverWishlist ? (
@@ -386,7 +480,7 @@ export function MysteryEnvelopeClient({
                   {data.receiverWishlist.hobbies && (
                     <div className="rounded-xl bg-surface p-3.5 border border-border">
                       <div className="text-[11px] font-semibold uppercase tracking-wide text-muted mb-1">
-                        Hobiler
+                        {c.hobbies}
                       </div>
                       <p className="text-foreground">{data.receiverWishlist.hobbies}</p>
                     </div>
@@ -394,7 +488,7 @@ export function MysteryEnvelopeClient({
                   {data.receiverWishlist.interests && (
                     <div className="rounded-xl bg-surface p-3.5 border border-border">
                       <div className="text-[11px] font-semibold uppercase tracking-wide text-muted mb-1">
-                        İlgi Alanları
+                        {c.interests}
                       </div>
                       <p className="text-foreground">{data.receiverWishlist.interests}</p>
                     </div>
@@ -403,7 +497,7 @@ export function MysteryEnvelopeClient({
                     <div className="rounded-xl bg-surface p-3.5 border border-border">
                       <div className="text-[11px] font-semibold uppercase tracking-wide text-muted mb-1 flex items-center gap-1">
                         <Palette className="h-3.5 w-3.5 text-gold-dark" />
-                        Sevdiği Renkler
+                        {c.colors}
                       </div>
                       <p className="text-foreground">
                         {data.receiverWishlist.favoriteColors}
@@ -413,7 +507,7 @@ export function MysteryEnvelopeClient({
                   {data.receiverWishlist.desiredGifts && (
                     <div className="rounded-xl bg-surface p-3.5 border border-border">
                       <div className="text-[11px] font-semibold uppercase tracking-wide text-success mb-1">
-                        Hediye Önerileri
+                        {c.desired}
                       </div>
                       <p className="text-foreground">
                         {data.receiverWishlist.desiredGifts}
@@ -424,7 +518,7 @@ export function MysteryEnvelopeClient({
                     <div className="rounded-xl bg-error-soft p-3.5 border border-error/25 sm:col-span-2">
                       <div className="text-[11px] font-semibold uppercase tracking-wide text-error mb-1 flex items-center gap-1">
                         <ThumbsDown className="h-3.5 w-3.5" />
-                        Sevmediği Hediyeler / Alerjiler
+                        {c.disliked}
                       </div>
                       <p className="text-foreground">
                         {data.receiverWishlist.dislikedGifts}
@@ -434,7 +528,7 @@ export function MysteryEnvelopeClient({
                   {data.receiverWishlist.giftNote && (
                     <div className="rounded-xl bg-gold-soft/70 p-3.5 border border-gold/45 sm:col-span-2">
                       <div className="text-[11px] font-semibold uppercase tracking-wide text-primary-deep mb-1">
-                        Hediye Notu
+                        {c.note}
                       </div>
                       <p className="text-foreground italic">
                         &ldquo;{data.receiverWishlist.giftNote}&rdquo;
@@ -443,24 +537,18 @@ export function MysteryEnvelopeClient({
                   )}
                 </div>
               ) : (
-                <p className="text-sm text-muted">
-                  Çalışma arkadaşın henüz hediye tercihlerini doldurmamış. Daha sonra
-                  tekrar kontrol edebilirsin.
-                </p>
+                <p className="text-sm text-muted">{c.noWishlist}</p>
               )}
             </motion.div>
 
             {/* Footer Action */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-border">
-              <p className="text-xs text-muted">
-                Bu sonuca dilediğin zaman &ldquo;Hediye Sonucum&rdquo; sayfasından
-                tekrar ulaşabilirsin.
-              </p>
+              <p className="text-xs text-muted">{c.footerHint}</p>
               <Link
                 href={`/etkinlikler/${eventId}/sonuc`}
                 className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-deep transition-colors shrink-0"
               >
-                Hediye Sonucuma Git
+                {c.goResult}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

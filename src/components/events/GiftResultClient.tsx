@@ -22,16 +22,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/input";
 import { EmptyState, LoadingState } from "@/components/ui/states";
-import { formatBudgetTR, formatDateTR } from "@/lib/format";
+import { useI18n } from "@/components/i18n/I18nProvider";
 
 type DeliveryStage = "PREPARING" | "PURCHASED" | "WRAPPED" | "DELIVERED";
-
-const DELIVERY_STEPS: Array<{ value: DeliveryStage; label: string }> = [
-  { value: "PREPARING", label: "Hazırlanıyor" },
-  { value: "PURCHASED", label: "Alındı" },
-  { value: "WRAPPED", label: "Paketlendi" },
-  { value: "DELIVERED", label: "Teslim Edildi" },
-];
 
 interface SuggestionItem {
   id: string;
@@ -75,6 +68,7 @@ interface ResultData {
 }
 
 export function GiftResultClient({ eventId }: { eventId: string }) {
+  const { locale } = useI18n();
   const [data, setData] = useState<ResultData | null>(null);
   const [loading, setLoading] = useState(true);
   const [giftNote, setGiftNote] = useState("");
@@ -84,6 +78,143 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
   const [suggestions, setSuggestions] = useState<SuggestionItem[] | null>(null);
   const [suggestionsLocked, setSuggestionsLocked] = useState(false);
   const [colorHint, setColorHint] = useState<string | undefined>();
+
+  const dateLocale = locale === "tr" ? "tr-TR" : locale === "de" ? "de-DE" : "en-US";
+  const fmtDate = (iso: string) =>
+    new Intl.DateTimeFormat(dateLocale, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(new Date(iso));
+  const fmtBudget = (min: number, max: number, currency: string) => {
+    const sym = currency === "TRY" ? "₺" : currency === "EUR" ? "€" : currency === "USD" ? "$" : currency;
+    const f = new Intl.NumberFormat(dateLocale);
+    return `${f.format(min)} – ${f.format(max)} ${sym}`;
+  };
+
+  const c =
+    locale === "tr"
+      ? {
+          steps: [
+            { value: "PREPARING" as DeliveryStage, label: "Hazırlanıyor" },
+            { value: "PURCHASED" as DeliveryStage, label: "Alındı" },
+            { value: "WRAPPED" as DeliveryStage, label: "Paketlendi" },
+            { value: "DELIVERED" as DeliveryStage, label: "Teslim Edildi" },
+          ],
+          saved: "Hediye durumunuz ve notunuz güncellendi.",
+          errSave: "Kayıt sırasında bir hata oluştu.",
+          loading: "Hediye sonucunuz yükleniyor...",
+          emptyTitle: "Henüz açıklanmış bir eşleşmeniz yok",
+          emptyDesc:
+            "Çekiliş tamamlandığında gizemli zarfınızı açarak eşleşmenizi görüntüleyebilirsiniz.",
+          back: "Etkinliğe Dön",
+          askAnon: "Anonim Soru Sor",
+          createCard: "Dijital Kart Oluştur",
+          heroBadge: "Bu yıl hediyeni sen alıyorsun!",
+          budget: "Bütçe:",
+          delivery: "Teslim:",
+          deliveryTitle: "Hediye Teslimat Durumu",
+          deliveryDesc:
+            "Adımınızı güncelleyin; yönetici yalnızca genel ilerleme sayısını görür, eşleşmeniz gizli kalır.",
+          wishlistTitle: "Hediye Tercihleri",
+          hobbies: "Hobiler",
+          interests: "İlgi Alanları",
+          colors: "Sevdiği Renkler",
+          desired: "Hediye Önerileri",
+          disliked: "Sevmediği Hediyeler / Alerjiler",
+          noteLabel: "Notu",
+          notSpecified: "Belirtilmedi",
+          noWishlist: "Çalışma arkadaşınız henüz hediye tercihlerini eklememiş.",
+          assistantTitle: "Hediye Öneri Asistanı",
+          assistantDesc: "Tercihlere ve etkinlik bütçesine göre kural tabanlı öneriler",
+          assistantLocked:
+            "Hediye Öneri Asistanı Profesyonel (PRO) ve Kurumsal paketlerde aktiftir.",
+          assistantLoading: "Öneriler hazırlanıyor…",
+          myNoteTitle: "Kendi Hediye Notum",
+          myNotePh: "Hediye fikrinizi veya kendinize hatırlatıcınızı buraya yazabilirsiniz...",
+          saveNote: "Notu Kaydet",
+        }
+      : locale === "de"
+        ? {
+            steps: [
+              { value: "PREPARING" as DeliveryStage, label: "In Vorbereitung" },
+              { value: "PURCHASED" as DeliveryStage, label: "Gekauft" },
+              { value: "WRAPPED" as DeliveryStage, label: "Verpackt" },
+              { value: "DELIVERED" as DeliveryStage, label: "Übergeben" },
+            ],
+            saved: "Geschenkstatus und Notiz aktualisiert.",
+            errSave: "Fehler beim Speichern.",
+            loading: "Dein Ergebnis wird geladen...",
+            emptyTitle: "Noch keine Zuordnung verfügbar",
+            emptyDesc:
+              "Sobald die Auslosung abgeschlossen ist, kannst du deinen geheimen Umschlag öffnen.",
+            back: "Zurück zum Event",
+            askAnon: "Anonym fragen",
+            createCard: "Digitale Karte erstellen",
+            heroBadge: "Du beschenkst in dieser Runde:",
+            budget: "Budget:",
+            delivery: "Übergabe:",
+            deliveryTitle: "Geschenk-Fortschritt",
+            deliveryDesc:
+              "Aktualisiere deinen Status — Admins sehen nur die Gesamtzahl, dein Match bleibt geheim.",
+            wishlistTitle: "Geschenkwünsche",
+            hobbies: "Hobbys",
+            interests: "Interessen",
+            colors: "Lieblingsfarben",
+            desired: "Geschenkideen",
+            disliked: "Abneigungen / Allergien",
+            noteLabel: "Notiz",
+            notSpecified: "Nicht angegeben",
+            noWishlist: "Dein Teammitglied hat noch keine Wunschliste eingetragen.",
+            assistantTitle: "Geschenk-Assistent",
+            assistantDesc: "Passende Ideen basierend auf Interessen und Event-Budget",
+            assistantLocked:
+              "Der Geschenk-Assistent ist in den Paketen Professional (PRO) und Enterprise enthalten.",
+            assistantLoading: "Vorschläge werden geladen…",
+            myNoteTitle: "Meine persönliche Notiz",
+            myNotePh: "Notiere dir hier deine Geschenkidee oder Erinnerung...",
+            saveNote: "Notiz speichern",
+          }
+        : {
+            steps: [
+              { value: "PREPARING" as DeliveryStage, label: "Preparing" },
+              { value: "PURCHASED" as DeliveryStage, label: "Purchased" },
+              { value: "WRAPPED" as DeliveryStage, label: "Wrapped" },
+              { value: "DELIVERED" as DeliveryStage, label: "Delivered" },
+            ],
+            saved: "Gift status and note updated.",
+            errSave: "An error occurred while saving.",
+            loading: "Loading your match details...",
+            emptyTitle: "No match revealed yet",
+            emptyDesc:
+              "Once the draw is completed, open your mystery envelope to view your secret match.",
+            back: "Back to Event",
+            askAnon: "Ask Anonymously",
+            createCard: "Create Digital Card",
+            heroBadge: "You are gifting to:",
+            budget: "Budget:",
+            delivery: "Exchange:",
+            deliveryTitle: "Gift Delivery Status",
+            deliveryDesc:
+              "Update your progress — admins only see overall counts while your match stays completely secret.",
+            wishlistTitle: "Gift Preferences",
+            hobbies: "Hobbies",
+            interests: "Interests",
+            colors: "Favorite Colors",
+            desired: "Desired Gifts",
+            disliked: "Dislikes / Allergies",
+            noteLabel: "Personal Note",
+            notSpecified: "Not specified",
+            noWishlist: "Your teammate hasn't added their gift preferences yet.",
+            assistantTitle: "Gift Suggestion Assistant",
+            assistantDesc: "Smart ideas tailored to their preferences and event budget",
+            assistantLocked:
+              "The Gift Suggestion Assistant is included in Professional (PRO) and Enterprise plans.",
+            assistantLoading: "Preparing suggestions…",
+            myNoteTitle: "My Private Gift Note",
+            myNotePh: "Jot down your gift idea or a reminder for yourself here...",
+            saveNote: "Save Note",
+          };
 
   useEffect(() => {
     fetch(`/api/events/${eventId}/my-assignment`)
@@ -130,9 +261,9 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
       });
       if (res.ok) {
         setDeliveryStatus(nextStatus);
-        toast.success("Hediye durumunuz ve notunuz güncellendi.");
+        toast.success(c.saved);
       } else {
-        toast.error("Kayıt sırasında bir hata oluştu.");
+        toast.error(c.errSave);
       }
     } finally {
       setSaving(false);
@@ -140,21 +271,21 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
   }
 
   if (loading) {
-    return <LoadingState message="Hediye sonucunuz yükleniyor..." />;
+    return <LoadingState message={c.loading} />;
   }
 
   if (!data?.assignment) {
     return (
       <EmptyState
         icon={<Gift className="h-6 w-6" />}
-        title="Henüz açıklanmış bir eşleşmeniz yok"
-        description="Çekiliş tamamlandığında gizemli zarfınızı açarak eşleşmenizi görüntüleyebilirsiniz."
+        title={c.emptyTitle}
+        description={c.emptyDesc}
         action={
           <Link
             href={`/etkinlikler/${eventId}`}
             className="inline-flex items-center rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white"
           >
-            Etkinliğe Dön
+            {c.back}
           </Link>
         }
       />
@@ -162,7 +293,7 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
   }
 
   const { event, assignment, receiverWishlist } = data;
-  const activeIndex = DELIVERY_STEPS.findIndex((s) => s.value === deliveryStatus);
+  const activeIndex = c.steps.findIndex((s) => s.value === deliveryStatus);
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -172,7 +303,7 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
-          Etkinliğe Dön
+          {c.back}
         </Link>
         <div className="flex flex-wrap items-center gap-3">
           <Link
@@ -180,14 +311,14 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
             className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-surface-muted"
           >
             <MessageCircle className="h-3.5 w-3.5 text-primary" />
-            Anonim Soru Sor
+            {c.askAnon}
           </Link>
           <Link
             href={`/etkinlikler/${eventId}/kart`}
             className="inline-flex items-center gap-1.5 rounded-xl border border-gold/50 bg-gold-soft px-3 py-1.5 text-xs font-semibold text-primary-deep hover:bg-gold/30"
           >
             <Mail className="h-3.5 w-3.5 text-gold-dark" />
-            Dijital Kart Oluştur
+            {c.createCard}
           </Link>
         </div>
       </div>
@@ -198,7 +329,7 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
         <div className="space-y-2">
           <Badge variant="gold" className="bg-white/12 text-gold border-white/20">
             <Sparkles className="h-3 w-3" />
-            Bu yıl hediyeni sen alıyorsun!
+            {c.heroBadge}
           </Badge>
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold">
             {assignment.receiver.name}
@@ -212,10 +343,10 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
           )}
           <div className="flex flex-wrap gap-2 pt-1 text-xs">
             <span className="rounded-full bg-white/15 px-3 py-1 border border-white/20">
-              Bütçe: {formatBudgetTR(event.minBudget, event.maxBudget, event.currency)}
+              {c.budget} {fmtBudget(event.minBudget, event.maxBudget, event.currency)}
             </span>
             <span className="rounded-full bg-white/15 px-3 py-1 border border-white/20">
-              Teslim: {formatDateTR(event.eventDate)}
+              {c.delivery} {fmtDate(event.eventDate)}
             </span>
           </div>
         </div>
@@ -226,15 +357,13 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Package className="h-4 w-4 text-primary" />
-            Hediye Teslimat Durumu
+            {c.deliveryTitle}
           </CardTitle>
-          <CardDescription>
-            Adımınızı güncelleyin; yönetici yalnızca genel ilerleme sayısını görür, eşleşmeniz gizli kalır.
-          </CardDescription>
+          <CardDescription>{c.deliveryDesc}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {DELIVERY_STEPS.map((st, idx) => {
+            {c.steps.map((st, idx) => {
               const reached = idx <= activeIndex;
               const current = st.value === deliveryStatus;
               return (
@@ -268,7 +397,7 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Heart className="h-4 w-4 text-accent" />
-            Hediye Tercihleri
+            {c.wishlistTitle}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -276,48 +405,48 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
             <dl className="grid gap-3 sm:grid-cols-2 text-sm">
               <div className="rounded-xl bg-background p-3.5 border border-border">
                 <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-                  Hobiler
+                  {c.hobbies}
                 </dt>
                 <dd className="mt-1 text-foreground">
-                  {receiverWishlist.hobbies || "Belirtilmedi"}
+                  {receiverWishlist.hobbies || c.notSpecified}
                 </dd>
               </div>
               <div className="rounded-xl bg-background p-3.5 border border-border">
                 <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-                  İlgi Alanları
+                  {c.interests}
                 </dt>
                 <dd className="mt-1 text-foreground">
-                  {receiverWishlist.interests || "Belirtilmedi"}
+                  {receiverWishlist.interests || c.notSpecified}
                 </dd>
               </div>
               <div className="rounded-xl bg-background p-3.5 border border-border">
                 <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-                  Sevdiği Renkler
+                  {c.colors}
                 </dt>
                 <dd className="mt-1 text-foreground">
-                  {receiverWishlist.favoriteColors || "Belirtilmedi"}
+                  {receiverWishlist.favoriteColors || c.notSpecified}
                 </dd>
               </div>
               <div className="rounded-xl bg-background p-3.5 border border-border">
                 <dt className="text-[11px] font-semibold uppercase tracking-wide text-success">
-                  Hediye Önerileri
+                  {c.desired}
                 </dt>
                 <dd className="mt-1 text-foreground">
-                  {receiverWishlist.desiredGifts || "Belirtilmedi"}
+                  {receiverWishlist.desiredGifts || c.notSpecified}
                 </dd>
               </div>
               <div className="rounded-xl bg-error-soft p-3.5 border border-error/25 sm:col-span-2">
                 <dt className="text-[11px] font-semibold uppercase tracking-wide text-error">
-                  Sevmediği Hediyeler / Alerjiler
+                  {c.disliked}
                 </dt>
                 <dd className="mt-1 text-foreground">
-                  {receiverWishlist.dislikedGifts || "Belirtilmedi"}
+                  {receiverWishlist.dislikedGifts || c.notSpecified}
                 </dd>
               </div>
               {receiverWishlist.giftNote && (
                 <div className="rounded-xl bg-gold-soft/70 p-3.5 border border-gold/45 sm:col-span-2">
                   <dt className="text-[11px] font-semibold uppercase tracking-wide text-primary-deep">
-                    Notu
+                    {c.noteLabel}
                   </dt>
                   <dd className="mt-1 text-foreground italic">
                     &ldquo;{receiverWishlist.giftNote}&rdquo;
@@ -326,9 +455,7 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
               )}
             </dl>
           ) : (
-            <p className="text-sm text-muted">
-              Çalışma arkadaşınız henüz hediye tercihlerini eklememiş.
-            </p>
+            <p className="text-sm text-muted">{c.noWishlist}</p>
           )}
         </CardContent>
       </Card>
@@ -340,11 +467,9 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
             <div>
               <CardTitle className="flex items-center gap-2">
                 <Lightbulb className="h-4 w-4 text-gold-dark" />
-                Hediye Öneri Asistanı
+                {c.assistantTitle}
               </CardTitle>
-              <CardDescription>
-                Tercihlere ve etkinlik bütçesine göre kural tabanlı öneriler
-              </CardDescription>
+              <CardDescription>{c.assistantDesc}</CardDescription>
             </div>
             {suggestionsLocked && (
               <Badge variant="gold">
@@ -355,9 +480,7 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
         </CardHeader>
         <CardContent>
           {suggestionsLocked ? (
-            <p className="text-xs text-muted">
-              Hediye Öneri Asistanı Profesyonel (PRO) ve Kurumsal paketlerde aktiftir.
-            </p>
+            <p className="text-xs text-muted">{c.assistantLocked}</p>
           ) : suggestions && suggestions.length > 0 ? (
             <div className="space-y-3">
               {colorHint && (
@@ -374,7 +497,7 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-xs font-bold text-foreground">{item.title}</p>
                       <span className="text-[11px] font-semibold text-primary whitespace-nowrap tabular-nums">
-                        {item.minPrice}–{item.maxPrice} TL
+                        {item.minPrice}–{item.maxPrice} {event.currency}
                       </span>
                     </div>
                     <p className="text-xs text-muted leading-relaxed">{item.description}</p>
@@ -383,7 +506,7 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
               </div>
             </div>
           ) : (
-            <p className="text-xs text-muted">Öneriler hazırlanıyor…</p>
+            <p className="text-xs text-muted">{c.assistantLoading}</p>
           )}
         </CardContent>
       </Card>
@@ -391,7 +514,7 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
       {/* Personal Note */}
       <Card>
         <CardHeader>
-          <CardTitle>Kendi Hediye Notum</CardTitle>
+          <CardTitle>{c.myNoteTitle}</CardTitle>
         </CardHeader>
         <CardContent>
           <form
@@ -404,11 +527,11 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
             <Textarea
               value={giftNote}
               onChange={(e) => setGiftNote(e.target.value)}
-              placeholder="Hediye fikrinizi veya kendinize hatırlatıcınızı buraya yazabilirsiniz..."
+              placeholder={c.myNotePh}
             />
             <Button type="submit" loading={saving}>
               <Save className="h-4 w-4" />
-              Notu Kaydet
+              {c.saveNote}
             </Button>
           </form>
         </CardContent>

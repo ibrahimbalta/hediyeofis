@@ -35,7 +35,7 @@ import {
 import { Input, Select } from "@/components/ui/input";
 import { ProgressBar } from "@/components/ui/progress";
 import { ErrorState, LoadingState } from "@/components/ui/states";
-import { formatBudgetTR, formatDateTR } from "@/lib/format";
+import { useI18n } from "@/components/i18n/I18nProvider";
 
 interface EventDetailResponse {
   event: {
@@ -89,6 +89,7 @@ interface EventDetailResponse {
 
 export function EventDetailClient({ eventId }: { eventId: string }) {
   const router = useRouter();
+  const { locale } = useI18n();
   const [data, setData] = useState<EventDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -99,12 +100,212 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
   const [excludedReceiverId, setExcludedReceiverId] = useState("");
   const [reason, setReason] = useState("");
 
+  const dateLocale = locale === "tr" ? "tr-TR" : locale === "de" ? "de-DE" : "en-US";
+  const fmtDate = (iso: string) =>
+    new Intl.DateTimeFormat(dateLocale, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(new Date(iso));
+  const fmtBudget = (min: number, max: number, currency: string) => {
+    const sym = currency === "TRY" ? "₺" : currency === "EUR" ? "€" : currency === "USD" ? "$" : currency;
+    const f = new Intl.NumberFormat(dateLocale);
+    return `${f.format(min)} – ${f.format(max)} ${sym}`;
+  };
+
+  const c =
+    locale === "tr"
+      ? {
+          errLoad: "Etkinlik yüklenemedi.",
+          errAction: "İşlem başarısız.",
+          errDraw: "Çekiliş başlatılamadı.",
+          errExcl: "Yasaklı eşleşme eklenemedi.",
+          okExclAdd: "Yasaklı eşleşme kuralı eklendi.",
+          okExclDel: "Yasaklı eşleşme kuralı kaldırıldı.",
+          errRemind: "Hatırlatma gönderilemedi.",
+          okComplete: "Etkinlik tamamlandı olarak işaretlendi.",
+          loading: "Etkinlik detayları yükleniyor...",
+          errTitle: "Etkinlik görüntülenemiyor",
+          errFallback: "Etkinlik bulunamadı veya erişim yetkiniz yok.",
+          backPanel: "Panele Dön",
+          statusDrawn: "Çekiliş Tamamlandı",
+          statusCompleted: "Etkinlik Sonlandı",
+          statusOpen: "Katılıma Açık",
+          cdGift: "Hediye Gününe",
+          cdDraw: "Çekilişe",
+          budget: "Bütçe Aralığı:",
+          joinDeadline: "Katılım Son:",
+          drawDate: "Çekiliş Tarihi:",
+          eventDate: "Teslim Günü:",
+          progressLabel: (j: number, t: number, w: number) =>
+            `Katılım İlerlemesi (${j} / ${t} çalışan · ${w} tercih girildi)`,
+          decline: "Katılımı İptal Et",
+          join: "Etkinliğe Katıl",
+          editWishlist: "Tercihlerimi Düzenle",
+          addWishlist: "Hediye Tercihlerimi Gir",
+          waiting: "Bekleme Ekranı",
+          reopenEnvelope: "Gizemli Zarfı Tekrar Aç",
+          openEnvelope: "Zarfı Aç!",
+          myResult: "Hediye Sonucum",
+          secretMessages: "Gizli Mesajlar",
+          digitalCard: "Dijital Kart",
+          myWishlist: "Tercihlerim",
+          community: "Topluluk Panosu",
+          adminTitle: "Yönetici Kontrolleri",
+          adminPrivacy: "Gizlilik ilkesi gereği yönetici dahil hiç kimse diğer eşleşmeleri göremez.",
+          remindJoin: "Katılım Hatırlat",
+          startDraw: (n: number) => `Gizli Çekilişi Başlat (${n} Kişi)`,
+          drawModalTitle: "Gizli Çekilişi Başlat",
+          drawModalDescPre: "için kriptografik gizli eşleştirme yapılacak. Çekiliş tamamlandığında sonuçlar kilitlenir, değiştirilemez ve tüm katılımcılara gizemli zarf bildirimi gönderilir.",
+          participantsWord: "katılımcı",
+          cancel: "Vazgeç",
+          confirmDraw: "Onayla ve Çekilişi Başlat",
+          remindDelivery: "Teslim Hatırlat",
+          completeEvent: "Etkinliği Tamamla",
+          exclusionsTitle: "Yasaklı Eşleşmeler (İsteğe Bağlı)",
+          giverPlaceholder: "Hediye Verecek Kişi",
+          receiverPlaceholder: "Eşleşmeyeceği Kişi",
+          reasonPlaceholder: "Sebep",
+          addBtn: "Ekle",
+          notMatchWith: "ile eşleşmesin",
+          deleteRule: "Kuralı sil",
+          participantsTitle: "Katılımcılar",
+          noParticipants: "Henüz katılımcı bulunmuyor.",
+          teamMember: "Ekip Üyesi",
+          wishlistBadge: "Tercih",
+          joinedBadge: "Katıldı",
+          declinedBadge: "Katılmıyor",
+        }
+      : locale === "de"
+        ? {
+            errLoad: "Event konnte nicht geladen werden.",
+            errAction: "Aktion fehlgeschlagen.",
+            errDraw: "Auslosung konnte nicht gestartet werden.",
+            errExcl: "Ausschlussregel konnte nicht hinzugefügt werden.",
+            okExclAdd: "Ausschlussregel hinzugefügt.",
+            okExclDel: "Ausschlussregel entfernt.",
+            errRemind: "Erinnerung konnte nicht gesendet werden.",
+            okComplete: "Event als abgeschlossen markiert.",
+            loading: "Event-Details werden geladen...",
+            errTitle: "Event nicht verfügbar",
+            errFallback: "Event nicht gefunden oder kein Zugriff.",
+            backPanel: "Zurück zum Panel",
+            statusDrawn: "Ausgelost",
+            statusCompleted: "Abgeschlossen",
+            statusOpen: "Offen für Teilnahme",
+            cdGift: "Bis zum Geschenketag",
+            cdDraw: "Bis zur Auslosung",
+            budget: "Budgetrahmen:",
+            joinDeadline: "Anmeldeschluss:",
+            drawDate: "Auslosungsdatum:",
+            eventDate: "Übergabetag:",
+            progressLabel: (j: number, t: number, w: number) =>
+              `Teilnahmefortschritt (${j} / ${t} Mitarbeitende · ${w} Wunschlisten)`,
+            decline: "Teilnahme absagen",
+            join: "Am Event teilnehmen",
+            editWishlist: "Wünsche bearbeiten",
+            addWishlist: "Geschenkwünsche angeben",
+            waiting: "Wartebereich",
+            reopenEnvelope: "Umschlag erneut öffnen",
+            openEnvelope: "Umschlag öffnen!",
+            myResult: "Mein Ergebnis",
+            secretMessages: "Geheime Nachrichten",
+            digitalCard: "Digitale Karte",
+            myWishlist: "Meine Wünsche",
+            community: "Team-Pinnwand",
+            adminTitle: "Admin-Steuerung",
+            adminPrivacy: "Aus Datenschutzgründen sieht niemand — auch keine Admins — fremde Zuordnungen.",
+            remindJoin: "Teilnahme erinnern",
+            startDraw: (n: number) => `Auslosung starten (${n} Pers.)`,
+            drawModalTitle: "Geheime Auslosung starten",
+            drawModalDescPre: "werden kryptografisch zugeordnet. Nach der Auslosung sind die Ergebnisse gesperrt und alle erhalten ihren geheimen Umschlag.",
+            participantsWord: "Teilnehmende",
+            cancel: "Abbrechen",
+            confirmDraw: "Bestätigen & auslosen",
+            remindDelivery: "Übergabe erinnern",
+            completeEvent: "Event abschließen",
+            exclusionsTitle: "Ausschlussregeln (Optional)",
+            giverPlaceholder: "Schenkende Person",
+            receiverPlaceholder: "Ausgeschlossene Person",
+            reasonPlaceholder: "Grund",
+            addBtn: "Hinzufügen",
+            notMatchWith: "nicht zuordnen",
+            deleteRule: "Regel löschen",
+            participantsTitle: "Teilnehmende",
+            noParticipants: "Noch keine Teilnehmenden.",
+            teamMember: "Teammitglied",
+            wishlistBadge: "Wünsche",
+            joinedBadge: "Dabei",
+            declinedBadge: "Abgesagt",
+          }
+        : {
+            errLoad: "Could not load event.",
+            errAction: "Action failed.",
+            errDraw: "Could not start the draw.",
+            errExcl: "Could not add exclusion rule.",
+            okExclAdd: "Exclusion rule added.",
+            okExclDel: "Exclusion rule removed.",
+            errRemind: "Could not send reminder.",
+            okComplete: "Event marked as completed.",
+            loading: "Loading event details...",
+            errTitle: "Event unavailable",
+            errFallback: "Event not found or you don't have permission to view it.",
+            backPanel: "Back to Panel",
+            statusDrawn: "Draw Completed",
+            statusCompleted: "Completed",
+            statusOpen: "Open to Join",
+            cdGift: "Until Exchange Day",
+            cdDraw: "Until Draw",
+            budget: "Budget Range:",
+            joinDeadline: "Join Deadline:",
+            drawDate: "Draw Date:",
+            eventDate: "Exchange Day:",
+            progressLabel: (j: number, t: number, w: number) =>
+              `Participation Progress (${j} / ${t} employees · ${w} wishlists filled)`,
+            decline: "Cancel Participation",
+            join: "Join Event",
+            editWishlist: "Edit My Preferences",
+            addWishlist: "Fill Gift Preferences",
+            waiting: "Waiting Room",
+            reopenEnvelope: "Re-open Mystery Envelope",
+            openEnvelope: "Open Envelope!",
+            myResult: "My Match & Gift",
+            secretMessages: "Secret Messages",
+            digitalCard: "Digital Card",
+            myWishlist: "My Preferences",
+            community: "Community Wall",
+            adminTitle: "Admin Controls",
+            adminPrivacy: "By our zero-knowledge privacy design, no one — not even admins — can view other matches.",
+            remindJoin: "Remind to Join",
+            startDraw: (n: number) => `Start Secret Draw (${n} People)`,
+            drawModalTitle: "Start Secret Draw",
+            drawModalDescPre: "will be matched cryptographically. Once completed, assignments are sealed permanently and everyone receives their mystery envelope notification.",
+            participantsWord: "participants",
+            cancel: "Cancel",
+            confirmDraw: "Confirm & Start Draw",
+            remindDelivery: "Remind Delivery",
+            completeEvent: "Complete Event",
+            exclusionsTitle: "Exclusion Rules (Optional)",
+            giverPlaceholder: "Gift Giver",
+            receiverPlaceholder: "Cannot Match With",
+            reasonPlaceholder: "Reason",
+            addBtn: "Add",
+            notMatchWith: "cannot match with",
+            deleteRule: "Delete rule",
+            participantsTitle: "Participants",
+            noParticipants: "No participants yet.",
+            teamMember: "Team Member",
+            wishlistBadge: "Wishlist",
+            joinedBadge: "Joined",
+            declinedBadge: "Declined",
+          };
+
   async function loadEvent() {
     try {
       const res = await fetch(`/api/events/${eventId}`);
       const json = await res.json();
       if (!res.ok) {
-        setLoadError(json.error || "Etkinlik yüklenemedi.");
+        setLoadError(json.error || c.errLoad);
         return;
       }
       setData(json);
@@ -128,7 +329,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
       });
       const json = await res.json();
       if (!res.ok) {
-        toast.error(json.error || "İşlem başarısız.");
+        toast.error(json.error || c.errAction);
       } else {
         toast.success(json.message);
         await loadEvent();
@@ -146,7 +347,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
       });
       const json = await res.json();
       if (!res.ok) {
-        toast.error(json.error || "Çekiliş başlatılamadı.");
+        toast.error(json.error || c.errDraw);
       } else {
         setDrawDialogOpen(false);
         toast.success(json.message);
@@ -170,12 +371,12 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
       });
       const json = await res.json();
       if (!res.ok) {
-        toast.error(json.error || "Yasaklı eşleşme eklenemedi.");
+        toast.error(json.error || c.errExcl);
       } else {
         setGiverId("");
         setExcludedReceiverId("");
         setReason("");
-        toast.success("Yasaklı eşleşme kuralı eklendi.");
+        toast.success(c.okExclAdd);
         await loadEvent();
       }
     } finally {
@@ -188,7 +389,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
       `/api/events/${eventId}/exclusions?exclusionId=${encodeURIComponent(exclusionId)}`,
       { method: "DELETE" }
     );
-    toast.success("Yasaklı eşleşme kuralı kaldırıldı.");
+    toast.success(c.okExclDel);
     await loadEvent();
   }
 
@@ -204,7 +405,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
       if (res.ok) {
         toast.success(json.message);
       } else {
-        toast.error(json.error || "Hatırlatma gönderilemedi.");
+        toast.error(json.error || c.errRemind);
       }
     } finally {
       setActionLoading(null);
@@ -220,7 +421,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
         body: JSON.stringify({ status: "COMPLETED" }),
       });
       if (res.ok) {
-        toast.success("Etkinlik tamamlandı olarak işaretlendi.");
+        toast.success(c.okComplete);
         await loadEvent();
       }
     } finally {
@@ -229,17 +430,17 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
   }
 
   if (loading) {
-    return <LoadingState message="Etkinlik detayları yükleniyor..." />;
+    return <LoadingState message={c.loading} />;
   }
 
   if (!data) {
     return (
       <ErrorState
-        title="Etkinlik görüntülenemiyor"
-        message={loadError || "Etkinlik bulunamadı veya erişim yetkiniz yok."}
+        title={c.errTitle}
+        message={loadError || c.errFallback}
         action={
           <Link href="/panel" className="text-xs font-semibold text-primary hover:underline">
-            Panele Dön
+            {c.backPanel}
           </Link>
         }
       />
@@ -272,14 +473,14 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                 }
               >
                 {event.status === "DRAWN"
-                  ? "Çekiliş Tamamlandı"
+                  ? c.statusDrawn
                   : event.status === "COMPLETED"
-                    ? "Etkinlik Sonlandı"
-                    : "Katılıma Açık"}
+                    ? c.statusCompleted
+                    : c.statusOpen}
               </Badge>
               <CountdownBadge
                 targetDate={isDrawn ? event.eventDate : event.drawDate}
-                label={isDrawn ? "Hediye Gününe" : "Çekilişe"}
+                label={isDrawn ? c.cdGift : c.cdDraw}
               />
             </div>
 
@@ -295,29 +496,29 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
 
           <div className="rounded-2xl bg-background p-4 border border-border text-xs space-y-2 min-w-[240px]">
             <div className="flex justify-between gap-4">
-              <span className="text-muted">Bütçe Aralığı:</span>
+              <span className="text-muted">{c.budget}</span>
               <strong className="text-foreground tabular-nums">
-                {formatBudgetTR(event.minBudget, event.maxBudget, event.currency)}
+                {fmtBudget(event.minBudget, event.maxBudget, event.currency)}
               </strong>
             </div>
             <div className="flex justify-between gap-4">
-              <span className="text-muted">Katılım Son:</span>
-              <strong className="text-foreground">{formatDateTR(event.joinDeadline)}</strong>
+              <span className="text-muted">{c.joinDeadline}</span>
+              <strong className="text-foreground">{fmtDate(event.joinDeadline)}</strong>
             </div>
             <div className="flex justify-between gap-4">
-              <span className="text-muted">Çekiliş Tarihi:</span>
-              <strong className="text-foreground">{formatDateTR(event.drawDate)}</strong>
+              <span className="text-muted">{c.drawDate}</span>
+              <strong className="text-foreground">{fmtDate(event.drawDate)}</strong>
             </div>
             <div className="flex justify-between gap-4">
-              <span className="text-muted">Teslim Günü:</span>
-              <strong className="text-foreground">{formatDateTR(event.eventDate)}</strong>
+              <span className="text-muted">{c.eventDate}</span>
+              <strong className="text-foreground">{fmtDate(event.eventDate)}</strong>
             </div>
           </div>
         </div>
 
         <ProgressBar
           value={participationPercent}
-          label={`Katılım İlerlemesi (${stats.joinedCount} / ${stats.totalCompanyMembers} çalışan · ${stats.wishlistCount} tercih girildi)`}
+          label={c.progressLabel(stats.joinedCount, stats.totalCompanyMembers, stats.wishlistCount)}
           showPercent
           tone={isDrawn ? "success" : "primary"}
         />
@@ -333,7 +534,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                   onClick={() => handleParticipate("DECLINED")}
                   className="w-full sm:w-auto min-h-11 justify-center"
                 >
-                  Katılımı İptal Et
+                  {c.decline}
                 </Button>
               ) : (
                 <Button
@@ -343,7 +544,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                   className="w-full sm:w-auto min-h-11 justify-center"
                 >
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  Etkinliğe Katıl
+                  {c.join}
                 </Button>
               )}
 
@@ -352,7 +553,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                 className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-gold/60 bg-gold-soft px-3.5 py-2.5 text-center text-sm font-semibold text-primary-deep hover:bg-gold/30 transition-colors"
               >
                 <Heart className="h-4 w-4 shrink-0 text-accent" />
-                {myStatus.hasWishlist ? "Tercihlerimi Düzenle" : "Hediye Tercihlerimi Gir"}
+                {myStatus.hasWishlist ? c.editWishlist : c.addWishlist}
               </Link>
 
               <Link
@@ -360,7 +561,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                 className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
               >
                 <Clock className="h-4 w-4 shrink-0 text-primary" />
-                Bekleme Ekranı
+                {c.waiting}
               </Link>
             </>
           )}
@@ -372,33 +573,33 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                 className="col-span-2 sm:col-span-1 inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-center text-sm font-bold text-white shadow-sm hover:bg-primary-deep transition-colors"
               >
                 <Mail className="h-4 w-4 shrink-0 text-gold" />
-                {myStatus.revealedAt ? "Gizemli Zarfı Tekrar Aç" : "Zarfı Aç!"}
+                {myStatus.revealedAt ? c.reopenEnvelope : c.openEnvelope}
               </Link>
               <Link
                 href={`/etkinlikler/${event.id}/sonuc`}
                 className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
               >
                 <Gift className="h-4 w-4 shrink-0 text-primary" />
-                Hediye Sonucum
+                {c.myResult}
               </Link>
               <Link
                 href={`/etkinlikler/${event.id}/mesajlar`}
                 className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
               >
-                Gizli Mesajlar
+                {c.secretMessages}
               </Link>
               <Link
                 href={`/etkinlikler/${event.id}/kart`}
                 className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-gold/60 bg-gold-soft px-3.5 py-2.5 text-center text-sm font-semibold text-primary-deep hover:bg-gold/30 transition-colors"
               >
-                Dijital Kart
+                {c.digitalCard}
               </Link>
               <Link
                 href={`/etkinlikler/${event.id}/tercihler`}
                 className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-3.5 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
               >
                 <Heart className="h-4 w-4 shrink-0 text-accent" />
-                Tercihlerim
+                {c.myWishlist}
               </Link>
             </>
           )}
@@ -407,7 +608,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
             href={`/etkinlikler/${event.id}/topluluk`}
             className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-3.5 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
           >
-            Topluluk Panosu
+            {c.community}
           </Link>
         </div>
       </Card>
@@ -420,11 +621,11 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
               <div>
                 <CardTitle className="flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-gold-dark" />
-                  Yönetici Kontrolleri
+                  {c.adminTitle}
                 </CardTitle>
                 <CardDescription className="flex items-center gap-1 mt-1">
                   <Lock className="h-3.5 w-3.5 text-success" />
-                  Gizlilik ilkesi gereği yönetici dahil hiç kimse diğer eşleşmeleri göremez.
+                  {c.adminPrivacy}
                 </CardDescription>
               </div>
 
@@ -438,7 +639,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                       onClick={() => handleSendReminder("JOIN_REMINDER")}
                     >
                       <Bell className="h-3.5 w-3.5" />
-                      Katılım Hatırlat
+                      {c.remindJoin}
                     </Button>
 
                     <Dialog open={drawDialogOpen} onOpenChange={setDrawDialogOpen}>
@@ -448,17 +649,17 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                           disabled={stats.joinedCount < 2}
                         >
                           <Shuffle className="h-4 w-4" />
-                          Gizli Çekilişi Başlat ({stats.joinedCount} Kişi)
+                          {c.startDraw(stats.joinedCount)}
                         </Button>
                       </DialogTrigger>
                       <DialogContent>
                         <DialogHeader>
-                          <DialogTitle>Gizli Çekilişi Başlat</DialogTitle>
+                          <DialogTitle>{c.drawModalTitle}</DialogTitle>
                           <DialogDescription>
-                            <strong>{stats.joinedCount} katılımcı</strong> için
-                            kriptografik gizli eşleştirme yapılacak. Çekiliş
-                            tamamlandığında sonuçlar kilitlenir, değiştirilemez ve tüm
-                            katılımcılara gizemli zarf bildirimi gönderilir.
+                            <strong>
+                              {stats.joinedCount} {c.participantsWord}
+                            </strong>{" "}
+                            {c.drawModalDescPre}
                           </DialogDescription>
                         </DialogHeader>
                         <DialogFooter>
@@ -466,7 +667,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                             variant="outline"
                             onClick={() => setDrawDialogOpen(false)}
                           >
-                            Vazgeç
+                            {c.cancel}
                           </Button>
                           <Button
                             variant="accent"
@@ -474,7 +675,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                             onClick={handleStartDraw}
                           >
                             <Shuffle className="h-4 w-4" />
-                            Onayla ve Çekilişi Başlat
+                            {c.confirmDraw}
                           </Button>
                         </DialogFooter>
                       </DialogContent>
@@ -491,7 +692,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                       onClick={() => handleSendReminder("GIFT_DELIVERY_REMINDER")}
                     >
                       <Bell className="h-3.5 w-3.5" />
-                      Teslim Hatırlat
+                      {c.remindDelivery}
                     </Button>
                     <Button
                       size="sm"
@@ -500,7 +701,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                       onClick={handleCompleteEvent}
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      Etkinliği Tamamla
+                      {c.completeEvent}
                     </Button>
                   </>
                 )}
@@ -512,13 +713,13 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
             <CardContent className="border-t border-border pt-5 space-y-4">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted">
                 <Ban className="h-4 w-4 text-accent" />
-                Yasaklı Eşleşmeler (İsteğe Bağlı)
+                {c.exclusionsTitle}
               </div>
 
               <form onSubmit={handleAddExclusion} className="grid gap-2.5 sm:grid-cols-12">
                 <div className="sm:col-span-4">
                   <Select value={giverId} onChange={(e) => setGiverId(e.target.value)}>
-                    <option value="">Hediye Verecek Kişi</option>
+                    <option value="">{c.giverPlaceholder}</option>
                     {joinedParticipants.map((p) => (
                       <option key={p.userId} value={p.userId}>
                         {p.name}
@@ -531,7 +732,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                     value={excludedReceiverId}
                     onChange={(e) => setExcludedReceiverId(e.target.value)}
                   >
-                    <option value="">Eşleşmeyeceği Kişi</option>
+                    <option value="">{c.receiverPlaceholder}</option>
                     {joinedParticipants.map((p) => (
                       <option key={p.userId} value={p.userId}>
                         {p.name}
@@ -543,7 +744,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                   <Input
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
-                    placeholder="Sebep"
+                    placeholder={c.reasonPlaceholder}
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -553,7 +754,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                     disabled={!giverId || !excludedReceiverId}
                     className="w-full h-[42px]"
                   >
-                    Ekle
+                    {c.addBtn}
                   </Button>
                 </div>
               </form>
@@ -568,14 +769,14 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                       <span>
                         <strong>{ex.giver.name}</strong> →{" "}
                         <strong className="text-accent">{ex.excludedReceiver.name}</strong>{" "}
-                        ile eşleşmesin
+                        {c.notMatchWith}
                         {ex.reason ? ` (${ex.reason})` : ""}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleDeleteExclusion(ex.id)}
                         className="text-error hover:opacity-80 cursor-pointer"
-                        aria-label="Kuralı sil"
+                        aria-label={c.deleteRule}
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -593,12 +794,12 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="h-4 w-4 text-primary" />
-            Katılımcılar ({joinedParticipants.length})
+            {c.participantsTitle} ({joinedParticipants.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {participants.length === 0 ? (
-            <p className="text-sm text-muted">Henüz katılımcı bulunmuyor.</p>
+            <p className="text-sm text-muted">{c.noParticipants}</p>
           ) : (
             <div className="grid grid-cols-1 gap-2.5 sm:gap-3 sm:grid-cols-2">
               {participants.map((p) => (
@@ -613,7 +814,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                         {p.name}
                       </p>
                       <p className="text-xs text-muted truncate">
-                        {p.department || "Ekip Üyesi"}
+                        {p.department || c.teamMember}
                         {p.jobTitle ? ` · ${p.jobTitle}` : ""}
                       </p>
                     </div>
@@ -621,14 +822,14 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                   <div className="flex items-center gap-1 shrink-0">
                     {p.hasWishlist && (
                       <Badge variant="gold" className="text-[10px] px-2">
-                        Tercih
+                        {c.wishlistBadge}
                       </Badge>
                     )}
                     <Badge
                       variant={p.status === "JOINED" ? "success" : "error"}
                       className="text-[10px] sm:text-xs px-2"
                     >
-                      {p.status === "JOINED" ? "Katıldı" : "Katılmıyor"}
+                      {p.status === "JOINED" ? c.joinedBadge : c.declinedBadge}
                     </Badge>
                   </div>
                 </div>

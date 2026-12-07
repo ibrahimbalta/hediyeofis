@@ -9,16 +9,85 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/input";
 import { LoadingState } from "@/components/ui/states";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { GIFT_CARD_TEMPLATES, getGiftCardTemplate } from "@/modules/giftcards/templates";
 
 export function GiftCardClient({ eventId }: { eventId: string }) {
+  const { locale } = useI18n();
+  const c =
+    locale === "tr"
+      ? {
+          defaultSig: "Gizli Hediye Arkadaşın",
+          errSave: "Kart kaydedilemedi.",
+          copied: "Kart metni panoya kopyalandı.",
+          loading: "Dijital kart hazırlanıyor...",
+          back: "Hediye Sonucuma Dön",
+          print: "Yazdır / PDF",
+          share: "Paylaş",
+          dear: "Sevgili",
+          colleague: "Çalışma Arkadaşım",
+          defaultMsg: "Güzel günlerde kullanman dileğiyle, ofiste mutluluk paylaşılır!",
+          formTitle: "Dijital Hediye Kartı Oluştur",
+          selectTheme: "Tema Seçin",
+          msgLabel: "Kişisel Mesajınız",
+          msgPh: "Hediyenizle birlikte iletmek istediğiniz sıcak not...",
+          sigLabel: "İmza",
+          shareToggle:
+            "Hediye teslim edildiğinde veya etkinlik gününde alıcı bu kartı Surprillo'da görebilsin.",
+          saveBtn: "Kartı Kaydet",
+          shareFor: "için Surprillo kartı:",
+        }
+      : locale === "de"
+        ? {
+            defaultSig: "Dein geheimer Wichtel",
+            errSave: "Karte konnte nicht gespeichert werden.",
+            copied: "Kartentext in die Zwischenablage kopiert.",
+            loading: "Digitale Karte wird geladen...",
+            back: "Zurück zu meinem Ergebnis",
+            print: "Drucken / PDF",
+            share: "Teilen",
+            dear: "Liebe/r",
+            colleague: "Teammitglied",
+            defaultMsg: "Viel Freude mit deinem Geschenk — Freude wird im Büro geteilt!",
+            formTitle: "Digitale Geschenkkarte erstellen",
+            selectTheme: "Design wählen",
+            msgLabel: "Deine persönliche Nachricht",
+            msgPh: "Eine herzliche Nachricht zu deinem Geschenk...",
+            sigLabel: "Signatur",
+            shareToggle:
+              "Empfänger darf diese Karte am Übergabetag oder nach Lieferung in Surprillo sehen.",
+            saveBtn: "Karte speichern",
+            shareFor: "— Surprillo-Karte für",
+          }
+        : {
+            defaultSig: "Your Secret Surprillo Match",
+            errSave: "Could not save card.",
+            copied: "Card text copied to clipboard.",
+            loading: "Preparing digital card...",
+            back: "Back to My Match",
+            print: "Print / PDF",
+            share: "Share",
+            dear: "Dear",
+            colleague: "Teammate",
+            defaultMsg: "Hope this brings a smile to your desk — happiness is shared at the office!",
+            formTitle: "Create Digital Gift Card",
+            selectTheme: "Choose Theme",
+            msgLabel: "Your Personal Message",
+            msgPh: "Write a warm note to accompany your gift...",
+            sigLabel: "Signature",
+            shareToggle:
+              "Allow the recipient to view this card in Surprillo once the gift is delivered or on exchange day.",
+            saveBtn: "Save Card",
+            shareFor: "— Surprillo card for",
+          };
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [eventTitle, setEventTitle] = useState("");
   const [receiverName, setReceiverName] = useState("");
   const [template, setTemplate] = useState("klasik-bordo");
   const [message, setMessage] = useState("");
-  const [signature, setSignature] = useState("Gizli Hediye Arkadaşın");
+  const [signature, setSignature] = useState(c.defaultSig);
   const [sharedWithReceiver, setSharedWithReceiver] = useState(true);
 
   useEffect(() => {
@@ -30,11 +99,12 @@ export function GiftCardClient({ eventId }: { eventId: string }) {
         if (d.card) {
           setTemplate(d.card.template);
           setMessage(d.card.message);
-          setSignature(d.card.signature || "Gizli Hediye Arkadaşın");
+          setSignature(d.card.signature || c.defaultSig);
           setSharedWithReceiver(Boolean(d.card.sharedWithReceiver));
         }
       })
       .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eventId]);
 
   async function handleSave(e: React.FormEvent) {
@@ -53,7 +123,7 @@ export function GiftCardClient({ eventId }: { eventId: string }) {
       });
       const json = await res.json();
       if (!res.ok) {
-        toast.error(json.error || "Kart kaydedilemedi.");
+        toast.error(json.error || c.errSave);
       } else {
         toast.success(json.message);
       }
@@ -63,20 +133,20 @@ export function GiftCardClient({ eventId }: { eventId: string }) {
   }
 
   async function handleShare() {
-    const shareText = `${eventTitle} — ${receiverName} için Hediye Ofis kartı:\n"${message}"\n— ${signature}`;
+    const shareText = `${eventTitle} ${c.shareFor} ${receiverName}:\n"${message}"\n— ${signature}`;
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
-        await navigator.share({ title: `Hediye Ofis — ${eventTitle}`, text: shareText });
+        await navigator.share({ title: `Surprillo — ${eventTitle}`, text: shareText });
         return;
       } catch {
         // user cancelled
       }
     }
     navigator.clipboard?.writeText(shareText);
-    toast.success("Kart metni panoya kopyalandı.");
+    toast.success(c.copied);
   }
 
-  if (loading) return <LoadingState message="Dijital kart hazırlanıyor..." />;
+  if (loading) return <LoadingState message={c.loading} />;
 
   const activeTpl = getGiftCardTemplate(template);
 
@@ -88,16 +158,16 @@ export function GiftCardClient({ eventId }: { eventId: string }) {
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
-          Hediye Sonucuma Dön
+          {c.back}
         </Link>
         <div className="flex items-center gap-2">
           <Button size="sm" variant="outline" onClick={() => window.print()}>
             <Printer className="h-4 w-4" />
-            Yazdır / PDF
+            {c.print}
           </Button>
           <Button size="sm" variant="outline" onClick={handleShare} disabled={!message.trim()}>
             <Share2 className="h-4 w-4" />
-            Paylaş
+            {c.share}
           </Button>
         </div>
       </div>
@@ -110,26 +180,26 @@ export function GiftCardClient({ eventId }: { eventId: string }) {
           >
             <div className="flex items-center justify-between">
               <span className={`text-[11px] font-bold uppercase tracking-[0.2em] ${activeTpl.accentClass}`}>
-                {eventTitle || "Hediye Ofis"}
+                {eventTitle || "Surprillo"}
               </span>
               <LogoMark size={36} />
             </div>
 
             <div className="space-y-3 py-4">
               <p className={`text-xs font-semibold uppercase tracking-wider ${activeTpl.accentClass}`}>
-                Sevgili {receiverName || "Çalışma Arkadaşım"},
+                {c.dear} {receiverName || c.colleague},
               </p>
               <p className="font-[family-name:var(--font-display)] text-xl sm:text-2xl leading-relaxed whitespace-pre-wrap">
-                {message || "Güzel günlerde kullanman dileğiyle, ofiste mutluluk paylaşılır!"}
+                {message || c.defaultMsg}
               </p>
             </div>
 
             <div className="flex items-center justify-between pt-4 border-t border-current/15 text-xs">
               <span className="inline-flex items-center gap-1 opacity-80">
                 <Sparkles className="h-3.5 w-3.5" />
-                Hediye Ofis
+                Surprillo
               </span>
-              <span className="font-semibold italic">— {signature || "Gizli Hediye Arkadaşın"}</span>
+              <span className="font-semibold italic">— {signature || c.defaultSig}</span>
             </div>
           </div>
         </div>
@@ -137,12 +207,12 @@ export function GiftCardClient({ eventId }: { eventId: string }) {
         {/* Editor Form */}
         <Card className="lg:col-span-6 print:hidden">
           <CardHeader>
-            <CardTitle>Dijital Hediye Kartı Oluştur</CardTitle>
+            <CardTitle>{c.formTitle}</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSave} className="space-y-4">
               <div className="space-y-2">
-                <label className="block text-xs font-semibold text-foreground">Tema Seçin</label>
+                <label className="block text-xs font-semibold text-foreground">{c.selectTheme}</label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {GIFT_CARD_TEMPLATES.map((t) => (
                     <button
@@ -164,14 +234,14 @@ export function GiftCardClient({ eventId }: { eventId: string }) {
 
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-foreground">
-                  Kişisel Mesajınız
+                  {c.msgLabel}
                 </label>
                 <Textarea
                   required
                   maxLength={400}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Hediyenizle birlikte iletmek istediğiniz sıcak not..."
+                  placeholder={c.msgPh}
                 />
                 <p className="text-[11px] text-muted text-right tabular-nums">
                   {message.length} / 400
@@ -179,12 +249,12 @@ export function GiftCardClient({ eventId }: { eventId: string }) {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-foreground">İmza</label>
+                <label className="block text-xs font-semibold text-foreground">{c.sigLabel}</label>
                 <Input
                   maxLength={60}
                   value={signature}
                   onChange={(e) => setSignature(e.target.value)}
-                  placeholder="Gizli Hediye Arkadaşın"
+                  placeholder={c.defaultSig}
                 />
               </div>
 
@@ -196,13 +266,13 @@ export function GiftCardClient({ eventId }: { eventId: string }) {
                   className="mt-0.5 h-4 w-4 accent-primary"
                 />
                 <span className="text-xs text-foreground/85 leading-relaxed">
-                  Hediye teslim edildiğinde veya etkinlik gününde alıcı bu kartı Hediye Ofis&apos;te görebilsin.
+                  {c.shareToggle}
                 </span>
               </label>
 
               <Button type="submit" loading={saving} className="w-full">
                 <Save className="h-4 w-4" />
-                Kartı Kaydet
+                {c.saveBtn}
               </Button>
             </form>
           </CardContent>

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, Textarea } from "@/components/ui/input";
 import { EmptyState, LoadingState } from "@/components/ui/states";
-import { formatDateTimeTR } from "@/lib/format";
+import { useI18n } from "@/components/i18n/I18nProvider";
 
 interface CommunityPostItem {
   id: string;
@@ -34,6 +34,7 @@ interface FeedbackSummary {
 }
 
 export function CommunityClient({ eventId }: { eventId: string }) {
+  const { locale } = useI18n();
   const [loading, setLoading] = useState(true);
   const [enabled, setEnabled] = useState(true);
   const [canModerate, setCanModerate] = useState(false);
@@ -45,6 +46,112 @@ export function CommunityClient({ eventId }: { eventId: string }) {
   const [rating, setRating] = useState(5);
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  const dateLocale = locale === "tr" ? "tr-TR" : locale === "de" ? "de-DE" : "en-US";
+  const fmtDateTime = (iso: string) =>
+    new Intl.DateTimeFormat(dateLocale, {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(iso));
+
+  const c =
+    locale === "tr"
+      ? {
+          errPost: "Paylaşım gönderilemedi.",
+          hiddenOk: "Paylaşım gizlendi.",
+          visibleOk: "Paylaşım tekrar görünür yapıldı.",
+          loading: "Topluluk panosu yükleniyor...",
+          back: "Etkinliğe Dön",
+          eyebrow: "Surprillo Community",
+          title: "Teşekkür & Anı Panosu",
+          subtitle: "Etkinlik mutluluğunu paylaşın, teşekkür edin veya yönetime geri bildirim bırakın.",
+          disabledTitle: "Bu etkinlikte topluluk panosu kapalı",
+          disabledDesc: "Şirket yöneticisi yeni etkinlik oluştururken Surprillo Topluluk modülünü aktif edebilir.",
+          newPost: "Yeni Paylaşım",
+          optThankYou: "Teşekkür Mesajı (Herkese Açık)",
+          optMemory: "Etkinlik Anısı (Herkese Açık)",
+          optFeedback: "Etkinlik Değerlendirmesi (Sadece İK / Yönetici)",
+          ratingLabel: "Puan:",
+          starsAria: (n: number) => `${n} yıldız`,
+          placeholder: "Teşekkür mesajınızı veya etkinlik anınızı yazın...",
+          anonCheck: "Anonim olarak paylaş",
+          submitBtn: "Paylaş",
+          spoilerNote: "Not: Gizli eşleşmeyi açık eden bilgi paylaşmamaya özen gösterin.",
+          fbTitle: "Etkinlik Değerlendirme Özeti (Yönetici Görünümü)",
+          avgLabel: "Ortalama:",
+          anonEmp: "Anonim Çalışan",
+          emptyTitle: "Henüz paylaşım yapılmadı",
+          emptyDesc: "İlk teşekkür mesajını veya anıyı siz paylaşın!",
+          badgeThank: "Teşekkür",
+          badgeMem: "Anı",
+          hideTitle: "Gizle",
+          showTitle: "Göster",
+        }
+      : locale === "de"
+        ? {
+            errPost: "Beitrag konnte nicht gesendet werden.",
+            hiddenOk: "Beitrag ausgeblendet.",
+            visibleOk: "Beitrag wieder sichtbar.",
+            loading: "Team-Pinnwand wird geladen...",
+            back: "Zurück zum Event",
+            eyebrow: "Surprillo Community",
+            title: "Dankeschön- & Erinnerungs-Pinnwand",
+            subtitle: "Teile deine Freude, sag Danke oder gib dem HR-Team Feedback.",
+            disabledTitle: "Team-Pinnwand ist für dieses Event deaktiviert",
+            disabledDesc: "Admins können das Community-Modul beim Erstellen eines Events aktivieren.",
+            newPost: "Neuer Beitrag",
+            optThankYou: "Dankeschön-Nachricht (Öffentlich)",
+            optMemory: "Event-Erinnerung (Öffentlich)",
+            optFeedback: "Event-Feedback (Nur HR / Admin)",
+            ratingLabel: "Bewertung:",
+            starsAria: (n: number) => `${n} Sterne`,
+            placeholder: "Schreibe deine Dankesnachricht oder Erinnerung...",
+            anonCheck: "Anonym posten",
+            submitBtn: "Teilen",
+            spoilerNote: "Hinweis: Bitte keine Infos teilen, die dein geheimes Match verraten.",
+            fbTitle: "Event-Feedback-Übersicht (Admin-Ansicht)",
+            avgLabel: "Durchschnitt:",
+            anonEmp: "Anonymer Mitarbeitender",
+            emptyTitle: "Noch keine Beiträge",
+            emptyDesc: "Teile als Erste/r ein Dankeschön oder eine Erinnerung!",
+            badgeThank: "Danke",
+            badgeMem: "Erinnerung",
+            hideTitle: "Ausblenden",
+            showTitle: "Einblenden",
+          }
+        : {
+            errPost: "Could not submit post.",
+            hiddenOk: "Post hidden.",
+            visibleOk: "Post restored.",
+            loading: "Loading community wall...",
+            back: "Back to Event",
+            eyebrow: "Surprillo Community",
+            title: "Thank-You & Memories Wall",
+            subtitle: "Share the joy of the event, thank your secret match, or leave feedback for HR.",
+            disabledTitle: "Community wall is disabled for this event",
+            disabledDesc: "Company admins can enable the Surprillo Community module when creating an event.",
+            newPost: "New Post",
+            optThankYou: "Thank-You Note (Public)",
+            optMemory: "Event Memory (Public)",
+            optFeedback: "Event Feedback (HR / Admin Only)",
+            ratingLabel: "Rating:",
+            starsAria: (n: number) => `${n} stars`,
+            placeholder: "Write your thank-you message or favorite memory...",
+            anonCheck: "Post anonymously",
+            submitBtn: "Post",
+            spoilerNote: "Note: Please avoid sharing details that reveal secret matches prematurely.",
+            fbTitle: "Event Feedback Summary (Admin View)",
+            avgLabel: "Average:",
+            anonEmp: "Anonymous Employee",
+            emptyTitle: "No posts yet",
+            emptyDesc: "Be the first to share a thank-you note or memory!",
+            badgeThank: "Thank You",
+            badgeMem: "Memory",
+            hideTitle: "Hide",
+            showTitle: "Show",
+          };
 
   async function load() {
     try {
@@ -82,7 +189,7 @@ export function CommunityClient({ eventId }: { eventId: string }) {
       });
       const json = await res.json();
       if (!res.ok) {
-        toast.error(json.error || "Paylaşım gönderilemedi.");
+        toast.error(json.error || c.errPost);
       } else {
         setBody("");
         toast.success(json.message);
@@ -101,12 +208,12 @@ export function CommunityClient({ eventId }: { eventId: string }) {
       body: JSON.stringify({ status: next }),
     });
     if (res.ok) {
-      toast.success(next === "HIDDEN" ? "Paylaşım gizlendi." : "Paylaşım tekrar görünür yapıldı.");
+      toast.success(next === "HIDDEN" ? c.hiddenOk : c.visibleOk);
       await load();
     }
   }
 
-  if (loading) return <LoadingState message="Topluluk panosu yükleniyor..." />;
+  if (loading) return <LoadingState message={c.loading} />;
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -115,32 +222,30 @@ export function CommunityClient({ eventId }: { eventId: string }) {
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
       >
         <ArrowLeft className="h-4 w-4" />
-        Etkinliğe Dön
+        {c.back}
       </Link>
 
       <div>
         <p className="text-xs font-bold uppercase tracking-widest text-gold-dark">
-          Hediye Ofis Community
+          {c.eyebrow}
         </p>
         <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-primary-deep">
-          Teşekkür & Anı Panosu
+          {c.title}
         </h1>
-        <p className="text-sm text-muted mt-0.5">
-          Etkinlik mutluluğunu paylaşın, teşekkür edin veya yönetime geri bildirim bırakın.
-        </p>
+        <p className="text-sm text-muted mt-0.5">{c.subtitle}</p>
       </div>
 
       {!enabled ? (
         <EmptyState
           icon={<MessageSquareHeart className="h-6 w-6" />}
-          title="Bu etkinlikte topluluk panosu kapalı"
-          description="Şirket yöneticisi yeni etkinlik oluştururken Hediye Ofis Topluluk modülünü aktif edebilir."
+          title={c.disabledTitle}
+          description={c.disabledDesc}
         />
       ) : (
         <>
           <Card>
             <CardHeader>
-              <CardTitle>Yeni Paylaşım</CardTitle>
+              <CardTitle>{c.newPost}</CardTitle>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -151,21 +256,21 @@ export function CommunityClient({ eventId }: { eventId: string }) {
                       setType(e.target.value as "THANK_YOU" | "MEMORY" | "FEEDBACK")
                     }
                   >
-                    <option value="THANK_YOU">Teşekkür Mesajı (Herkese Açık)</option>
-                    <option value="MEMORY">Etkinlik Anısı (Herkese Açık)</option>
-                    <option value="FEEDBACK">Etkinlik Değerlendirmesi (Sadece İK / Yönetici)</option>
+                    <option value="THANK_YOU">{c.optThankYou}</option>
+                    <option value="MEMORY">{c.optMemory}</option>
+                    <option value="FEEDBACK">{c.optFeedback}</option>
                   </Select>
 
                   {type === "FEEDBACK" && (
                     <div className="flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2">
-                      <span className="text-xs font-semibold text-muted">Puan:</span>
+                      <span className="text-xs font-semibold text-muted">{c.ratingLabel}</span>
                       {[1, 2, 3, 4, 5].map((n) => (
                         <button
                           key={n}
                           type="button"
                           onClick={() => setRating(n)}
                           className="cursor-pointer"
-                          aria-label={`${n} yıldız`}
+                          aria-label={c.starsAria(n)}
                         >
                           <Star
                             className={`h-4 w-4 ${
@@ -184,7 +289,7 @@ export function CommunityClient({ eventId }: { eventId: string }) {
                   maxLength={1000}
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
-                  placeholder="Teşekkür mesajınızı veya etkinlik anınızı yazın..."
+                  placeholder={c.placeholder}
                 />
 
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -195,17 +300,15 @@ export function CommunityClient({ eventId }: { eventId: string }) {
                       onChange={(e) => setIsAnonymous(e.target.checked)}
                       className="h-4 w-4 accent-primary"
                     />
-                    Anonim olarak paylaş
+                    {c.anonCheck}
                   </label>
                   <Button type="submit" loading={submitting} disabled={!body.trim()}>
                     <Send className="h-4 w-4" />
-                    Paylaş
+                    {c.submitBtn}
                   </Button>
                 </div>
 
-                <p className="text-[11px] text-muted">
-                  Not: Gizli eşleşmeyi açık eden bilgi paylaşmamaya özen gösterin.
-                </p>
+                <p className="text-[11px] text-muted">{c.spoilerNote}</p>
               </form>
             </CardContent>
           </Card>
@@ -217,10 +320,10 @@ export function CommunityClient({ eventId }: { eventId: string }) {
                 <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center gap-2">
                     <Star className="h-4 w-4 fill-gold text-gold-dark" />
-                    Etkinlik Değerlendirme Özeti (Yönetici Görünümü)
+                    {c.fbTitle}
                   </CardTitle>
                   <Badge variant="gold">
-                    Ortalama: {feedbackSummary.averageRating ?? "—"} / 5 ({feedbackSummary.count})
+                    {c.avgLabel} {feedbackSummary.averageRating ?? "—"} / 5 ({feedbackSummary.count})
                   </Badge>
                 </div>
               </CardHeader>
@@ -232,7 +335,7 @@ export function CommunityClient({ eventId }: { eventId: string }) {
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-foreground">
-                        {f.authorName ?? "Anonim Çalışan"}
+                        {f.authorName ?? c.anonEmp}
                       </span>
                       <span className="font-bold text-gold-dark">{f.rating} / 5 ★</span>
                     </div>
@@ -248,8 +351,8 @@ export function CommunityClient({ eventId }: { eventId: string }) {
             {posts.length === 0 ? (
               <EmptyState
                 icon={<Heart className="h-5 w-5" />}
-                title="Henüz paylaşım yapılmadı"
-                description="İlk teşekkür mesajını veya anıyı siz paylaşın!"
+                title={c.emptyTitle}
+                description={c.emptyDesc}
               />
             ) : (
               posts.map((p) => (
@@ -261,7 +364,7 @@ export function CommunityClient({ eventId }: { eventId: string }) {
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <Badge variant={p.type === "THANK_YOU" ? "gold" : "default"}>
-                          {p.type === "THANK_YOU" ? "Teşekkür" : "Anı"}
+                          {p.type === "THANK_YOU" ? c.badgeThank : c.badgeMem}
                         </Badge>
                         <span className="text-xs font-semibold text-foreground">
                           {p.authorName}
@@ -269,14 +372,14 @@ export function CommunityClient({ eventId }: { eventId: string }) {
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-[11px] text-muted">
-                          {formatDateTimeTR(p.createdAt)}
+                          {fmtDateTime(p.createdAt)}
                         </span>
                         {canModerate && (
                           <button
                             type="button"
                             onClick={() => toggleModeration(p)}
                             className="text-muted hover:text-primary cursor-pointer"
-                            title={p.status === "VISIBLE" ? "Gizle" : "Göster"}
+                            title={p.status === "VISIBLE" ? c.hideTitle : c.showTitle}
                           >
                             {p.status === "VISIBLE" ? (
                               <EyeOff className="h-4 w-4" />
