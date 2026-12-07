@@ -122,3 +122,131 @@ export function getEventTheme(type?: EventType | string | null): EventTheme {
   }
   return EVENT_THEMES.SECRET_SANTA;
 }
+
+const LOCALIZED_THEME_TEXT: Record<
+  "en" | "de",
+  Record<EventType, { label: string; shortLabel: string; description: string; revealHeadline: string }>
+> = {
+  en: {
+    SECRET_SANTA: {
+      label: "Secret Santa",
+      shortLabel: "Secret Santa",
+      description: "Classic private office gift exchange and surprise matching.",
+      revealHeadline: "You are gifting to this colleague!",
+    },
+    NEW_YEAR: {
+      label: "New Year Gift Exchange",
+      shortLabel: "New Year",
+      description: "A warm, sparkling tradition to celebrate the new year together.",
+      revealHeadline: "You are preparing their New Year surprise!",
+    },
+    BIRTHDAY: {
+      label: "Birthday Gift Club",
+      shortLabel: "Birthday",
+      description: "Joyful monthly or team birthday gift exchanges.",
+      revealHeadline: "You are preparing their birthday surprise!",
+    },
+    HOLIDAY: {
+      label: "Holiday Surprise",
+      shortLabel: "Holiday",
+      description: "Warm, thoughtful corporate gifting for festive seasons.",
+      revealHeadline: "You are choosing their holiday gift!",
+    },
+    APPRECIATION: {
+      label: "Employee Appreciation Day",
+      shortLabel: "Appreciation",
+      description: "Peer-to-peer gratitude and recognition gifts across your team.",
+      revealHeadline: "You are preparing their appreciation gift!",
+    },
+    WELCOME: {
+      label: "Welcome Gift",
+      shortLabel: "Welcome",
+      description: "Warm onboarding gift exchange for new team members.",
+      revealHeadline: "You are preparing their welcome surprise!",
+    },
+    TEAM_SURPRISE: {
+      label: "Team Surprises",
+      shortLabel: "Team Surprise",
+      description: "Department or project-team motivation surprises.",
+      revealHeadline: "You are preparing their team surprise!",
+    },
+    SPECIAL_DAY: {
+      label: "Special Occasions",
+      shortLabel: "Special Day",
+      description: "Company anniversaries, milestones, and special celebrations.",
+      revealHeadline: "You are preparing their special day gift!",
+    },
+    FREE_EXCHANGE: {
+      label: "Custom Gift Exchange",
+      shortLabel: "Custom",
+      description: "Flexible office gift draw tailored to any occasion.",
+      revealHeadline: "You are preparing their surprise gift!",
+    },
+  },
+  de: {
+    SECRET_SANTA: {
+      label: "Secret Santa (Wichteln)",
+      shortLabel: "Wichteln",
+      description: "Klassisches geheimes Büro-Wichteln mit Überraschungseffekt.",
+      revealHeadline: "Du beschenkst diese:n Kolleg:in!",
+    },
+    NEW_YEAR: {
+      label: "Neujahrs-Wichteln",
+      shortLabel: "Neujahr",
+      description: "Eine festliche Tradition zum gemeinsamen Jahreswechsel.",
+      revealHeadline: "Du bereitest die Neujahrs-Überraschung vor!",
+    },
+    BIRTHDAY: {
+      label: "Geburtstags-Club",
+      shortLabel: "Geburtstag",
+      description: "Monatliche oder teaminterne Geburtstagsüberraschungen.",
+      revealHeadline: "Du bereitest die Geburtstags-Überraschung vor!",
+    },
+    HOLIDAY: {
+      label: "Feiertags-Überraschung",
+      shortLabel: "Feiertage",
+      description: "Herzliche Firmengeschenke zu besonderen Feiertagen.",
+      revealHeadline: "Du wählst das Feiertagsgeschenk aus!",
+    },
+    APPRECIATION: {
+      label: "Wertschätzungstag",
+      shortLabel: "Wertschätzung",
+      description: "Dankbarkeit und Anerkennung im gesamten Team.",
+      revealHeadline: "Du bereitest das Wertschätzungsgeschenk vor!",
+    },
+    WELCOME: {
+      label: "Willkommensgeschenk",
+      shortLabel: "Willkommen",
+      description: "Herzliches Onboarding-Wichteln für neue Teammitglieder.",
+      revealHeadline: "Du bereitest die Willkommens-Überraschung vor!",
+    },
+    TEAM_SURPRISE: {
+      label: "Team-Überraschungen",
+      shortLabel: "Team-Event",
+      description: "Motivations-Überraschungen für Abteilungen und Projektteams.",
+      revealHeadline: "Du bereitest die Team-Überraschung vor!",
+    },
+    SPECIAL_DAY: {
+      label: "Besondere Anlässe",
+      shortLabel: "Anlässe",
+      description: "Firmenjubiläen, Meilensteine und besondere Feiern.",
+      revealHeadline: "Du bereitest das Geschenk zum besonderen Tag vor!",
+    },
+    FREE_EXCHANGE: {
+      label: "Freies Wichteln",
+      shortLabel: "Frei",
+      description: "Flexibles Büro-Wichteln für jedes beliebige Konzept.",
+      revealHeadline: "Du bereitest das Überraschungsgeschenk vor!",
+    },
+  },
+};
+
+export function getLocalizedEventTheme(
+  type: EventType | string | null | undefined,
+  locale: "en" | "tr" | "de"
+): EventTheme {
+  const base = getEventTheme(type);
+  if (locale === "tr") return base;
+  const localized = LOCALIZED_THEME_TEXT[locale]?.[base.type];
+  return localized ? { ...base, ...localized } : base;
+}

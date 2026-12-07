@@ -3,11 +3,13 @@ import { AppShell } from "@/components/layout/AppShell";
 import { EventCenterClient } from "@/components/events/EventCenterClient";
 import { prisma } from "@/lib/prisma";
 import { requirePageUser } from "@/lib/page-auth";
+import { getServerI18n } from "@/lib/i18n/server";
 
 export default async function EventCenterPage() {
-  const { user, company, unreadNotifications } = await requirePageUser({
-    requireCompany: true,
-  });
+  const [{ user, company, unreadNotifications }, { t }] = await Promise.all([
+    requirePageUser({ requireCompany: true }),
+    getServerI18n(),
+  ]);
 
   if (!company) return null;
 
@@ -33,8 +35,8 @@ export default async function EventCenterPage() {
       user={user}
       company={company}
       unreadNotifications={unreadNotifications}
-      pageTitle="Etkinlik Merkezi"
-      breadcrumbs={[{ label: company.name }, { label: "Etkinlik Merkezi" }]}
+      pageTitle={t.nav.eventCenter}
+      breadcrumbs={[{ label: company.name }, { label: t.nav.eventCenter }]}
     >
       <EventCenterClient
         events={events.map((e) => ({

@@ -19,7 +19,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { eventFormSchema, type EventFormValues } from "@/lib/validators";
-import { EVENT_THEME_LIST, getEventTheme } from "@/modules/events/themes";
+import { EVENT_THEME_LIST, getLocalizedEventTheme } from "@/modules/events/themes";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import type { PlanFeature } from "@/modules/billing/plans";
 
 interface WizardProps {
@@ -56,8 +57,79 @@ export function EventWizard({
   userDepartmentId,
 }: WizardProps) {
   const router = useRouter();
+  const { locale } = useI18n();
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
+
+  const wiz =
+    locale === "tr"
+      ? {
+          backToCenter: "Etkinlik Merkezine Dön",
+          stepOf: (s: number, tot: number) => `Adım ${s} / ${tot}`,
+          stepLabels: ["Tür", "Bilgiler", "Katılımcılar", "Bütçe", "Kurallar", "Önizleme"],
+          s1Title: "1. Etkinlik Türünü Seçin",
+          s1Desc: "Seçtiğiniz tür etkinliğin görsel temasını ve gizemli zarf atmosferini belirler.",
+          s2Title: "2. Etkinlik Bilgileri ve Tarihler",
+          s2Desc: "Etkinlik adını, açıklamasını ve takvimini belirleyin.",
+          eventName: "Etkinlik Adı",
+          eventDesc: "Açıklama ve Notlar",
+          s6Title: "6. Önizleme ve Yayınlama",
+          s6Desc: "Etkinlik bilgilerini kontrol edip yayınlayın; kapsamdaki çalışanlara otomatik bildirim gider.",
+          dates: "Tarihler",
+          budgetRange: "Bütçe Aralığı",
+          scope: "Kapsam",
+          allCompany: "Tüm Şirket",
+          selectedDepts: (n: number) => `${n} seçili departman`,
+          features: "Özellikler",
+          back: "Geri",
+          next: "Devam Et",
+          publish: "Etkinliği Yayınla",
+        }
+      : locale === "de"
+        ? {
+            backToCenter: "Zurück zur Event-Zentrale",
+            stepOf: (s: number, tot: number) => `Schritt ${s} / ${tot}`,
+            stepLabels: ["Typ", "Details", "Team", "Budget", "Regeln", "Vorschau"],
+            s1Title: "1. Event-Typ wählen",
+            s1Desc: "Ihre Auswahl bestimmt das visuelle Thema und den geheimen Umschlag.",
+            s2Title: "2. Event-Details & Termine",
+            s2Desc: "Legen Sie Name, Beschreibung und Zeitplan fest.",
+            eventName: "Event-Name",
+            eventDesc: "Beschreibung & Notizen",
+            s6Title: "6. Vorschau & Veröffentlichen",
+            s6Desc: "Prüfen Sie alle Angaben — ausgewählte Mitarbeitende werden automatisch benachrichtigt.",
+            dates: "Termine",
+            budgetRange: "Budget-Rahmen",
+            scope: "Teilnehmerkreis",
+            allCompany: "Gesamtes Unternehmen",
+            selectedDepts: (n: number) => `${n} gewählte Abteilungen`,
+            features: "Optionen",
+            back: "Zurück",
+            next: "Weiter",
+            publish: "Event veröffentlichen",
+          }
+        : {
+            backToCenter: "Back to Event Center",
+            stepOf: (s: number, tot: number) => `Step ${s} / ${tot}`,
+            stepLabels: ["Type", "Details", "Participants", "Budget", "Rules", "Preview"],
+            s1Title: "1. Choose Event Type",
+            s1Desc: "Your selection sets the visual theme and mystery envelope experience.",
+            s2Title: "2. Event Details & Dates",
+            s2Desc: "Set your event title, description, and schedule.",
+            eventName: "Event Title",
+            eventDesc: "Description & Notes",
+            s6Title: "6. Preview & Publish",
+            s6Desc: "Review your event details and publish — eligible employees will be notified automatically.",
+            dates: "Schedule",
+            budgetRange: "Budget Range",
+            scope: "Audience",
+            allCompany: "Entire Company",
+            selectedDepts: (n: number) => `${n} selected departments`,
+            features: "Settings",
+            back: "Back",
+            next: "Continue",
+            publish: "Publish Event",
+          };
 
   const has = (f: PlanFeature) => enabledFeatures.includes(f);
   const isDeptManager = userRole === "DEPARTMENT_MANAGER";
@@ -70,7 +142,7 @@ export function EventWizard({
     resolver: zodResolver(eventFormSchema),
     defaultValues: {
       type: "SECRET_SANTA",
-      title: "Secret Santa (Gizli Hediyeleşme)",
+      title: getLocalizedEventTheme("SECRET_SANTA", locale).label,
       description: "",
       joinDeadline: addDays(7),
       drawDate: addDays(10),
@@ -138,7 +210,7 @@ export function EventWizard({
     }
   }
 
-  const activeTheme = getEventTheme(values.type);
+  const activeTheme = getLocalizedEventTheme(values.type, locale);
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 pb-20 sm:pb-6">
@@ -148,16 +220,16 @@ export function EventWizard({
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
-          Etkinlik Merkezine Dön
+          {wiz.backToCenter}
         </Link>
         <span className="text-xs font-semibold text-muted tabular-nums">
-          Adım {step} / {STEPS.length}
+          {wiz.stepOf(step, STEPS.length)}
         </span>
       </div>
 
       {/* Stepper Header */}
       <div className="grid grid-cols-6 gap-1.5">
-        {STEPS.map((s) => {
+        {STEPS.map((s, idx) => {
           const done = step > s.num;
           const active = step === s.num;
           return (
@@ -177,7 +249,7 @@ export function EventWizard({
             >
               <span className="inline-flex items-center justify-center gap-1">
                 {done ? <Check className="h-3 w-3" /> : <span>{s.num}.</span>}
-                <span className="hidden sm:inline">{s.label}</span>
+                <span className="hidden sm:inline">{wiz.stepLabels[idx] ?? s.label}</span>
               </span>
             </button>
           );
@@ -191,14 +263,13 @@ export function EventWizard({
             <>
               <CardHeader>
                 <CardTitle className="font-[family-name:var(--font-display)] text-xl text-primary-deep">
-                  1. Etkinlik Türünü Seçin
+                  {wiz.s1Title}
                 </CardTitle>
-                <CardDescription>
-                  Seçtiğiniz tür etkinliğin görsel temasını ve gizemli zarf atmosferini belirler.
-                </CardDescription>
+                <CardDescription>{wiz.s1Desc}</CardDescription>
               </CardHeader>
               <CardContent className="grid gap-3 sm:grid-cols-3">
-                {EVENT_THEME_LIST.map((theme) => {
+                {EVENT_THEME_LIST.map((baseTheme) => {
+                  const theme = getLocalizedEventTheme(baseTheme.type, locale);
                   const selected = values.type === theme.type;
                   return (
                     <button
@@ -235,18 +306,16 @@ export function EventWizard({
             <>
               <CardHeader>
                 <CardTitle className="font-[family-name:var(--font-display)] text-xl text-primary-deep">
-                  2. Etkinlik Bilgileri ve Tarihler
+                  {wiz.s2Title}
                 </CardTitle>
-                <CardDescription>
-                  Etkinlik adını, açıklamasını ve takvimini belirleyin.
-                </CardDescription>
+                <CardDescription>{wiz.s2Desc}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="block text-xs font-semibold text-foreground">
-                    Etkinlik Adı
+                    {wiz.eventName}
                   </label>
-                  <Input {...form.register("title")} placeholder="Örn: Yılbaşı Hediyeleşmesi 2026" />
+                  <Input {...form.register("title")} placeholder="e.g. Holiday Secret Santa 2026" />
                   {errors.title && (
                     <p className="text-xs text-error">{errors.title.message}</p>
                   )}
@@ -254,7 +323,7 @@ export function EventWizard({
 
                 <div className="space-y-1.5">
                   <label className="block text-xs font-semibold text-foreground">
-                    Açıklama ve Notlar
+                    {wiz.eventDesc}
                   </label>
                   <Textarea
                     {...form.register("description")}
@@ -586,11 +655,9 @@ export function EventWizard({
             <>
               <CardHeader>
                 <CardTitle className="font-[family-name:var(--font-display)] text-xl text-primary-deep">
-                  6. Önizleme ve Yayınlama
+                  {wiz.s6Title}
                 </CardTitle>
-                <CardDescription>
-                  Etkinlik bilgilerini kontrol edip yayınlayın; kapsamdaki çalışanlara otomatik bildirim gider.
-                </CardDescription>
+                <CardDescription>{wiz.s6Desc}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div
@@ -612,31 +679,29 @@ export function EventWizard({
 
                 <dl className="grid gap-3 sm:grid-cols-2 text-xs">
                   <div className="rounded-xl bg-background p-3.5 border border-border">
-                    <dt className="text-muted">Tarihler</dt>
+                    <dt className="text-muted">{wiz.dates}</dt>
                     <dd className="font-semibold text-foreground mt-1">
-                      Katılım: {values.joinDeadline} · Çekiliş: {values.drawDate} · Teslim:{" "}
-                      {values.eventDate}
+                      {values.joinDeadline} · {values.drawDate} · {values.eventDate}
                     </dd>
                   </div>
                   <div className="rounded-xl bg-background p-3.5 border border-border">
-                    <dt className="text-muted">Bütçe Aralığı</dt>
+                    <dt className="text-muted">{wiz.budgetRange}</dt>
                     <dd className="font-semibold text-foreground mt-1 tabular-nums">
-                      {values.minBudget} – {values.maxBudget} TL
+                      {values.minBudget} – {values.maxBudget}
                     </dd>
                   </div>
                   <div className="rounded-xl bg-background p-3.5 border border-border">
-                    <dt className="text-muted">Kapsam</dt>
+                    <dt className="text-muted">{wiz.scope}</dt>
                     <dd className="font-semibold text-foreground mt-1">
                       {values.scope === "COMPANY"
-                        ? "Tüm Şirket"
-                        : `${values.departmentIds.length} seçili departman`}
+                        ? wiz.allCompany
+                        : wiz.selectedDepts(values.departmentIds.length)}
                     </dd>
                   </div>
                   <div className="rounded-xl bg-background p-3.5 border border-border">
-                    <dt className="text-muted">Özellikler</dt>
+                    <dt className="text-muted">{wiz.features}</dt>
                     <dd className="font-semibold text-foreground mt-1">
-                      {values.avoidRepeats ? "Tekrar önleme açık" : "Tekrar önleme kapalı"} ·{" "}
-                      {values.messagingEnabled ? "Anonim mesaj açık" : "Mesaj kapalı"}
+                      {values.matchingMode} · {values.recurrence}
                     </dd>
                   </div>
                 </dl>
@@ -653,18 +718,18 @@ export function EventWizard({
               onClick={goBack}
             >
               <ArrowLeft className="h-4 w-4" />
-              Geri
+              {wiz.back}
             </Button>
 
             {step < 6 ? (
               <Button type="button" onClick={goNext}>
-                Devam Et
+                {wiz.next}
                 <ArrowRight className="h-4 w-4" />
               </Button>
             ) : (
               <Button type="submit" loading={submitting} variant="primary">
                 <Sparkles className="h-4 w-4 text-gold" />
-                Etkinliği Yayınla
+                {wiz.publish}
               </Button>
             )}
           </div>

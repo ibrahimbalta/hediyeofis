@@ -27,11 +27,116 @@ import { getServerI18n } from "@/lib/i18n/server";
 import { formatBudgetTR, formatDateTR, formatDateTimeTR, getDaysRemaining } from "@/lib/format";
 
 export default async function AdminDashboardPage() {
-  const [{ user, company, unreadNotifications }, { t }] = await Promise.all([
+  const [{ user, company, unreadNotifications }, { locale, t }] = await Promise.all([
     requirePageUser({ requireCompany: true }),
     getServerI18n(),
   ]);
   const m = t.managerDashboard;
+  const ui =
+    locale === "tr"
+      ? {
+          spotlightDesc: "En güncel hediyeleşme etkinliğinizin canlı durumu",
+          statusDrawn: "Çekiliş Tamamlandı",
+          statusCompleted: "Sonlandı",
+          statusOpen: "Katılıma Açık",
+          delivery: "Teslim",
+          budget: "Bütçe",
+          progressLabel: (j: number, tot: number) => `Katılım İlerlemesi (${j} / ${tot} çalışan)`,
+          wishlistsFilled: "Tercih giren",
+          peopleUnit: "kişi",
+          noEventsYet: "Henüz etkinlik yok",
+          noEventsShort: "İlk hediyeleşme etkinliğinizi oluşturarak ekibinizi dahil edin.",
+          createEvent: "Etkinlik Oluştur",
+          joinedLegend: "Katılan",
+          wishlistLegend: "Tercih Giren",
+          companyEvents: "Şirket Etkinlikleri",
+          createNewLink: "+ Yeni Etkinlik Oluştur",
+          manageAction: "Yönet",
+          manageAll: "Tümünü Yönet",
+          noInvites: "Henüz gönderilmiş davet yok.",
+          accepted: "Kabul Edildi",
+          pending: "Bekliyor",
+          noLogs: "Henüz aktivite kaydı yok.",
+          actions: {
+            COMPANY_CREATED: "Şirket oluşturuldu",
+            INVITATION_CREATED: "Yeni çalışan davet edildi",
+            INVITATION_ACCEPTED: "Davet kabul edildi",
+            EVENT_CREATED: "Yeni etkinlik oluşturuldu",
+            EVENT_JOINED: "Etkinliğe katılım sağlandı",
+            EVENT_DRAW_COMPLETED: "Gizli çekiliş tamamlandı",
+            WISHLIST_SAVED: "Hediye tercihleri güncellendi",
+            ENVELOPE_OPENED: "Bir çalışan gizemli zarfını açtı",
+          } as Record<string, string>,
+        }
+      : locale === "de"
+        ? {
+            spotlightDesc: "Live-Status Ihres aktuellsten Geschenke-Events",
+            statusDrawn: "Auslosung fertig",
+            statusCompleted: "Beendet",
+            statusOpen: "Offen",
+            delivery: "Termin",
+            budget: "Budget",
+            progressLabel: (j: number, tot: number) => `Teilnahme (${j} / ${tot} Mitarbeitende)`,
+            wishlistsFilled: "Wunschlisten",
+            peopleUnit: "Pers.",
+            noEventsYet: "Noch keine Events",
+            noEventsShort: "Erstellen Sie Ihr erstes Event und laden Sie Ihr Team ein.",
+            createEvent: "Event erstellen",
+            joinedLegend: "Teilnehmend",
+            wishlistLegend: "Wunschliste",
+            companyEvents: "Firmen-Events",
+            createNewLink: "+ Neues Event",
+            manageAction: "Verwalten",
+            manageAll: "Alle verwalten",
+            noInvites: "Noch keine Einladungen gesendet.",
+            accepted: "Angenommen",
+            pending: "Ausstehend",
+            noLogs: "Noch keine Aktivitäten.",
+            actions: {
+              COMPANY_CREATED: "Unternehmen erstellt",
+              INVITATION_CREATED: "Mitarbeitende eingeladen",
+              INVITATION_ACCEPTED: "Einladung angenommen",
+              EVENT_CREATED: "Neues Event erstellt",
+              EVENT_JOINED: "Event beigetreten",
+              EVENT_DRAW_COMPLETED: "Geheime Auslosung abgeschlossen",
+              WISHLIST_SAVED: "Wunschliste aktualisiert",
+              ENVELOPE_OPENED: "Geheimer Umschlag geöffnet",
+            } as Record<string, string>,
+          }
+        : {
+            spotlightDesc: "Live status of your latest gift exchange event",
+            statusDrawn: "Draw Completed",
+            statusCompleted: "Completed",
+            statusOpen: "Open to Join",
+            delivery: "Gift Day",
+            budget: "Budget",
+            progressLabel: (j: number, tot: number) => `Participation (${j} / ${tot} employees)`,
+            wishlistsFilled: "Wishlists submitted",
+            peopleUnit: "people",
+            noEventsYet: "No events yet",
+            noEventsShort: "Create your first gift exchange event and invite your team.",
+            createEvent: "Create Event",
+            joinedLegend: "Joined",
+            wishlistLegend: "Wishlists",
+            companyEvents: "Company Events",
+            createNewLink: "+ New Event",
+            manageAction: "Manage",
+            manageAll: "Manage All",
+            noInvites: "No invitations sent yet.",
+            accepted: "Accepted",
+            pending: "Pending",
+            noLogs: "No activity recorded yet.",
+            actions: {
+              COMPANY_CREATED: "Company created",
+              INVITATION_CREATED: "Employee invited",
+              INVITATION_ACCEPTED: "Invitation accepted",
+              EVENT_CREATED: "New event created",
+              EVENT_JOINED: "Joined event",
+              EVENT_DRAW_COMPLETED: "Secret draw completed",
+              WISHLIST_SAVED: "Gift preferences updated",
+              ENVELOPE_OPENED: "Mystery envelope opened",
+            } as Record<string, string>,
+          };
 
   if (!company || !company.isManager) {
     redirect("/panel");
@@ -213,7 +318,7 @@ export default async function AdminDashboardPage() {
           <Card className="lg:col-span-5 flex flex-col justify-between overflow-hidden">
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
-                <CardTitle>Aktif Etkinlik Özeti</CardTitle>
+                <CardTitle>{m.featuredEvent}</CardTitle>
                 {featuredEvent && (
                   <Badge
                     variant={
@@ -225,16 +330,14 @@ export default async function AdminDashboardPage() {
                     }
                   >
                     {featuredEvent.status === EventStatus.DRAWN
-                      ? "Çekiliş Tamamlandı"
+                      ? ui.statusDrawn
                       : featuredEvent.status === EventStatus.COMPLETED
-                        ? "Sonlandı"
-                        : "Katılıma Açık"}
+                        ? ui.statusCompleted
+                        : ui.statusOpen}
                   </Badge>
                 )}
               </div>
-              <CardDescription>
-                En güncel hediyeleşme etkinliğinizin canlı durumu
-              </CardDescription>
+              <CardDescription>{ui.spotlightDesc}</CardDescription>
             </CardHeader>
 
             <CardContent className="space-y-4">
@@ -247,11 +350,11 @@ export default async function AdminDashboardPage() {
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
                       <span className="inline-flex items-center gap-1">
                         <CalendarDays className="h-3.5 w-3.5 text-primary" />
-                        Teslim: {formatDateTR(featuredEvent.eventDate)}
+                        {ui.delivery}: {formatDateTR(featuredEvent.eventDate)}
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3.5 w-3.5 text-gold-dark" />
-                        Bütçe:{" "}
+                        {ui.budget}:{" "}
                         {formatBudgetTR(
                           featuredEvent.minBudget,
                           featuredEvent.maxBudget,
@@ -263,20 +366,24 @@ export default async function AdminDashboardPage() {
 
                   <ProgressBar
                     value={participationPercent}
-                    label={`Katılım İlerlemesi (${joinedCount} / ${totalEmployees} çalışan)`}
+                    label={ui.progressLabel(joinedCount, totalEmployees)}
                     showPercent
                     tone="primary"
                   />
 
                   <div className="flex items-center justify-between pt-2">
                     <span className="text-xs text-muted">
-                      Tercih giren: <strong className="text-foreground">{featuredEvent._count.wishlists}</strong> kişi
+                      {ui.wishlistsFilled}:{" "}
+                      <strong className="text-foreground">
+                        {featuredEvent._count.wishlists}
+                      </strong>{" "}
+                      {ui.peopleUnit}
                     </span>
                     <Link
                       href={`/etkinlikler/${featuredEvent.id}`}
                       className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary-deep transition-colors"
                     >
-                      Etkinliği Yönet
+                      {m.manageEvent}
                       <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </div>
@@ -284,15 +391,15 @@ export default async function AdminDashboardPage() {
               ) : (
                 <EmptyState
                   icon={<Gift className="h-5 w-5" />}
-                  title="Henüz etkinlik yok"
-                  description="İlk hediyeleşme etkinliğinizi oluşturarak ekibinizi dahil edin."
+                  title={ui.noEventsYet}
+                  description={ui.noEventsShort}
                   action={
                     <Link
                       href="/etkinlikler/yeni"
                       className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white"
                     >
                       <Plus className="h-3.5 w-3.5" />
-                      Etkinlik Oluştur
+                      {ui.createEvent}
                     </Link>
                   }
                   className="py-6"
@@ -306,19 +413,17 @@ export default async function AdminDashboardPage() {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle>Katılım ve Tercih İstatistikleri</CardTitle>
-                  <CardDescription>
-                    Etkinlik bazlı katılan çalışan ve hediye tercihi doldurma sayıları
-                  </CardDescription>
+                  <CardTitle>{m.analyticsTitle}</CardTitle>
+                  <CardDescription>{m.analyticsDesc}</CardDescription>
                 </div>
                 <div className="hidden sm:flex items-center gap-3 text-[11px] font-medium text-muted">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-xs bg-primary" />
-                    Katılan
+                    {ui.joinedLegend}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-xs bg-gold" />
-                    Tercih Giren
+                    {ui.wishlistLegend}
                   </span>
                 </div>
               </div>
@@ -332,27 +437,27 @@ export default async function AdminDashboardPage() {
         {/* Events Grid */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-foreground">Şirket Etkinlikleri</h2>
+            <h2 className="text-lg font-bold text-foreground">{ui.companyEvents}</h2>
             <Link
               href="/etkinlikler/yeni"
               className="text-xs font-semibold text-primary hover:underline"
             >
-              + Yeni Etkinlik Oluştur
+              {ui.createNewLink}
             </Link>
           </div>
 
           {events.length === 0 ? (
             <EmptyState
               icon={<Gift className="h-6 w-6" />}
-              title="Henüz bir hediyeleşme etkinliği oluşturulmadı"
-              description="İlk etkinliğinizi oluşturun, bütçe aralığını belirleyin ve çalışanlarınıza otomatik bildirim gönderin."
+              title={m.emptyEventsTitle}
+              description={m.emptyEventsDesc}
               action={
                 <Link
                   href="/etkinlikler/yeni"
                   className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-deep"
                 >
                   <Plus className="h-4 w-4" />
-                  İlk Etkinliği Oluştur
+                  {m.emptyEventsCta}
                 </Link>
               }
             />
@@ -371,7 +476,7 @@ export default async function AdminDashboardPage() {
                   currency={ev.currency}
                   joinedCount={ev._count.participants}
                   totalMembers={totalEmployees}
-                  actionLabel="Yönet"
+                  actionLabel={ui.manageAction}
                 />
               ))}
             </div>
@@ -385,16 +490,16 @@ export default async function AdminDashboardPage() {
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2">
                   <Mail className="h-4 w-4 text-primary" />
-                  Son Davetler
+                  {m.recentInvites}
                 </CardTitle>
                 <Link href="/davetler" className="text-xs font-semibold text-primary hover:underline">
-                  Tümünü Yönet
+                  {ui.manageAll}
                 </Link>
               </div>
             </CardHeader>
             <CardContent>
               {recentInvitations.length === 0 ? (
-                <p className="text-xs text-muted py-4">Henüz gönderilmiş davet yok.</p>
+                <p className="text-xs text-muted py-4">{ui.noInvites}</p>
               ) : (
                 <div className="divide-y divide-border">
                   {recentInvitations.map((inv) => (
@@ -413,9 +518,9 @@ export default async function AdminDashboardPage() {
                         }
                       >
                         {inv.status === "ACCEPTED"
-                          ? "Kabul Edildi"
+                          ? ui.accepted
                           : inv.status === "PENDING"
-                            ? "Bekliyor"
+                            ? ui.pending
                             : inv.status}
                       </Badge>
                     </div>
@@ -429,12 +534,12 @@ export default async function AdminDashboardPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Activity className="h-4 w-4 text-gold-dark" />
-                Son Aktiviteler
+                {m.recentActivity}
               </CardTitle>
             </CardHeader>
             <CardContent>
               {recentLogs.length === 0 ? (
-                <p className="text-xs text-muted py-4">Henüz aktivite kaydı yok.</p>
+                <p className="text-xs text-muted py-4">{ui.noLogs}</p>
               ) : (
                 <div className="divide-y divide-border">
                   {recentLogs.map((log) => (
@@ -444,7 +549,7 @@ export default async function AdminDashboardPage() {
                     >
                       <div className="min-w-0">
                         <p className="font-medium text-foreground truncate">
-                          {ACTION_LABELS[log.action] ?? log.action}
+                          {ui.actions[log.action] ?? ACTION_LABELS[log.action] ?? log.action}
                         </p>
                         {log.actor?.name && (
                           <p className="text-[11px] text-muted">{log.actor.name}</p>

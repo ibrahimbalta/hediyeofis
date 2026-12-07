@@ -4,11 +4,13 @@ import { EventWizard } from "@/components/events/EventWizard";
 import { prisma } from "@/lib/prisma";
 import { requirePageUser } from "@/lib/page-auth";
 import { getCompanyPlan } from "@/modules/billing/plans";
+import { getServerI18n } from "@/lib/i18n/server";
 
 export default async function NewEventPage() {
-  const { user, company, unreadNotifications } = await requirePageUser({
-    requireCompany: true,
-  });
+  const [{ user, company, unreadNotifications }, { t }] = await Promise.all([
+    requirePageUser({ requireCompany: true }),
+    getServerI18n(),
+  ]);
 
   if (!company || !company.permissions.includes("events.manage")) {
     redirect("/panel");
@@ -28,10 +30,10 @@ export default async function NewEventPage() {
       user={user}
       company={company}
       unreadNotifications={unreadNotifications}
-      pageTitle="Yeni Etkinlik Sihirbazı"
+      pageTitle={t.nav.createEvent}
       breadcrumbs={[
-        { label: "Etkinlik Merkezi", href: "/etkinlikler" },
-        { label: "Yeni Etkinlik" },
+        { label: t.nav.eventCenter, href: "/etkinlikler" },
+        { label: t.nav.createEvent },
       ]}
     >
       <EventWizard

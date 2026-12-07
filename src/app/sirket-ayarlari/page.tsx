@@ -3,12 +3,14 @@ import { AppShell } from "@/components/layout/AppShell";
 import { CompanySettingsClient } from "@/components/company/CompanySettingsClient";
 import { prisma } from "@/lib/prisma";
 import { requirePageUser } from "@/lib/page-auth";
+import { getServerI18n } from "@/lib/i18n/server";
 import { getCompanyPlan, hasFeature } from "@/modules/billing/plans";
 
 export default async function CompanySettingsPage() {
-  const { user, company, unreadNotifications } = await requirePageUser({
-    requireCompany: true,
-  });
+  const [{ user, company, unreadNotifications }, { t }] = await Promise.all([
+    requirePageUser({ requireCompany: true }),
+    getServerI18n(),
+  ]);
 
   if (
     !company ||
@@ -35,8 +37,8 @@ export default async function CompanySettingsPage() {
       user={user}
       company={company}
       unreadNotifications={unreadNotifications}
-      pageTitle="Şirket Ayarları"
-      breadcrumbs={[{ label: company.name }, { label: "Şirket Ayarları" }]}
+      pageTitle={t.nav.companySettings}
+      breadcrumbs={[{ label: company.name }, { label: t.nav.companySettings }]}
     >
       <CompanySettingsClient
         company={{

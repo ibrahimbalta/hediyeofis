@@ -1,10 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Gift, Users, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ui/progress";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { formatBudgetTR, formatDateTR } from "@/lib/format";
-import { getEventTheme } from "@/modules/events/themes";
+import { getLocalizedEventTheme } from "@/modules/events/themes";
 
 export interface EventCardProps {
   id: string;
@@ -22,17 +25,6 @@ export interface EventCardProps {
   actionHref?: string;
 }
 
-const STATUS_BADGE_MAP: Record<
-  string,
-  { label: string; variant: "default" | "burgundy" | "gold" | "success" | "warning" | "error" }
-> = {
-  DRAFT: { label: "Taslak", variant: "default" },
-  OPEN: { label: "Katılıma Açık", variant: "gold" },
-  DRAWN: { label: "Çekiliş Tamamlandı", variant: "burgundy" },
-  COMPLETED: { label: "Etkinlik Sonlandı", variant: "success" },
-  CANCELLED: { label: "İptal Edildi", variant: "error" },
-};
-
 export function EventCard({
   id,
   title,
@@ -45,11 +37,75 @@ export function EventCard({
   currency = "TRY",
   joinedCount,
   totalMembers,
-  actionLabel = "Detayları Gör",
+  actionLabel,
   actionHref,
 }: EventCardProps) {
-  const meta = STATUS_BADGE_MAP[status] ?? { label: status, variant: "default" as const };
-  const theme = getEventTheme(type);
+  const { locale } = useI18n();
+  const theme = getLocalizedEventTheme(type, locale);
+
+  const ui =
+    locale === "tr"
+      ? {
+          statuses: {
+            DRAFT: "Taslak",
+            OPEN: "Katılıma Açık",
+            DRAWN: "Çekiliş Tamamlandı",
+            COMPLETED: "Etkinlik Sonlandı",
+            CANCELLED: "İptal Edildi",
+          } as Record<string, string>,
+          budget: "Bütçe",
+          giftDay: "Teslim Günü",
+          progress: totalMembers
+            ? `Katılım: ${joinedCount} / ${totalMembers} çalışan`
+            : `Katılımcı: ${joinedCount} çalışan`,
+          participants: `${joinedCount} katılımcı`,
+          defaultAction: "Detayları Gör",
+        }
+      : locale === "de"
+        ? {
+            statuses: {
+              DRAFT: "Entwurf",
+              OPEN: "Offen",
+              DRAWN: "Ausgelost",
+              COMPLETED: "Beendet",
+              CANCELLED: "Abgesagt",
+            } as Record<string, string>,
+            budget: "Budget",
+            giftDay: "Geschenketag",
+            progress: totalMembers
+              ? `Teilnahme: ${joinedCount} / ${totalMembers} Pers.`
+              : `Teilnehmende: ${joinedCount}`,
+            participants: `${joinedCount} Teilnehmende`,
+            defaultAction: "Details ansehen",
+          }
+        : {
+            statuses: {
+              DRAFT: "Draft",
+              OPEN: "Open to Join",
+              DRAWN: "Draw Completed",
+              COMPLETED: "Completed",
+              CANCELLED: "Cancelled",
+            } as Record<string, string>,
+            budget: "Budget",
+            giftDay: "Gift Day",
+            progress: totalMembers
+              ? `Joined: ${joinedCount} / ${totalMembers} employees`
+              : `Participants: ${joinedCount}`,
+            participants: `${joinedCount} participants`,
+            defaultAction: "View Details",
+          };
+
+  const variantMap: Record<
+    string,
+    "default" | "burgundy" | "gold" | "success" | "warning" | "error"
+  > = {
+    DRAFT: "default",
+    OPEN: "gold",
+    DRAWN: "burgundy",
+    COMPLETED: "success",
+    CANCELLED: "error",
+  };
+
   const progress =
     totalMembers && totalMembers > 0
       ? Math.min(100, Math.round((joinedCount / totalMembers) * 100))
@@ -66,7 +122,9 @@ export function EventCard({
               <Gift className="h-3.5 w-3.5" />
               {theme.shortLabel}
             </span>
-            <Badge variant={meta.variant}>{meta.label}</Badge>
+            <Badge variant={variantMap[status] ?? "default"}>
+              {ui.statuses[status] ?? status}
+            </Badge>
           </div>
           <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-primary-deep leading-snug pt-1">
             {title}
@@ -83,7 +141,7 @@ export function EventCard({
             <div className="rounded-xl bg-background p-2.5 border border-border">
               <div className="flex items-center gap-1.5 text-muted text-[11px]">
                 <Wallet className="h-3.5 w-3.5 text-gold-dark" />
-                Bütçe
+                {ui.budget}
               </div>
               <div className="font-semibold text-foreground mt-0.5 tabular-nums">
                 {formatBudgetTR(minBudget, maxBudget, currency)}
@@ -92,7 +150,7 @@ export function EventCard({
             <div className="rounded-xl bg-background p-2.5 border border-border">
               <div className="flex items-center gap-1.5 text-muted text-[11px]">
                 <CalendarDays className="h-3.5 w-3.5 text-primary" />
-                Teslim Günü
+                {ui.giftDay}
               </div>
               <div className="font-semibold text-foreground mt-0.5">
                 {formatDateTR(eventDate)}
@@ -103,11 +161,7 @@ export function EventCard({
           <ProgressBar
             value={progress}
             tone={status === "COMPLETED" ? "success" : status === "DRAWN" ? "primary" : "gold"}
-            label={
-              totalMembers
-                ? `Katılım: ${joinedCount} / ${totalMembers} çalışan`
-                : `Katılımcı: ${joinedCount} çalışan`
-            }
+            label={ui.progress}
             showPercent={Boolean(totalMembers)}
           />
         </CardContent>
@@ -116,13 +170,13 @@ export function EventCard({
       <CardFooter>
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted tabular-nums">
           <Users className="h-3.5 w-3.5" />
-          {joinedCount} katılımcı
+          {ui.participants}
         </span>
         <Link
           href={actionHref ?? `/etkinlikler/${id}`}
           className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-primary-deep transition-colors"
         >
-          {actionLabel}
+          {actionLabel ?? ui.defaultAction}
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </CardFooter>

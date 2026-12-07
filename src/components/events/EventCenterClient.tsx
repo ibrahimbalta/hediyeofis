@@ -5,7 +5,8 @@ import Link from "next/link";
 import { CalendarDays, Plus } from "lucide-react";
 import { EventCard } from "@/components/events/EventCard";
 import { EmptyState } from "@/components/ui/states";
-import { EVENT_THEME_LIST } from "@/modules/events/themes";
+import { useI18n } from "@/components/i18n/I18nProvider";
+import { EVENT_THEME_LIST, getLocalizedEventTheme } from "@/modules/events/themes";
 
 export interface EventCenterItem {
   id: string;
@@ -20,13 +21,6 @@ export interface EventCenterItem {
   joinedCount: number;
 }
 
-const STATUS_FILTERS = [
-  { value: "ALL", label: "Tümü" },
-  { value: "OPEN", label: "Katılıma Açık" },
-  { value: "DRAWN", label: "Çekiliş Tamamlandı" },
-  { value: "COMPLETED", label: "Sonlandı" },
-];
-
 export function EventCenterClient({
   events,
   totalMembers,
@@ -36,8 +30,61 @@ export function EventCenterClient({
   totalMembers: number;
   canCreate: boolean;
 }) {
+  const { locale } = useI18n();
   const [selectedType, setSelectedType] = useState<string>("ALL");
   const [selectedStatus, setSelectedStatus] = useState<string>("ALL");
+
+  const ui =
+    locale === "tr"
+      ? {
+          eyebrow: "Surprillo Etkinlik Merkezi",
+          title: "Tüm Şirket Etkinlikleri",
+          subtitle: "Yılbaşı, doğum günü, takdir günü ve ekip sürprizlerini tek merkezden takip edin.",
+          createBtn: "Yeni Etkinlik Oluştur",
+          allTypes: "Tüm Türler",
+          statuses: [
+            { value: "ALL", label: "Tümü" },
+            { value: "OPEN", label: "Katılıma Açık" },
+            { value: "DRAWN", label: "Çekiliş Tamamlandı" },
+            { value: "COMPLETED", label: "Sonlandı" },
+          ],
+          emptyTitle: "Bu filtreyle eşleşen etkinlik yok",
+          emptyDesc: "Filtreleri sıfırlayabilir veya yeni bir hediyeleşme etkinliği oluşturabilirsiniz.",
+          emptyCta: "Etkinlik Oluştur",
+        }
+      : locale === "de"
+        ? {
+            eyebrow: "Surprillo Event-Zentrale",
+            title: "Alle Firmen-Events",
+            subtitle: "Verwalten Sie Wichteln, Geburtstage, Wertschätzungstage und Team-Überraschungen zentral.",
+            createBtn: "Neues Event erstellen",
+            allTypes: "Alle Typen",
+            statuses: [
+              { value: "ALL", label: "Alle" },
+              { value: "OPEN", label: "Offen" },
+              { value: "DRAWN", label: "Ausgelost" },
+              { value: "COMPLETED", label: "Beendet" },
+            ],
+            emptyTitle: "Keine Events für diesen Filter",
+            emptyDesc: "Setzen Sie die Filter zurück oder erstellen Sie ein neues Event.",
+            emptyCta: "Event erstellen",
+          }
+        : {
+            eyebrow: "Surprillo Event Center",
+            title: "All Company Events",
+            subtitle: "Manage Secret Santa, birthdays, appreciation days, and team surprises in one hub.",
+            createBtn: "Create New Event",
+            allTypes: "All Types",
+            statuses: [
+              { value: "ALL", label: "All" },
+              { value: "OPEN", label: "Open to Join" },
+              { value: "DRAWN", label: "Draw Completed" },
+              { value: "COMPLETED", label: "Completed" },
+            ],
+            emptyTitle: "No events match this filter",
+            emptyDesc: "Reset your filters or launch a new corporate gift exchange event.",
+            emptyCta: "Create Event",
+          };
 
   const filtered = useMemo(() => {
     return events.filter((ev) => {
@@ -52,14 +99,12 @@ export function EventCenterClient({
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-gold-dark">
-            Hediye Ofis Etkinlik Merkezi
+            {ui.eyebrow}
           </p>
           <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-primary-deep">
-            Tüm Şirket Etkinlikleri
+            {ui.title}
           </h1>
-          <p className="text-sm text-muted mt-0.5">
-            Yılbaşı, doğum günü, takdir günü ve ekip sürprizlerini tek merkezden takip edin.
-          </p>
+          <p className="text-sm text-muted mt-0.5">{ui.subtitle}</p>
         </div>
         {canCreate && (
           <Link
@@ -67,7 +112,7 @@ export function EventCenterClient({
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-deep transition-colors shadow-sm self-start sm:self-auto"
           >
             <Plus className="h-4 w-4" />
-            Yeni Etkinlik Oluştur
+            {ui.createBtn}
           </Link>
         )}
       </div>
@@ -75,7 +120,7 @@ export function EventCenterClient({
       {/* Filter Chips */}
       <div className="space-y-3">
         <div className="flex flex-wrap gap-1.5">
-          {STATUS_FILTERS.map((sf) => (
+          {ui.statuses.map((sf) => (
             <button
               key={sf.value}
               type="button"
@@ -101,30 +146,33 @@ export function EventCenterClient({
                 : "bg-background border border-border text-muted hover:text-foreground"
             }`}
           >
-            Tüm Türler
+            {ui.allTypes}
           </button>
-          {EVENT_THEME_LIST.map((theme) => (
-            <button
-              key={theme.type}
-              type="button"
-              onClick={() => setSelectedType(theme.type)}
-              className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                selectedType === theme.type
-                  ? "bg-gold text-primary-deep"
-                  : "bg-background border border-border text-muted hover:text-foreground"
-              }`}
-            >
-              {theme.shortLabel}
-            </button>
-          ))}
+          {EVENT_THEME_LIST.map((theme) => {
+            const loc = getLocalizedEventTheme(theme.type, locale);
+            return (
+              <button
+                key={theme.type}
+                type="button"
+                onClick={() => setSelectedType(theme.type)}
+                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                  selectedType === theme.type
+                    ? "bg-gold text-primary-deep"
+                    : "bg-background border border-border text-muted hover:text-foreground"
+                }`}
+              >
+                {loc.shortLabel}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {filtered.length === 0 ? (
         <EmptyState
           icon={<CalendarDays className="h-6 w-6" />}
-          title="Bu filtreyle eşleşen etkinlik yok"
-          description="Filtreleri sıfırlayabilir veya yeni bir hediyeleşme etkinliği oluşturabilirsiniz."
+          title={ui.emptyTitle}
+          description={ui.emptyDesc}
           action={
             canCreate ? (
               <Link
@@ -132,7 +180,7 @@ export function EventCenterClient({
                 className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white"
               >
                 <Plus className="h-3.5 w-3.5" />
-                Etkinlik Oluştur
+                {ui.emptyCta}
               </Link>
             ) : undefined
           }
