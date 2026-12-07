@@ -6,11 +6,9 @@ import { useI18n } from "@/components/i18n/I18nProvider";
 const PHOTOS = {
   team: "https://images.unsplash.com/photo-1758691737584-a8f17fb34475?auto=format&fit=crop&w=1200&q=85",
   exchange:
-    "https://images.unsplash.com/photo-1661501724795-585275270f09?auto=format&fit=crop&w=1000&q=85",
+    "https://images.unsplash.com/photo-1512909481869-0eaa1e9817ba?auto=format&fit=crop&w=1000&q=85",
   giftBox:
     "https://images.unsplash.com/photo-1513980297158-ac7902b06406?auto=format&fit=crop&w=1000&q=85",
-  presents:
-    "https://images.unsplash.com/photo-1512909481869-0eaa1e9817ba?auto=format&fit=crop&w=1000&q=85",
 };
 
 export function CultureGallery() {
@@ -111,8 +109,8 @@ export function CultureGallery() {
 
         {/* Right Stacked Editorial Cards */}
         <div className="lg:col-span-5 grid gap-5 grid-rows-[1fr_1fr]">
-          {/* Top Right: Happy Gifting Person */}
-          <div className="group relative min-h-[205px] rounded-3xl overflow-hidden border border-border shadow-md">
+          {/* Top Right: Happy Gifting / Wrapped Presents */}
+          <div className="group relative min-h-[205px] rounded-3xl overflow-hidden border border-border bg-gradient-to-br from-[#3E0D1F] to-[#5E122B] shadow-md">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={PHOTOS.exchange}
