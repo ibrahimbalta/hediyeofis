@@ -284,14 +284,14 @@ export function AppShell({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 z-40 bg-primary-deep/40 backdrop-blur-[2px] lg:hidden"
+              className="fixed inset-0 z-40 bg-black/65 backdrop-blur-xs lg:hidden"
             />
             <motion.aside
               initial={{ x: -280 }}
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              className="fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col bg-surface border-r border-border shadow-2xl lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 flex w-[276px] flex-col bg-white border-r border-border shadow-2xl lg:hidden"
             >
               <div className="flex h-16 items-center justify-between px-4 border-b border-border">
                 <Link
@@ -323,7 +323,7 @@ export function AppShell({
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Menüyü aç"
-              className="inline-flex lg:hidden items-center justify-center rounded-xl border border-border bg-background p-2 text-foreground hover:bg-surface-muted cursor-pointer"
+              className="inline-flex lg:hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary text-white shadow-xs active:scale-95 transition-transform cursor-pointer"
             >
               <Menu className="h-5 w-5" />
             </button>

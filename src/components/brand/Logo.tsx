@@ -89,12 +89,12 @@ export function Logo({
   };
 
   return (
-    <div className={`inline-flex items-center gap-3 select-none ${className}`}>
+    <div className={`inline-flex shrink-0 items-center gap-2 sm:gap-3 select-none ${className}`}>
       <LogoMark size={iconSizes[size]} />
 
-      <div className="flex flex-col leading-none">
+      <div className="flex flex-col leading-none min-w-0">
         <span
-          className={`font-[family-name:var(--font-display)] font-bold tracking-tight ${textSizes[size]} ${
+          className={`whitespace-nowrap font-[family-name:var(--font-display)] font-bold tracking-tight ${textSizes[size]} ${
             inverted ? "text-white" : "text-primary-deep"
           }`}
         >
@@ -104,7 +104,7 @@ export function Logo({
         </span>
         {showSlogan && (
           <span
-            className={`mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] ${
+            className={`hidden sm:block whitespace-nowrap mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] ${
               inverted ? "text-gold/80" : "text-muted"
             }`}
           >
