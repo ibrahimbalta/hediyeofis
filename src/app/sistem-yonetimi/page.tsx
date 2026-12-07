@@ -1,19 +1,18 @@
 import { redirect } from "next/navigation";
 import { InvoiceStatus, PlanTier, SubscriptionStatus } from "@prisma/client";
-import { AppShell } from "@/components/layout/AppShell";
+import { SuperAdminShell } from "@/components/admin/SuperAdminShell";
 import {
   SuperAdminClient,
   type SuperAdminInitialData,
 } from "@/components/admin/SuperAdminClient";
 import { prisma } from "@/lib/prisma";
-import { requirePageUser } from "@/lib/page-auth";
-import { isSystemAdmin } from "@/lib/session";
+import { getSessionUser, isSystemAdmin } from "@/lib/session";
 
 export default async function SystemAdminPage() {
-  const { user, company, unreadNotifications } = await requirePageUser();
+  const user = await getSessionUser();
 
-  if (!isSystemAdmin(user.role)) {
-    redirect("/panel");
+  if (!user || !isSystemAdmin(user.role)) {
+    redirect("/super-admin/giris");
   }
 
   const [
@@ -164,13 +163,8 @@ export default async function SystemAdminPage() {
   };
 
   return (
-    <AppShell
-      user={user}
-      company={company}
-      unreadNotifications={unreadNotifications}
-      pageTitle="Süper Admin Paneli"
-    >
+    <SuperAdminShell user={{ name: user.name, email: user.email }}>
       <SuperAdminClient initial={initial} />
-    </AppShell>
+    </SuperAdminShell>
   );
 }

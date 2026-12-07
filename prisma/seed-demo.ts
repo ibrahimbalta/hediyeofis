@@ -13,25 +13,46 @@ const prisma = new PrismaClient();
 async function main() {
   const demoEmail = "demo@hediyeofis.com";
   const demoPassword = process.env.DEMO_PASSWORD || "Demo2026!";
+  const superAdminEmail = "admin@hediyeofis.com";
+  const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD || "Admin2026!";
   const passwordHash = await bcrypt.hash(demoPassword, 10);
+  const superAdminHash = await bcrypt.hash(superAdminPassword, 10);
   const now = new Date();
   const oneYearLater = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
 
-  // 1. Demo Enterprise Owner + Super Admin
+  // 0. Dedicated Platform Super Admin (completely separate from demo company)
+  await prisma.user.upsert({
+    where: { email: superAdminEmail },
+    create: {
+      name: "Hediye Ofis Süper Admin",
+      email: superAdminEmail,
+      passwordHash: superAdminHash,
+      role: GlobalRole.SYSTEM_ADMIN,
+      jobTitle: "Platform Yöneticisi",
+      kvkkConsentAt: now,
+    },
+    update: {
+      passwordHash: superAdminHash,
+      role: GlobalRole.SYSTEM_ADMIN,
+      deletedAt: null,
+    },
+  });
+
+  // 1. Demo Enterprise Customer Owner (Regular GlobalRole.USER — NO Super Admin)
   const demoAdmin = await prisma.user.upsert({
     where: { email: demoEmail },
     create: {
       name: "İbrahim Demo (Kurumsal Yönetici)",
       email: demoEmail,
       passwordHash,
-      role: GlobalRole.SYSTEM_ADMIN,
+      role: GlobalRole.USER,
       department: "Yönetim",
       jobTitle: "İnsan Kaynakları Direktörü",
       kvkkConsentAt: now,
     },
     update: {
       passwordHash,
-      role: GlobalRole.SYSTEM_ADMIN,
+      role: GlobalRole.USER,
       deletedAt: null,
     },
   });
@@ -193,11 +214,9 @@ async function main() {
     });
   }
 
-  console.log("✅ Kurumsal (ENTERPRISE) demo hesabı ve örnek ekip hazır!");
-  console.log(`   E-posta : ${demoEmail}`);
-  console.log(`   Parola  : ${demoPassword}`);
-  console.log(`   Şirket  : ${company.name} (ENTERPRISE · ACTIVE)`);
-  console.log(`   Rol     : OWNER + SYSTEM_ADMIN (Süper Admin)`);
+  console.log("✅ Kurumsal (ENTERPRISE) demo hesabı ve ayrı Süper Admin hesabı hazır!");
+  console.log(`   [Kurumsal Demo]  ${demoEmail} / ${demoPassword} (OWNER · ENTERPRISE)`);
+  console.log(`   [Süper Admin]    ${superAdminEmail} / ${superAdminPassword} (/super-admin/giris)`);
 }
 
 main()

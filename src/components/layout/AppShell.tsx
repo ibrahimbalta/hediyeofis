@@ -19,7 +19,6 @@ import {
   Menu,
   Plus,
   Settings,
-  ShieldCheck,
   User,
   Users,
   X,
@@ -74,7 +73,6 @@ export function AppShell({
 
   const perms = new Set<Permission>(company?.permissions ?? []);
   const isManager = Boolean(company?.isManager || perms.size > 0);
-  const isSysAdmin = user.role === "SYSTEM_ADMIN";
 
   const localizedRouteTitles: Array<{ match: string; title: string }> = [
     { match: "/yonetici", title: t.nav.overview },
@@ -124,9 +122,6 @@ export function AppShell({
       ? [{ href: "/abonelik", label: t.nav.subscription, icon: CreditCard }]
       : []),
     { href: "/profil", label: t.nav.profile, icon: User },
-    ...(isSysAdmin
-      ? [{ href: "/sistem-yonetimi", label: t.nav.superAdmin, icon: ShieldCheck }]
-      : []),
   ];
 
   const mobileTabs = [
