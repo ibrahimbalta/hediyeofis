@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { HeroEnvelopeShowcase } from "@/components/landing/HeroEnvelopeShowcase";
+import { CultureGallery } from "@/components/landing/CultureGallery";
 import { PlatformShowcase } from "@/components/landing/PlatformShowcase";
 import { ComparisonSection } from "@/components/landing/ComparisonSection";
 import { CorporatePlanner } from "@/components/landing/CorporatePlanner";
@@ -334,6 +335,11 @@ export default async function HomePage() {
             ))}
           </div>
         </div>
+      </section>
+
+      {/* EDITORIAL CULTURE PHOTO GALLERY */}
+      <section className="mx-auto max-w-6xl w-full px-4 pt-18 pb-4 sm:px-6 sm:pt-22">
+        <CultureGallery />
       </section>
 
       {/* YEAR-ROUND OCCASIONS + INTERACTIVE 4-TAB PRODUCT TOUR */}
