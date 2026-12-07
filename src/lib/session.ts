@@ -4,6 +4,17 @@ import { auth } from "./auth";
 import { prisma } from "./prisma";
 import { canManageEvent, hasPermission, type Permission } from "@/modules/rbac/permissions";
 
+export function isSuperAdminEmail(email?: string | null): boolean {
+  if (!email) return false;
+  const raw = process.env.SUPER_ADMIN_EMAILS || "";
+  if (!raw.trim()) return false;
+  const allowed = raw
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+  return allowed.includes(email.trim().toLowerCase());
+}
+
 export async function getSessionUser() {
   const session = await auth();
   if (!session?.user?.id) {
@@ -43,6 +54,10 @@ export async function getSessionUser() {
   });
 
   if (!user || user.deletedAt) return null;
+
+  if (user.role !== GlobalRole.SYSTEM_ADMIN && isSuperAdminEmail(user.email)) {
+    return { ...user, role: GlobalRole.SYSTEM_ADMIN };
+  }
 
   return user;
 }

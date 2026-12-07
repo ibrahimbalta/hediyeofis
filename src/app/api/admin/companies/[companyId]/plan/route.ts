@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PlanTier, SubscriptionStatus } from "@prisma/client";
+import { InvoiceStatus, PlanTier, SubscriptionStatus } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import {
@@ -11,8 +11,12 @@ import {
 import { csrfErrorResponse, getClientIp, verifyCsrfOrigin } from "@/lib/security";
 import { writeAuditLog } from "@/lib/audit";
 
-const planSchema = z.object({
+const subscriptionUpdateSchema = z.object({
   plan: z.enum(["FREE", "STARTER", "PRO", "ENTERPRISE"]),
+  status: z.enum(["NONE", "TRIALING", "ACTIVE", "PAST_DUE", "CANCELED"]).optional(),
+  currentPeriodEnd: z.string().datetime().nullable().optional(),
+  recordManualInvoice: z.boolean().optional(),
+  amountKurus: z.number().int().min(0).max(500_000_000).optional(),
 });
 
 export async function PATCH(
@@ -32,26 +36,61 @@ export async function PATCH(
   }
 
   const body = await request.json();
-  const parsed = planSchema.safeParse(body);
+  const parsed = subscriptionUpdateSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Geçersiz paket seçimi." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Geçersiz abonelik bilgileri." },
+      { status: 400 }
+    );
   }
 
   const plan = parsed.data.plan as PlanTier;
+  const status = (parsed.data.status ??
+    (plan === "FREE" ? SubscriptionStatus.NONE : SubscriptionStatus.ACTIVE)) as SubscriptionStatus;
+
+  const periodEndDate =
+    parsed.data.currentPeriodEnd === undefined
+      ? undefined
+      : parsed.data.currentPeriodEnd === null
+        ? null
+        : new Date(parsed.data.currentPeriodEnd);
+
   const subscription = await prisma.subscription.upsert({
     where: { companyId },
     create: {
       companyId,
       plan,
-      status: plan === "FREE" ? SubscriptionStatus.NONE : SubscriptionStatus.ACTIVE,
+      status,
       provider: "MANUAL",
+      currentPeriodEnd: periodEndDate ?? null,
     },
     update: {
       plan,
-      status: plan === "FREE" ? SubscriptionStatus.NONE : SubscriptionStatus.ACTIVE,
+      status,
       provider: "MANUAL",
+      ...(periodEndDate !== undefined ? { currentPeriodEnd: periodEndDate } : {}),
     },
   });
+
+  let createdInvoice = null;
+  if (parsed.data.recordManualInvoice && (parsed.data.amountKurus ?? 0) > 0) {
+    const now = new Date();
+    const end =
+      periodEndDate ?? new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+    createdInvoice = await prisma.invoice.create({
+      data: {
+        companyId,
+        plan,
+        amountKurus: parsed.data.amountKurus ?? 0,
+        currency: "TRY",
+        status: InvoiceStatus.PAID,
+        periodStart: now,
+        periodEnd: end,
+        providerRef: `MANUAL-${Date.now()}`,
+        paidAt: now,
+      },
+    });
+  }
 
   await writeAuditLog({
     companyId,
@@ -59,9 +98,18 @@ export async function PATCH(
     action: "SUBSCRIPTION_PLAN_OVERRIDDEN",
     entityType: "Subscription",
     entityId: subscription.id,
-    metadata: { plan },
+    metadata: {
+      plan,
+      status,
+      currentPeriodEnd: subscription.currentPeriodEnd?.toISOString() ?? null,
+      invoiceId: createdInvoice?.id ?? null,
+    },
     ipAddress: getClientIp(request),
   });
 
-  return NextResponse.json({ subscription, message: "Şirket paketi güncellendi." });
+  return NextResponse.json({
+    subscription,
+    invoice: createdInvoice,
+    message: "Şirket aboneliği güncellendi.",
+  });
 }

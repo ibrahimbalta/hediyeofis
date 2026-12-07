@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { InvoiceStatus, PlanTier, SubscriptionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   forbiddenResponse,
@@ -11,30 +12,41 @@ export async function GET() {
   const user = await getSessionUser();
   if (!user) return unauthorizedResponse();
   if (!isSystemAdmin(user.role)) {
-    return forbiddenResponse("Bu panel yalnızca Hediye Ofis sistem yöneticilerine açıktır.");
+    return forbiddenResponse("Bu panel yalnızca Hediye Ofis süper yöneticilerine açıktır.");
   }
 
   const [
     totalUsers,
+    suspendedUsers,
+    superAdmins,
     totalCompanies,
     totalEvents,
     drawnEvents,
+    paidRevenueAgg,
     companies,
     users,
+    invoices,
     auditLogs,
   ] = await Promise.all([
     prisma.user.count(),
+    prisma.user.count({ where: { deletedAt: { not: null } } }),
+    prisma.user.count({ where: { role: "SYSTEM_ADMIN", deletedAt: null } }),
     prisma.company.count(),
     prisma.event.count(),
     prisma.event.count({ where: { status: { in: ["DRAWN", "COMPLETED"] } } }),
+    prisma.invoice.aggregate({
+      where: { status: InvoiceStatus.PAID },
+      _sum: { amountKurus: true },
+    }),
     prisma.company.findMany({
       include: {
         _count: {
-          select: { memberships: true, events: true },
+          select: { memberships: true, events: true, invoices: true },
         },
+        subscription: true,
       },
       orderBy: { createdAt: "desc" },
-      take: 30,
+      take: 200,
     }),
     prisma.user.findMany({
       select: {
@@ -43,11 +55,27 @@ export async function GET() {
         email: true,
         role: true,
         department: true,
+        jobTitle: true,
+        deletedAt: true,
         createdAt: true,
-        _count: { select: { memberships: true } },
+        memberships: {
+          where: { isActive: true },
+          select: {
+            role: true,
+            company: { select: { id: true, name: true } },
+          },
+        },
+        _count: { select: { memberships: true, createdEvents: true } },
       },
       orderBy: { createdAt: "desc" },
-      take: 30,
+      take: 200,
+    }),
+    prisma.invoice.findMany({
+      include: {
+        company: { select: { id: true, name: true, slug: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 100,
     }),
     prisma.auditLog.findMany({
       include: {
@@ -55,19 +83,46 @@ export async function GET() {
         company: { select: { name: true } },
       },
       orderBy: { createdAt: "desc" },
-      take: 50,
+      take: 60,
     }),
   ]);
+
+  const planDistribution: Record<PlanTier, number> = {
+    FREE: 0,
+    STARTER: 0,
+    PRO: 0,
+    ENTERPRISE: 0,
+  };
+  let activePaidSubscriptions = 0;
+
+  for (const company of companies) {
+    const plan = company.subscription?.plan ?? PlanTier.FREE;
+    const status = company.subscription?.status ?? SubscriptionStatus.NONE;
+    planDistribution[plan] = (planDistribution[plan] ?? 0) + 1;
+    if (
+      plan !== PlanTier.FREE &&
+      (status === SubscriptionStatus.ACTIVE || status === SubscriptionStatus.TRIALING)
+    ) {
+      activePaidSubscriptions += 1;
+    }
+  }
 
   return NextResponse.json({
     stats: {
       totalUsers,
+      activeUsers: totalUsers - suspendedUsers,
+      suspendedUsers,
+      superAdmins,
       totalCompanies,
       totalEvents,
       drawnEvents,
+      activePaidSubscriptions,
+      totalRevenueKurus: paidRevenueAgg._sum.amountKurus ?? 0,
+      planDistribution,
     },
     companies,
     users,
+    invoices,
     auditLogs,
   });
 }

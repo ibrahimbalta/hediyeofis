@@ -122,7 +122,7 @@ export function AppShell({
       : []),
     { href: "/profil", label: "Profilim", icon: User },
     ...(isSysAdmin
-      ? [{ href: "/sistem-yonetimi", label: "Sistem Yönetimi", icon: ShieldCheck }]
+      ? [{ href: "/sistem-yonetimi", label: "Süper Admin", icon: ShieldCheck }]
       : []),
   ];
 
