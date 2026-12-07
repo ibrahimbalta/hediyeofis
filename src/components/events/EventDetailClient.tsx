@@ -323,7 +323,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
         />
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-border">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 pt-2 border-t border-border">
           {isOpen && (
             <>
               {myStatus.participation === "JOINED" ? (
@@ -331,6 +331,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                   variant="outline"
                   loading={actionLoading === "DECLINED"}
                   onClick={() => handleParticipate("DECLINED")}
+                  className="w-full sm:w-auto min-h-11 justify-center"
                 >
                   Katılımı İptal Et
                 </Button>
@@ -339,25 +340,26 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                   variant="primary"
                   loading={actionLoading === "JOINED"}
                   onClick={() => handleParticipate("JOINED")}
+                  className="w-full sm:w-auto min-h-11 justify-center"
                 >
-                  <CheckCircle2 className="h-4 w-4" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
                   Etkinliğe Katıl
                 </Button>
               )}
 
               <Link
                 href={`/etkinlikler/${event.id}/tercihler`}
-                className="inline-flex items-center gap-2 rounded-xl border border-gold/60 bg-gold-soft px-4 py-2.5 text-sm font-semibold text-primary-deep hover:bg-gold/30 transition-colors"
+                className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-gold/60 bg-gold-soft px-3.5 py-2.5 text-center text-sm font-semibold text-primary-deep hover:bg-gold/30 transition-colors"
               >
-                <Heart className="h-4 w-4 text-accent" />
+                <Heart className="h-4 w-4 shrink-0 text-accent" />
                 {myStatus.hasWishlist ? "Tercihlerimi Düzenle" : "Hediye Tercihlerimi Gir"}
               </Link>
 
               <Link
                 href={`/etkinlikler/${event.id}/bekleme`}
-                className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
+                className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
               >
-                <Clock className="h-4 w-4 text-primary" />
+                <Clock className="h-4 w-4 shrink-0 text-primary" />
                 Bekleme Ekranı
               </Link>
             </>
@@ -367,35 +369,35 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
             <>
               <Link
                 href={`/etkinlikler/${event.id}/zarf`}
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-primary-deep transition-colors"
+                className="col-span-2 sm:col-span-1 inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-center text-sm font-bold text-white shadow-sm hover:bg-primary-deep transition-colors"
               >
-                <Mail className="h-4 w-4 text-gold" />
+                <Mail className="h-4 w-4 shrink-0 text-gold" />
                 {myStatus.revealedAt ? "Gizemli Zarfı Tekrar Aç" : "Zarfı Aç!"}
               </Link>
               <Link
                 href={`/etkinlikler/${event.id}/sonuc`}
-                className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
+                className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
               >
-                <Gift className="h-4 w-4 text-primary" />
+                <Gift className="h-4 w-4 shrink-0 text-primary" />
                 Hediye Sonucum
               </Link>
               <Link
                 href={`/etkinlikler/${event.id}/mesajlar`}
-                className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
+                className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
               >
                 Gizli Mesajlar
               </Link>
               <Link
                 href={`/etkinlikler/${event.id}/kart`}
-                className="inline-flex items-center gap-2 rounded-xl border border-gold/60 bg-gold-soft px-4 py-2.5 text-sm font-semibold text-primary-deep hover:bg-gold/30 transition-colors"
+                className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-gold/60 bg-gold-soft px-3.5 py-2.5 text-center text-sm font-semibold text-primary-deep hover:bg-gold/30 transition-colors"
               >
                 Dijital Kart
               </Link>
               <Link
                 href={`/etkinlikler/${event.id}/tercihler`}
-                className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
+                className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-3.5 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
               >
-                <Heart className="h-4 w-4 text-accent" />
+                <Heart className="h-4 w-4 shrink-0 text-accent" />
                 Tercihlerim
               </Link>
             </>
@@ -403,7 +405,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
 
           <Link
             href={`/etkinlikler/${event.id}/topluluk`}
-            className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
+            className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-3.5 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
           >
             Topluluk Panosu
           </Link>
@@ -426,7 +428,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                 </CardDescription>
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto">
                 {isOpen && (
                   <>
                     <Button

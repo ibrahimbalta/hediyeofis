@@ -260,7 +260,7 @@ export function PlatformShowcase() {
         </div>
 
         {/* Tab Pills */}
-        <div className="flex flex-wrap justify-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap justify-center gap-2">
           {copy.tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -269,14 +269,14 @@ export function PlatformShowcase() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl sm:rounded-full px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-center transition-all cursor-pointer ${
                   active
                     ? "bg-primary text-white shadow-md"
                     : "bg-surface border border-border text-foreground hover:border-gold/70 hover:bg-surface-muted"
                 }`}
               >
-                <Icon className={`h-4 w-4 ${active ? "text-gold" : "text-primary"}`} />
-                {tab.label}
+                <Icon className={`h-4 w-4 shrink-0 ${active ? "text-gold" : "text-primary"}`} />
+                <span className="truncate">{tab.label}</span>
               </button>
             );
           })}

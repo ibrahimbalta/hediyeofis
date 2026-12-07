@@ -267,20 +267,20 @@ export default async function AdminDashboardPage() {
             </h1>
             <p className="text-sm text-muted">{m.subtitle}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full sm:w-auto">
             <Link
               href="/davetler"
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors text-center"
             >
-              <UserPlus className="h-4 w-4 text-primary" />
-              {m.inviteTeam}
+              <UserPlus className="h-4 w-4 text-primary shrink-0" />
+              <span className="truncate">{m.inviteTeam}</span>
             </Link>
             <Link
               href="/etkinlikler/yeni"
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-deep transition-colors shadow-sm"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-primary-deep transition-colors shadow-sm text-center"
             >
-              <Plus className="h-4 w-4" />
-              {m.newEvent}
+              <Plus className="h-4 w-4 shrink-0" />
+              <span className="truncate">{m.newEvent}</span>
             </Link>
           </div>
         </div>

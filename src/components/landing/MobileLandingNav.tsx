@@ -155,35 +155,39 @@ export function MobileLandingBottomBar({
   const { t } = useI18n();
 
   return (
-    <div className="fixed inset-x-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-gold/40 bg-[#240611] px-2.5 py-2 shadow-[0_10px_32px_rgba(0,0,0,0.5)] md:hidden">
-      <div className="mx-auto flex max-w-md items-center gap-2">
+    <div className="fixed inset-x-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-gold/40 bg-[#240611]/95 backdrop-blur-xl p-2 shadow-[0_10px_32px_rgba(0,0,0,0.45)] md:hidden">
+      <div
+        className={`mx-auto grid max-w-md gap-2 ${
+          isAuthenticated ? "grid-cols-2" : "grid-cols-3"
+        }`}
+      >
         <Link
           href="/ucretsiz-cekilis"
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-gold/50 bg-[#3E0D1F] px-3 text-xs font-bold text-gold active:scale-95 transition-transform"
+          className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-gold/45 bg-[#3E0D1F] px-2 text-xs font-bold text-gold active:scale-95 transition-transform"
         >
-          <Gift className="h-4 w-4 shrink-0" />
+          <Gift className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">{t.landing.footer.quickDraw}</span>
         </Link>
 
         {isAuthenticated ? (
           <Link
             href={dashboardHref}
-            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-gold px-3 text-xs font-bold text-primary-deep shadow-md active:scale-95 transition-transform"
+            className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-gold px-2 text-xs font-bold text-primary-deep shadow-md active:scale-95 transition-transform"
           >
             <span className="truncate">{t.landing.nav.goToPanel}</span>
-            <ArrowRight className="h-4 w-4 shrink-0" />
+            <ArrowRight className="h-3.5 w-3.5 shrink-0" />
           </Link>
         ) : (
           <>
             <Link
               href="/giris"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/25 bg-[#3E0D1F] px-3.5 text-xs font-semibold text-white active:scale-95 transition-transform"
+              className="inline-flex h-11 w-full items-center justify-center rounded-xl border border-white/25 bg-[#3E0D1F] px-2 text-xs font-semibold text-white active:scale-95 transition-transform"
             >
-              {t.landing.nav.login}
+              <span className="truncate">{t.landing.nav.login}</span>
             </Link>
             <Link
               href="/kayit"
-              className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl bg-gold px-3 text-xs font-bold text-primary-deep shadow-md active:scale-95 transition-transform"
+              className="inline-flex h-11 w-full items-center justify-center gap-1 rounded-xl bg-gold px-2 text-xs font-bold text-primary-deep shadow-md active:scale-95 transition-transform"
             >
               <span className="truncate">{t.landing.nav.startFree}</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0" />

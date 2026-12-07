@@ -159,7 +159,7 @@ export default async function EmployeeDashboardPage() {
           </div>
           <Link
             href="/gecmis"
-            className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors self-start sm:self-auto"
+            className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
           >
             <History className="h-4 w-4 text-primary" />
             {e.historyBtn} ({pastEvents.length})

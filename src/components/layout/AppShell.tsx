@@ -421,12 +421,12 @@ export function AppShell({
           {children}
         </main>
 
-        {/* Native-style Floating Mobile Bottom Tab Bar (positioned cleanly above host badges) */}
+        {/* Native-style Floating Mobile Bottom Tab Bar (symmetrical 5-slot grid) */}
         <nav
           aria-label="Mobil alt menü"
           className="fixed inset-x-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-border bg-surface/98 backdrop-blur-xl shadow-[0_10px_32px_rgba(48,35,42,0.16)] lg:hidden print:hidden"
         >
-          <div className="mx-auto grid max-w-lg grid-cols-5 items-center gap-0.5 px-2 py-1.5">
+          <div className="mx-auto grid max-w-lg grid-cols-5 items-center gap-1 px-1.5 py-1.5">
             {mobileTabs.slice(0, 2).map((tab) => {
               const active =
                 pathname === tab.href ||
@@ -437,28 +437,30 @@ export function AppShell({
                   key={tab.href}
                   href={tab.href}
                   className={cn(
-                    "relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl py-1 text-[10px] font-semibold transition-all active:scale-95",
+                    "relative flex h-12 w-full flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] leading-none font-semibold transition-all active:scale-95",
                     active ? "text-primary bg-primary/10" : "text-muted"
                   )}
                 >
-                  <Icon className="h-5 w-5" />
-                  <span className="truncate max-w-full px-1">{tab.label}</span>
+                  <Icon className="h-[18px] w-[18px] shrink-0" />
+                  <span className="truncate max-w-full">{tab.label}</span>
                 </Link>
               );
             })}
 
             {/* Center Elevated Primary Action */}
-            <Link
-              href={perms.has("events.manage") ? "/etkinlikler/yeni" : "/etkinlikler"}
-              aria-label={perms.has("events.manage") ? t.nav.createEvent : t.nav.eventCenter}
-              className="mx-auto -mt-5 flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br from-primary via-primary-deep to-[#3d0c1e] text-gold shadow-[0_8px_20px_rgba(123,23,56,0.38)] border-2 border-surface active:scale-95 transition-transform"
-            >
-              {perms.has("events.manage") ? (
-                <Plus className="h-6 w-6" />
-              ) : (
-                <Gift className="h-6 w-6" />
-              )}
-            </Link>
+            <div className="flex items-center justify-center">
+              <Link
+                href={perms.has("events.manage") ? "/etkinlikler/yeni" : "/etkinlikler"}
+                aria-label={perms.has("events.manage") ? t.nav.createEvent : t.nav.eventCenter}
+                className="-mt-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary via-primary-deep to-[#3d0c1e] text-gold shadow-[0_8px_20px_rgba(123,23,56,0.38)] border-2 border-surface active:scale-95 transition-transform"
+              >
+                {perms.has("events.manage") ? (
+                  <Plus className="h-5 w-5" />
+                ) : (
+                  <Gift className="h-5 w-5" />
+                )}
+              </Link>
+            </div>
 
             {mobileTabs.slice(2, 3).map((tab) => {
               const active = pathname === tab.href;
@@ -468,14 +470,14 @@ export function AppShell({
                   key={tab.href}
                   href={tab.href}
                   className={cn(
-                    "relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl py-1 text-[10px] font-semibold transition-all active:scale-95",
+                    "relative flex h-12 w-full flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] leading-none font-semibold transition-all active:scale-95",
                     active ? "text-primary bg-primary/10" : "text-muted"
                   )}
                 >
-                  <Icon className="h-5 w-5" />
-                  <span className="truncate max-w-full px-1">{tab.label}</span>
+                  <Icon className="h-[18px] w-[18px] shrink-0" />
+                  <span className="truncate max-w-full">{tab.label}</span>
                   {tab.badge && tab.badge > 0 ? (
-                    <span className="absolute top-1.5 right-3.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold text-white tabular-nums">
+                    <span className="absolute top-1 right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold text-white tabular-nums">
                       {tab.badge > 9 ? "9+" : tab.badge}
                     </span>
                   ) : null}
@@ -488,12 +490,12 @@ export function AppShell({
               type="button"
               onClick={() => setMobileOpen(true)}
               className={cn(
-                "relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl py-1 text-[10px] font-semibold transition-all active:scale-95 cursor-pointer",
+                "relative flex h-12 w-full flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] leading-none font-semibold transition-all active:scale-95 cursor-pointer",
                 mobileOpen ? "text-primary bg-primary/10" : "text-muted"
               )}
             >
-              <Menu className="h-5 w-5" />
-              <span className="truncate max-w-full px-1">{t.nav.menu}</span>
+              <Menu className="h-[18px] w-[18px] shrink-0" />
+              <span className="truncate max-w-full">{t.nav.menu}</span>
             </button>
           </div>
         </nav>

@@ -592,24 +592,33 @@ export default async function HomePage() {
             </div>
             <Link
               href={user ? dashboardHref : "/kayit"}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3 text-sm font-bold text-white hover:brightness-105 transition-all shadow-md self-start md:self-auto"
+              className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3.5 text-sm font-bold text-white hover:brightness-105 transition-all shadow-md"
             >
               {user ? t.landing.footer.ctaAuthed : t.landing.footer.ctaGuest}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted text-center sm:text-left">
             <span>
               © {new Date().getFullYear()} Surprillo. {t.landing.footer.rights}
             </span>
-            <div className="flex items-center gap-4">
-              <Link href="/ucretsiz-cekilis" className="hover:text-primary font-medium">
+            <div className="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-5 w-full sm:w-auto">
+              <Link
+                href="/ucretsiz-cekilis"
+                className="inline-flex items-center justify-center rounded-lg py-1.5 hover:text-primary font-medium"
+              >
                 {t.landing.footer.quickDraw}
               </Link>
-              <Link href="/kvkk" className="hover:text-primary font-medium">
+              <Link
+                href="/kvkk"
+                className="inline-flex items-center justify-center rounded-lg py-1.5 hover:text-primary font-medium"
+              >
                 {t.landing.footer.kvkk}
               </Link>
-              <Link href="/gizlilik" className="hover:text-primary font-medium">
+              <Link
+                href="/gizlilik"
+                className="inline-flex items-center justify-center rounded-lg py-1.5 hover:text-primary font-medium"
+              >
                 {t.landing.footer.privacy}
               </Link>
             </div>
