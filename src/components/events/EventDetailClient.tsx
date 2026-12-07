@@ -598,15 +598,15 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
           {participants.length === 0 ? (
             <p className="text-sm text-muted">Henüz katılımcı bulunmuyor.</p>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2.5 sm:gap-3 sm:grid-cols-2">
               {participants.map((p) => (
                 <div
                   key={p.userId}
-                  className="flex items-center justify-between gap-3 rounded-xl bg-background/70 px-4 py-3 border border-border"
+                  className="flex min-w-0 max-w-full items-center justify-between gap-2.5 rounded-xl bg-background/70 px-3 sm:px-4 py-3 border border-border overflow-hidden"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <Avatar name={p.name} size="sm" variant="cream" />
-                    <div className="min-w-0">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                    <Avatar name={p.name} size="sm" variant="cream" className="shrink-0" />
+                    <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-foreground truncate">
                         {p.name}
                       </p>
@@ -616,9 +616,16 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {p.hasWishlist && <Badge variant="gold">Tercih Hazır</Badge>}
-                    <Badge variant={p.status === "JOINED" ? "success" : "error"}>
+                  <div className="flex items-center gap-1 shrink-0">
+                    {p.hasWishlist && (
+                      <Badge variant="gold" className="text-[10px] px-2">
+                        Tercih
+                      </Badge>
+                    )}
+                    <Badge
+                      variant={p.status === "JOINED" ? "success" : "error"}
+                      className="text-[10px] sm:text-xs px-2"
+                    >
                       {p.status === "JOINED" ? "Katıldı" : "Katılmıyor"}
                     </Badge>
                   </div>

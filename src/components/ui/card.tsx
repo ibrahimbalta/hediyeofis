@@ -9,7 +9,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-2xl bg-surface border border-border shadow-[0_1px_2px_rgba(48,35,42,0.04),0_4px_16px_rgba(84,19,41,0.03)]",
+        "min-w-0 max-w-full overflow-hidden rounded-2xl bg-surface border border-border shadow-[0_1px_2px_rgba(48,35,42,0.04),0_4px_16px_rgba(84,19,41,0.03)]",
         interactive &&
           "transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-[0_6px_24px_rgba(84,19,41,0.07)]",
         className
@@ -25,7 +25,7 @@ export function CardHeader({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("flex flex-col space-y-1 p-5 sm:p-6 pb-3 sm:pb-4", className)}
+      className={cn("min-w-0 flex flex-col space-y-1 p-4 sm:p-6 pb-3 sm:pb-4", className)}
       {...props}
     />
   );
@@ -54,7 +54,7 @@ export function CardContent({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("p-5 sm:p-6 pt-0", className)} {...props} />;
+  return <div className={cn("min-w-0 p-4 sm:p-6 pt-0", className)} {...props} />;
 }
 
 export function CardFooter({

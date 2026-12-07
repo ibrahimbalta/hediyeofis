@@ -264,7 +264,7 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-background flex">
       {/* Desktop Fixed Sidebar */}
       <aside className="hidden lg:flex lg:w-[252px] lg:shrink-0 lg:flex-col border-r border-border bg-surface sticky top-0 h-screen print:hidden">
         <div className="flex h-16 items-center px-5 border-b border-border">
@@ -316,7 +316,7 @@ export function AppShell({
       </AnimatePresence>
 
       {/* Right Column */}
-      <div className="flex flex-1 flex-col min-w-0">
+      <div className="flex flex-1 flex-col min-w-0 max-w-full">
         <header className="sticky top-0 z-30 flex min-h-15 items-center justify-between gap-2 sm:gap-4 border-b border-border bg-surface/95 backdrop-blur-md px-3 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -412,7 +412,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-3.5 py-5 sm:px-6 lg:px-8 sm:py-8 pb-28 lg:pb-8">
+        <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-3 py-4 sm:px-6 lg:px-8 sm:py-8 pb-28 lg:pb-8 overflow-x-clip">
           {children}
         </main>
 
