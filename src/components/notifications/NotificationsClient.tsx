@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Bell, CheckCheck, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, LoadingState } from "@/components/ui/states";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { formatDateTimeTR } from "@/lib/format";
 
 interface NotificationItem {
@@ -19,9 +20,44 @@ interface NotificationItem {
 }
 
 export function NotificationsClient() {
+  const { locale } = useI18n();
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [markingAll, setMarkingAll] = useState(false);
+
+  const ui =
+    locale === "tr"
+      ? {
+          eyebrow: "Bildirim Merkezi",
+          title: "Bildirimlerim",
+          markAll: "Tümünü Okundu İşaretle",
+          markedToast: "Tüm bildirimler okundu olarak işaretlendi.",
+          loading: "Bildirimler yükleniyor...",
+          emptyTitle: "Henüz bildiriminiz yok",
+          emptyDesc: "Yeni etkinlikler, davetler ve çekiliş sonuçları anında burada görünecektir.",
+          open: "Aç",
+        }
+      : locale === "de"
+        ? {
+            eyebrow: "Benachrichtigungen",
+            title: "Meine Hinweise",
+            markAll: "Alle als gelesen markieren",
+            markedToast: "Alle Benachrichtigungen wurden als gelesen markiert.",
+            loading: "Benachrichtigungen werden geladen...",
+            emptyTitle: "Noch keine Benachrichtigungen",
+            emptyDesc: "Neue Events, Einladungen und Auslosungsergebnisse erscheinen sofort hier.",
+            open: "Öffnen",
+          }
+        : {
+            eyebrow: "Notification Center",
+            title: "My Notifications",
+            markAll: "Mark All as Read",
+            markedToast: "All notifications marked as read.",
+            loading: "Loading notifications...",
+            emptyTitle: "No notifications yet",
+            emptyDesc: "New events, invitations, and draw results will appear right here.",
+            open: "Open",
+          };
 
   async function load() {
     try {
@@ -57,7 +93,7 @@ export function NotificationsClient() {
         body: JSON.stringify({ markAll: true }),
       });
       setItems((prev) => prev.map((n) => ({ ...n, isRead: true })));
-      toast.success("Tüm bildirimler okundu olarak işaretlendi.");
+      toast.success(ui.markedToast);
     } finally {
       setMarkingAll(false);
     }
@@ -70,10 +106,10 @@ export function NotificationsClient() {
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-gold-dark">
-            Bildirim Merkezi
+            {ui.eyebrow}
           </p>
           <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-primary-deep">
-            Bildirimlerim
+            {ui.title}
           </h1>
         </div>
         {unreadCount > 0 && (
@@ -84,18 +120,18 @@ export function NotificationsClient() {
             onClick={markAllRead}
           >
             <CheckCheck className="h-4 w-4 text-primary" />
-            Tümünü Okundu İşaretle
+            {ui.markAll}
           </Button>
         )}
       </div>
 
       {loading ? (
-        <LoadingState message="Bildirimler yükleniyor..." />
+        <LoadingState message={ui.loading} />
       ) : items.length === 0 ? (
         <EmptyState
           icon={<Bell className="h-6 w-6" />}
-          title="Henüz bildiriminiz yok"
-          description="Yeni etkinlikler, davetler ve çekiliş sonuçları anında burada görünecektir."
+          title={ui.emptyTitle}
+          description={ui.emptyDesc}
         />
       ) : (
         <div className="space-y-3">
@@ -129,7 +165,7 @@ export function NotificationsClient() {
                     href={item.link}
                     className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-deep shrink-0 transition-colors"
                   >
-                    Aç
+                    {ui.open}
                     <ExternalLink className="h-3 w-3" />
                   </Link>
                 )}

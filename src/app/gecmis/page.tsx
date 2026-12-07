@@ -5,13 +5,49 @@ import { EventCard } from "@/components/events/EventCard";
 import { EmptyState } from "@/components/ui/states";
 import { prisma } from "@/lib/prisma";
 import { requirePageUser } from "@/lib/page-auth";
+import { getServerI18n } from "@/lib/i18n/server";
 
 export default async function EventHistoryPage() {
-  const { user, company, unreadNotifications } = await requirePageUser({
-    requireCompany: true,
-  });
+  const [{ user, company, unreadNotifications }, { locale, t }] = await Promise.all([
+    requirePageUser({ requireCompany: true }),
+    getServerI18n(),
+  ]);
 
   if (!company) return null;
+
+  const ui =
+    locale === "tr"
+      ? {
+          eyebrow: "Arşiv",
+          title: "Etkinlik Geçmişim",
+          subtitle: "Şirketinizde düzenlenen tüm aktif ve tamamlanmış hediyeleşme etkinlikleri.",
+          emptyTitle: "Henüz etkinlik kaydı bulunmuyor",
+          emptyDesc: "Şirketinizde oluşturulan tüm hediyeleşme etkinlikleri burada listelenecektir.",
+          viewResult: "Sonucu Gör",
+          openEnvelope: "Zarfı Aç",
+          details: "Detaylar",
+        }
+      : locale === "de"
+        ? {
+            eyebrow: "Archiv",
+            title: "Mein Event-Verlauf",
+            subtitle: "Alle aktiven und abgeschlossenen Geschenke-Events in Ihrem Unternehmen.",
+            emptyTitle: "Noch keine Events vorhanden",
+            emptyDesc: "Alle in Ihrem Unternehmen erstellten Events werden hier angezeigt.",
+            viewResult: "Ergebnis ansehen",
+            openEnvelope: "Umschlag öffnen",
+            details: "Details",
+          }
+        : {
+            eyebrow: "Archive",
+            title: "My Event History",
+            subtitle: "All active and completed gift exchange events hosted in your company.",
+            emptyTitle: "No event records yet",
+            emptyDesc: "All gift exchange events created in your company will appear here.",
+            viewResult: "View Match",
+            openEnvelope: "Open Envelope",
+            details: "Details",
+          };
 
   const [events, totalMembers] = await Promise.all([
     prisma.event.findMany({
@@ -39,27 +75,25 @@ export default async function EventHistoryPage() {
       user={user}
       company={company}
       unreadNotifications={unreadNotifications}
-      pageTitle="Etkinlik Geçmişi"
-      breadcrumbs={[{ label: company.name }, { label: "Etkinlik Geçmişi" }]}
+      pageTitle={t.nav.eventHistory}
+      breadcrumbs={[{ label: company.name }, { label: t.nav.eventHistory }]}
     >
       <div className="space-y-6">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-gold-dark">
-            Arşiv
+            {ui.eyebrow}
           </p>
           <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-primary-deep">
-            Etkinlik Geçmişim
+            {ui.title}
           </h1>
-          <p className="text-sm text-muted mt-0.5">
-            Şirketinizde düzenlenen tüm aktif ve tamamlanmış hediyeleşme etkinlikleri.
-          </p>
+          <p className="text-sm text-muted mt-0.5">{ui.subtitle}</p>
         </div>
 
         {events.length === 0 ? (
           <EmptyState
             icon={<History className="h-6 w-6" />}
-            title="Henüz etkinlik kaydı bulunmuyor"
-            description="Şirketinizde oluşturulan tüm hediyeleşme etkinlikleri burada listelenecektir."
+            title={ui.emptyTitle}
+            description={ui.emptyDesc}
           />
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -81,9 +115,9 @@ export default async function EventHistoryPage() {
                   actionLabel={
                     myAssign
                       ? myAssign.revealedAt
-                        ? "Sonucu Gör"
-                        : "Zarfı Aç"
-                      : "Detaylar"
+                        ? ui.viewResult
+                        : ui.openEnvelope
+                      : ui.details
                   }
                   actionHref={
                     myAssign

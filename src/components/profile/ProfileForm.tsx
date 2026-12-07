@@ -17,6 +17,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useI18n } from "@/components/i18n/I18nProvider";
 
 interface ProfileFormProps {
   initial: {
@@ -28,6 +29,7 @@ interface ProfileFormProps {
 }
 
 export function ProfileForm({ initial }: ProfileFormProps) {
+  const { locale } = useI18n();
   const [name, setName] = useState(initial.name);
   const [department, setDepartment] = useState(initial.department);
   const [jobTitle, setJobTitle] = useState(initial.jobTitle);
@@ -35,6 +37,76 @@ export function ProfileForm({ initial }: ProfileFormProps) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [deleting, setDeleting] = useState(false);
+
+  const ui =
+    locale === "tr"
+      ? {
+          eyebrow: "Hesap Ayarları",
+          title: "Profilim",
+          nameLabel: "Ad Soyad",
+          deptLabel: "Departman",
+          deptPlaceholder: "Yazılım, İnsan Kaynakları, Satış...",
+          jobLabel: "Unvan",
+          jobPlaceholder: "Kıdemli Uzman, Takım Lideri...",
+          saveBtn: "Değişiklikleri Kaydet",
+          dataTitle: "Veri ve Gizlilik Haklarım",
+          dataDesc: "Kişisel verilerinizi JSON formatında indirebilir veya hesabınızı anonimleştirerek silebilirsiniz.",
+          exportBtn: "Verilerimi İndir (JSON)",
+          deleteBtn: "Hesabımı Sil",
+          deleteTitle: "Hesabınızı Silmek İstediğinize Emin misiniz?",
+          deleteDesc: "Bu işlem geri alınamaz. Profiliniz anonimleştirilir ve tercihleriniz kalıcı olarak silinir. Onaylamak için parolanızı girin.",
+          passwordPlaceholder: "Mevcut parolanız",
+          cancel: "Vazgeç",
+          confirmDelete: "Kalıcı Olarak Sil",
+          errSave: "Profil güncellenemedi.",
+          errConn: "Bağlantı hatası oluştu.",
+          errDelete: "Hesap silinemedi.",
+        }
+      : locale === "de"
+        ? {
+            eyebrow: "Kontoeinstellungen",
+            title: "Mein Profil",
+            nameLabel: "Vor- und Nachname",
+            deptLabel: "Abteilung",
+            deptPlaceholder: "Engineering, HR, Vertrieb...",
+            jobLabel: "Position",
+            jobPlaceholder: "Senior Specialist, Teamleiter...",
+            saveBtn: "Änderungen speichern",
+            dataTitle: "Datenschutz & DSGVO-Rechte",
+            dataDesc: "Laden Sie Ihre personenbezogenen Daten als JSON herunter oder löschen Sie Ihr Konto dauerhaft.",
+            exportBtn: "Meine Daten exportieren (JSON)",
+            deleteBtn: "Konto löschen",
+            deleteTitle: "Konto wirklich dauerhaft löschen?",
+            deleteDesc: "Dieser Vorgang kann nicht rückgängig gemacht werden. Geben Sie Ihr aktuelles Passwort zur Bestätigung ein.",
+            passwordPlaceholder: "Aktuelles Passwort",
+            cancel: "Abbrechen",
+            confirmDelete: "Dauerhaft löschen",
+            errSave: "Profil konnte nicht aktualisiert werden.",
+            errConn: "Verbindungsfehler.",
+            errDelete: "Konto konnte nicht gelöscht werden.",
+          }
+        : {
+            eyebrow: "Account Settings",
+            title: "My Profile",
+            nameLabel: "Full Name",
+            deptLabel: "Department",
+            deptPlaceholder: "Engineering, HR, Sales...",
+            jobLabel: "Job Title",
+            jobPlaceholder: "Senior Specialist, Team Lead...",
+            saveBtn: "Save Changes",
+            dataTitle: "Privacy & GDPR Data Rights",
+            dataDesc: "Download a copy of your personal data in JSON format or permanently anonymize and delete your account.",
+            exportBtn: "Download My Data (JSON)",
+            deleteBtn: "Delete Account",
+            deleteTitle: "Are you sure you want to delete your account?",
+            deleteDesc: "This action cannot be undone. Your profile will be anonymized and your gift preferences permanently removed. Enter your current password to confirm.",
+            passwordPlaceholder: "Current password",
+            cancel: "Cancel",
+            confirmDelete: "Permanently Delete",
+            errSave: "Could not update profile.",
+            errConn: "Connection error.",
+            errDelete: "Could not delete account.",
+          };
 
   async function handleDeleteAccount() {
     setDeleting(true);
@@ -46,7 +118,7 @@ export function ProfileForm({ initial }: ProfileFormProps) {
       });
       const json = await res.json();
       if (!res.ok) {
-        toast.error(json.error || "Hesap silinemedi.");
+        toast.error(json.error || ui.errDelete);
         return;
       }
       toast.success(json.message);
@@ -67,12 +139,12 @@ export function ProfileForm({ initial }: ProfileFormProps) {
       });
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data.error || "Profil güncellenemedi.");
+        toast.error(data.error || ui.errSave);
       } else {
         toast.success(data.message);
       }
     } catch {
-      toast.error("Bağlantı hatası oluştu.");
+      toast.error(ui.errConn);
     } finally {
       setSaving(false);
     }
@@ -82,10 +154,10 @@ export function ProfileForm({ initial }: ProfileFormProps) {
     <div className="max-w-xl mx-auto space-y-6">
       <div>
         <p className="text-xs font-bold uppercase tracking-widest text-gold-dark">
-          Hesap Ayarları
+          {ui.eyebrow}
         </p>
         <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-primary-deep">
-          Profilim
+          {ui.title}
         </h1>
       </div>
 
@@ -104,7 +176,7 @@ export function ProfileForm({ initial }: ProfileFormProps) {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-foreground">
-                Ad Soyad
+                {ui.nameLabel}
               </label>
               <Input
                 required
@@ -115,41 +187,39 @@ export function ProfileForm({ initial }: ProfileFormProps) {
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-foreground">
-                Departman
+                {ui.deptLabel}
               </label>
               <Input
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
-                placeholder="Yazılım, İnsan Kaynakları, Satış..."
+                placeholder={ui.deptPlaceholder}
               />
             </div>
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-foreground">
-                Unvan
+                {ui.jobLabel}
               </label>
               <Input
                 value={jobTitle}
                 onChange={(e) => setJobTitle(e.target.value)}
-                placeholder="Kıdemli Uzman, Takım Lideri..."
+                placeholder={ui.jobPlaceholder}
               />
             </div>
 
             <Button type="submit" loading={saving}>
               <Save className="h-4 w-4" />
-              Değişiklikleri Kaydet
+              {ui.saveBtn}
             </Button>
           </form>
         </CardContent>
       </Card>
 
-      {/* KVKK Data Rights */}
+      {/* Privacy & GDPR Data Rights */}
       <Card>
         <CardHeader>
-          <CardTitle>KVKK Veri Haklarım</CardTitle>
-          <CardDescription>
-            Kişisel verilerinizi JSON formatında indirebilir veya hesabınızı anonimleştirerek silebilirsiniz.
-          </CardDescription>
+          <CardTitle>{ui.dataTitle}</CardTitle>
+          <CardDescription>{ui.dataDesc}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap items-center gap-3">
           <a
@@ -157,34 +227,30 @@ export function ProfileForm({ initial }: ProfileFormProps) {
             className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground hover:bg-surface-muted transition-colors"
           >
             <Download className="h-4 w-4 text-primary" />
-            Verilerimi İndir (JSON)
+            {ui.exportBtn}
           </a>
 
           <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
             <DialogTrigger asChild>
               <Button size="sm" variant="danger">
                 <Trash2 className="h-4 w-4" />
-                Hesabımı Sil
+                {ui.deleteBtn}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Hesabınızı Silmek İstediğinize Emin misiniz?</DialogTitle>
-                <DialogDescription>
-                  Bu işlem geri alınamaz. Profiliniz anonimleştirilir, hediye tercihleriniz
-                  ve push abonelikleriniz kalıcı olarak silinir. Onaylamak için mevcut
-                  parolanızı girin.
-                </DialogDescription>
+                <DialogTitle>{ui.deleteTitle}</DialogTitle>
+                <DialogDescription>{ui.deleteDesc}</DialogDescription>
               </DialogHeader>
               <Input
                 type="password"
                 value={deletePassword}
                 onChange={(e) => setDeletePassword(e.target.value)}
-                placeholder="Mevcut parolanız"
+                placeholder={ui.passwordPlaceholder}
               />
               <DialogFooter>
                 <Button variant="outline" onClick={() => setDeleteOpen(false)}>
-                  Vazgeç
+                  {ui.cancel}
                 </Button>
                 <Button
                   variant="danger"
@@ -192,7 +258,7 @@ export function ProfileForm({ initial }: ProfileFormProps) {
                   disabled={!deletePassword}
                   onClick={handleDeleteAccount}
                 >
-                  Kalıcı Olarak Sil
+                  {ui.confirmDelete}
                 </Button>
               </DialogFooter>
             </DialogContent>

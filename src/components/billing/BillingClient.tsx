@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ui/progress";
 import { LoadingState } from "@/components/ui/states";
+import { useI18n } from "@/components/i18n/I18nProvider";
 import { formatDateTR } from "@/lib/format";
 import {
   formatPriceKurus,
@@ -42,9 +43,82 @@ interface BillingResponse {
 }
 
 export function BillingClient() {
+  const { locale, t } = useI18n();
   const [data, setData] = useState<BillingResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [upgrading, setUpgrading] = useState<string | null>(null);
+
+  const ui =
+    locale === "tr"
+      ? {
+          loading: "Abonelik bilgileri yükleniyor...",
+          eyebrow: "Kurumsal Abonelik",
+          title: "Paket ve Kullanım Yönetimi",
+          currentPlanPrefix: "Mevcut Paket:",
+          seatsLabel: "Çalışan + Bekleyen Davet",
+          eventsLabel: "Aktif Etkinlik",
+          unlimited: "Sınırsız",
+          infoBannerTitle: "Bilgi:",
+          infoBannerBody:
+            "Online ödeme sağlayıcısı bu ortamda henüz yapılandırılmadı. Paket değişikliği için kurumsal satış ekibimizle iletişime geçebilir veya yönetici üzerinden manuel tanımlama yapabilirsiniz.",
+          activeBadge: "Aktif",
+          currentPlanBtn: "Mevcut Paketiniz",
+          contactBtn: "İletişime Geçin",
+          upgradeBtn: "Pakete Geç",
+          notConfiguredBtn: "Ödeme Yapılandırılmadı",
+          basePlanBtn: "Temel Paket",
+          invoicesTitle: "Fatura Geçmişi",
+          noInvoices: "Henüz oluşturulmuş fatura bulunmuyor.",
+          planSuffix: "Paketi",
+        }
+      : locale === "de"
+        ? {
+            loading: "Abonnementdaten werden geladen...",
+            eyebrow: "Firmen-Abonnement",
+            title: "Tarif & Nutzungsverwaltung",
+            currentPlanPrefix: "Aktueller Tarif:",
+            seatsLabel: "Mitarbeitende + Einladungen",
+            eventsLabel: "Aktive Events",
+            unlimited: "Unbegrenzt",
+            infoBannerTitle: "Hinweis:",
+            infoBannerBody:
+              "Online-Zahlungen sind in dieser Umgebung noch nicht aktiviert. Kontaktieren Sie unseren Vertrieb oder lassen Sie ein Upgrade manuell freischalten.",
+            activeBadge: "Aktiv",
+            currentPlanBtn: "Aktueller Tarif",
+            contactBtn: "Kontakt aufnehmen",
+            upgradeBtn: "Tarif wählen",
+            notConfiguredBtn: "Zahlung nicht aktiv",
+            basePlanBtn: "Basistarif",
+            invoicesTitle: "Rechnungsverlauf",
+            noInvoices: "Noch keine Rechnungen vorhanden.",
+            planSuffix: "Tarif",
+          }
+        : {
+            loading: "Loading subscription details...",
+            eyebrow: "Corporate Subscription",
+            title: "Plan & Usage Management",
+            currentPlanPrefix: "Current Plan:",
+            seatsLabel: "Employees + Pending Invites",
+            eventsLabel: "Active Events",
+            unlimited: "Unlimited",
+            infoBannerTitle: "Note:",
+            infoBannerBody:
+              "Online payment gateway is not configured in this environment yet. Contact our enterprise sales team or request a manual upgrade.",
+            activeBadge: "Active",
+            currentPlanBtn: "Current Plan",
+            contactBtn: "Contact Sales",
+            upgradeBtn: "Upgrade Plan",
+            notConfiguredBtn: "Checkout Not Active",
+            basePlanBtn: "Starter Tier",
+            invoicesTitle: "Invoice History",
+            noInvoices: "No invoices generated yet.",
+            planSuffix: "Plan",
+          };
+
+  const globalPrices: Record<string, { en: string; de: string }> = {
+    STARTER: { en: "$19/mo", de: "19 €/Monat" },
+    PRO: { en: "$49/mo", de: "49 €/Monat" },
+  };
 
   useEffect(() => {
     fetch("/api/billing")
@@ -63,22 +137,23 @@ export function BillingClient() {
       });
       const json = await res.json();
       if (!res.ok) {
-        toast.error(json.error || "Ödeme başlatılamadı.");
+        toast.error(json.error || "Could not start checkout.");
         return;
       }
       if (json.paymentPageUrl) {
         window.location.href = json.paymentPageUrl;
       } else {
-        toast.info("Ödeme formu oluşturuldu.");
+        toast.info("Checkout session created.");
       }
     } finally {
       setUpgrading(null);
     }
   }
 
-  if (loading || !data) return <LoadingState message="Abonelik bilgileri yükleniyor..." />;
+  if (loading || !data) return <LoadingState message={ui.loading} />;
 
   const { plan, usage, invoices, paymentConfigured, salesEmail } = data;
+  const localizedCurrentPlan = t.landing.pricing.plans[plan.tier];
   const totalSeatsUsed = usage.members + usage.pendingInvites;
   const memberPct = plan.plan.maxMembers
     ? Math.min(100, Math.round((totalSeatsUsed / plan.plan.maxMembers) * 100))
@@ -91,10 +166,10 @@ export function BillingClient() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-bold uppercase tracking-widest text-gold-dark">
-          Kurumsal Abonelik
+          {ui.eyebrow}
         </p>
         <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-primary-deep">
-          Paket ve Kullanım Yönetimi
+          {ui.title}
         </h1>
       </div>
 
@@ -105,9 +180,9 @@ export function BillingClient() {
             <div>
               <CardTitle className="flex items-center gap-2">
                 <CreditCard className="h-4 w-4 text-primary" />
-                Mevcut Paket: {plan.plan.name}
+                {ui.currentPlanPrefix} {localizedCurrentPlan.name}
               </CardTitle>
-              <CardDescription>{plan.plan.tagline}</CardDescription>
+              <CardDescription>{localizedCurrentPlan.tagline}</CardDescription>
             </div>
             <Badge variant={plan.tier === "FREE" ? "default" : "gold"}>
               {plan.tier}
@@ -117,16 +192,16 @@ export function BillingClient() {
         <CardContent className="grid gap-5 sm:grid-cols-2">
           <ProgressBar
             value={memberPct}
-            label={`Çalışan + Bekleyen Davet: ${totalSeatsUsed} / ${
-              plan.plan.maxMembers ?? "Sınırsız"
+            label={`${ui.seatsLabel}: ${totalSeatsUsed} / ${
+              plan.plan.maxMembers ?? ui.unlimited
             }`}
             showPercent={Boolean(plan.plan.maxMembers)}
           />
           <ProgressBar
             value={eventPct}
             tone="gold"
-            label={`Aktif Etkinlik: ${usage.activeEvents} / ${
-              plan.plan.maxActiveEvents ?? "Sınırsız"
+            label={`${ui.eventsLabel}: ${usage.activeEvents} / ${
+              plan.plan.maxActiveEvents ?? ui.unlimited
             }`}
             showPercent={Boolean(plan.plan.maxActiveEvents)}
           />
@@ -135,9 +210,7 @@ export function BillingClient() {
 
       {!paymentConfigured && (
         <div className="rounded-2xl border border-warning/40 bg-warning-soft px-4 py-3 text-xs text-foreground">
-          <strong>Bilgi:</strong> Online ödeme sağlayıcısı (iyzico) bu ortamda henüz
-          yapılandırılmadı. Paket değişikliği için kurumsal satış ekibimizle iletişime
-          geçebilir veya sistem yöneticisi üzerinden manuel tanımlama yapabilirsiniz.
+          <strong>{ui.infoBannerTitle}</strong> {ui.infoBannerBody}
         </div>
       )}
 
@@ -145,8 +218,18 @@ export function BillingClient() {
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {PLAN_ORDER.map((tier) => {
           const def = PLANS[tier];
+          const lp = t.landing.pricing.plans[tier];
           const isCurrent = plan.tier === tier;
           const canPayOnline = tier === "STARTER" || tier === "PRO";
+          const displayPrice =
+            def.priceMonthlyKurus === null
+              ? t.landing.pricing.customOffer
+              : def.priceMonthlyKurus === 0
+                ? t.landing.pricing.freePrice
+                : locale === "tr"
+                  ? formatPriceKurus(def.priceMonthlyKurus)
+                  : globalPrices[tier]?.[locale] ?? formatPriceKurus(def.priceMonthlyKurus);
+
           return (
             <Card
               key={tier}
@@ -156,17 +239,17 @@ export function BillingClient() {
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-primary">{def.name}</span>
-                  {isCurrent && <Badge variant="success">Aktif</Badge>}
+                  <span className="text-sm font-bold text-primary">{lp.name}</span>
+                  {isCurrent && <Badge variant="success">{ui.activeBadge}</Badge>}
                 </div>
                 <div>
                   <div className="font-[family-name:var(--font-display)] text-2xl font-bold text-primary-deep">
-                    {formatPriceKurus(def.priceMonthlyKurus)}
+                    {displayPrice}
                   </div>
-                  <p className="text-xs text-muted mt-1">{def.tagline}</p>
+                  <p className="text-xs text-muted mt-1">{lp.tagline}</p>
                 </div>
                 <ul className="space-y-2 text-xs text-foreground/85 border-t border-border pt-3">
-                  {def.highlights.map((h) => (
+                  {lp.highlights.map((h) => (
                     <li key={h} className="flex items-start gap-2">
                       <Check className="h-3.5 w-3.5 text-success shrink-0 mt-0.5" />
                       <span>{h}</span>
@@ -178,15 +261,15 @@ export function BillingClient() {
               <div className="pt-5">
                 {isCurrent ? (
                   <Button variant="outline" disabled className="w-full">
-                    Mevcut Paketiniz
+                    {ui.currentPlanBtn}
                   </Button>
                 ) : tier === "ENTERPRISE" ? (
                   <a
-                    href={salesEmail ? `mailto:${salesEmail}?subject=Hediye Ofis Kurumsal Paket` : "#"}
+                    href={salesEmail ? `mailto:${salesEmail}?subject=Surprillo Enterprise` : "#"}
                     className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-white hover:bg-primary-deep"
                   >
                     <Mail className="h-3.5 w-3.5" />
-                    İletişime Geçin
+                    {ui.contactBtn}
                   </a>
                 ) : canPayOnline ? (
                   <Button
@@ -197,11 +280,11 @@ export function BillingClient() {
                     className="w-full"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
-                    {paymentConfigured ? "Pakete Geç" : "Ödeme Yapılandırılmadı"}
+                    {paymentConfigured ? ui.upgradeBtn : ui.notConfiguredBtn}
                   </Button>
                 ) : (
                   <Button variant="outline" disabled className="w-full">
-                    Temel Paket
+                    {ui.basePlanBtn}
                   </Button>
                 )}
               </div>
@@ -215,12 +298,12 @@ export function BillingClient() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Receipt className="h-4 w-4 text-primary" />
-            Fatura Geçmişi
+            {ui.invoicesTitle}
           </CardTitle>
         </CardHeader>
         <CardContent>
           {invoices.length === 0 ? (
-            <p className="text-xs text-muted">Henüz oluşturulmuş fatura bulunmuyor.</p>
+            <p className="text-xs text-muted">{ui.noInvoices}</p>
           ) : (
             <div className="divide-y divide-border text-xs">
               {invoices.map((inv) => (
@@ -230,7 +313,7 @@ export function BillingClient() {
                 >
                   <div>
                     <p className="font-semibold text-foreground">
-                      {inv.plan} Paketi · {formatPriceKurus(inv.amountKurus)}
+                      {inv.plan} {ui.planSuffix} · {formatPriceKurus(inv.amountKurus)}
                     </p>
                     <p className="text-muted">{formatDateTR(inv.createdAt)}</p>
                   </div>
