@@ -1,0 +1,24 @@
+<svg width="512" height="512" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="4" y1="4" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop stopColor="#8E1C42"/>
+      <stop offset="0.55" stopColor="#5E122B"/>
+      <stop offset="1" stopColor="#2F0816"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="10" y1="6" x2="46" y2="50" gradientUnits="userSpaceOnUse">
+      <stop stopColor="#F8E4B0"/>
+      <stop offset="0.45" stopColor="#D7B66D"/>
+      <stop offset="1" stopColor="#9E7B33"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="52" height="52" rx="15" fill="url(#bg)" stroke="url(#gold)" strokeWidth="1.6"/>
+  <path d="M28 20.5C23.2 20.5 15.5 18.2 15.5 13.8C15.5 11.1 17.8 9.6 20.4 10.2C23.8 11 26.3 15.4 28 20.5Z" fill="url(#gold)"/>
+  <path d="M28 20.5C32.8 20.5 40.5 18.2 40.5 13.8C40.5 11.1 38.2 9.6 35.6 10.2C32.2 11 29.7 15.4 28 20.5Z" fill="url(#gold)"/>
+  <path d="M28 16.5L31.2 20.5L28 24.5L24.8 20.5L28 16.5Z" fill="#FFF4D4"/>
+  <rect x="13" y="21.5" width="30" height="5.5" rx="2.2" fill="#C52D49"/>
+  <rect x="26" y="21.5" width="4" height="22.5" rx="1" fill="url(#gold)"/>
+  <rect x="18.2" y="30" width="4.4" height="4.2" rx="1" fill="#FAF6EF"/>
+  <rect x="18.2" y="36.2" width="4.4" height="4.2" rx="1" fill="#D7B66D"/>
+  <rect x="33.4" y="30" width="4.4" height="4.2" rx="1" fill="#FAF6EF"/>
+  <rect x="33.4" y="36.2" width="4.4" height="4.2" rx="1" fill="#D7B66D"/>
+</svg>

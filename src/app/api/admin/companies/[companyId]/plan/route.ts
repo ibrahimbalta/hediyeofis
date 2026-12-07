@@ -1,0 +1,67 @@
+import { NextRequest, NextResponse } from "next/server";
+import { PlanTier, SubscriptionStatus } from "@prisma/client";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import {
+  forbiddenResponse,
+  getSessionUser,
+  isSystemAdmin,
+  unauthorizedResponse,
+} from "@/lib/session";
+import { csrfErrorResponse, getClientIp, verifyCsrfOrigin } from "@/lib/security";
+import { writeAuditLog } from "@/lib/audit";
+
+const planSchema = z.object({
+  plan: z.enum(["FREE", "STARTER", "PRO", "ENTERPRISE"]),
+});
+
+export async function PATCH(
+  request: NextRequest,
+  context: { params: Promise<{ companyId: string }> }
+) {
+  if (!verifyCsrfOrigin(request)) return csrfErrorResponse();
+
+  const user = await getSessionUser();
+  if (!user) return unauthorizedResponse();
+  if (!isSystemAdmin(user.role)) return forbiddenResponse();
+
+  const { companyId } = await context.params;
+  const company = await prisma.company.findUnique({ where: { id: companyId } });
+  if (!company) {
+    return NextResponse.json({ error: "Şirket bulunamadı." }, { status: 404 });
+  }
+
+  const body = await request.json();
+  const parsed = planSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Geçersiz paket seçimi." }, { status: 400 });
+  }
+
+  const plan = parsed.data.plan as PlanTier;
+  const subscription = await prisma.subscription.upsert({
+    where: { companyId },
+    create: {
+      companyId,
+      plan,
+      status: plan === "FREE" ? SubscriptionStatus.NONE : SubscriptionStatus.ACTIVE,
+      provider: "MANUAL",
+    },
+    update: {
+      plan,
+      status: plan === "FREE" ? SubscriptionStatus.NONE : SubscriptionStatus.ACTIVE,
+      provider: "MANUAL",
+    },
+  });
+
+  await writeAuditLog({
+    companyId,
+    actorId: user.id,
+    action: "SUBSCRIPTION_PLAN_OVERRIDDEN",
+    entityType: "Subscription",
+    entityId: subscription.id,
+    metadata: { plan },
+    ipAddress: getClientIp(request),
+  });
+
+  return NextResponse.json({ subscription, message: "Şirket paketi güncellendi." });
+}

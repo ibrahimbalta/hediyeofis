@@ -1,0 +1,448 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { signOut } from "next-auth/react";
+import { AnimatePresence, motion } from "framer-motion";
+import type { MembershipRole } from "@prisma/client";
+import {
+  Bell,
+  Building2,
+  CalendarDays,
+  ChevronDown,
+  CreditCard,
+  Gift,
+  History,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Plus,
+  Settings,
+  ShieldCheck,
+  User,
+  Users,
+  X,
+} from "lucide-react";
+import { Logo } from "@/components/brand/Logo";
+import { Avatar } from "@/components/ui/avatar";
+import { Breadcrumb, type BreadcrumbItem } from "@/components/ui/breadcrumb";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
+import { ROLE_LABELS, type Permission } from "@/modules/rbac/permissions";
+
+interface AppShellProps {
+  user: {
+    name: string;
+    email: string;
+    role: string;
+  };
+  company?: {
+    id: string;
+    name: string;
+    role: MembershipRole;
+    logoUrl?: string | null;
+    isManager?: boolean;
+    permissions?: Permission[];
+  } | null;
+  unreadNotifications?: number;
+  pageTitle?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  children: React.ReactNode;
+}
+
+const ROUTE_TITLES: Array<{ match: string; title: string }> = [
+  { match: "/yonetici", title: "Genel Bakış" },
+  { match: "/panel", title: "Çalışan Paneli" },
+  { match: "/etkinlikler/yeni", title: "Yeni Etkinlik" },
+  { match: "/etkinlikler", title: "Etkinlik Merkezi" },
+  { match: "/davetler", title: "Çalışanlar & Davetler" },
+  { match: "/sirket-ayarlari", title: "Şirket Ayarları" },
+  { match: "/abonelik", title: "Abonelik & Planlar" },
+  { match: "/bildirimler", title: "Bildirimler" },
+  { match: "/gecmis", title: "Etkinlik Geçmişi" },
+  { match: "/profil", title: "Profil Ayarları" },
+  { match: "/sistem-yonetimi", title: "Sistem Yönetimi" },
+];
+
+export function AppShell({
+  user,
+  company,
+  unreadNotifications = 0,
+  pageTitle,
+  breadcrumbs,
+  children,
+}: AppShellProps) {
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const perms = new Set<Permission>(company?.permissions ?? []);
+  const isManager = Boolean(company?.isManager || perms.size > 0);
+  const isSysAdmin = user.role === "SYSTEM_ADMIN";
+
+  const resolvedTitle =
+    pageTitle ??
+    ROUTE_TITLES.find((r) => pathname.startsWith(r.match))?.title ??
+    "Hediye Ofis";
+
+  const primaryNav = [
+    ...(isManager
+      ? [{ href: "/yonetici", label: "Genel Bakış", icon: LayoutDashboard }]
+      : []),
+    { href: "/panel", label: "Çalışan Paneli", icon: Gift },
+    { href: "/etkinlikler", label: "Etkinlik Merkezi", icon: CalendarDays },
+    ...(perms.has("events.manage")
+      ? [{ href: "/etkinlikler/yeni", label: "Etkinlik Oluştur", icon: Plus }]
+      : []),
+    ...(perms.has("members.manage")
+      ? [{ href: "/davetler", label: "Çalışanlar & Davetler", icon: Users }]
+      : []),
+    { href: "/gecmis", label: "Etkinlik Geçmişi", icon: History },
+    {
+      href: "/bildirimler",
+      label: "Bildirimler",
+      icon: Bell,
+      badge: unreadNotifications,
+    },
+  ];
+
+  const secondaryNav = [
+    ...(perms.has("company.manage") || perms.has("departments.manage")
+      ? [{ href: "/sirket-ayarlari", label: "Şirket Ayarları", icon: Settings }]
+      : []),
+    ...(perms.has("billing.manage")
+      ? [{ href: "/abonelik", label: "Abonelik", icon: CreditCard }]
+      : []),
+    { href: "/profil", label: "Profilim", icon: User },
+    ...(isSysAdmin
+      ? [{ href: "/sistem-yonetimi", label: "Sistem Yönetimi", icon: ShieldCheck }]
+      : []),
+  ];
+
+  const mobileTabs = [
+    { href: isManager ? "/yonetici" : "/panel", label: "Panel", icon: Gift },
+    { href: "/etkinlikler", label: "Etkinlikler", icon: CalendarDays },
+    {
+      href: "/bildirimler",
+      label: "Bildirim",
+      icon: Bell,
+      badge: unreadNotifications,
+    },
+    { href: "/profil", label: "Profil", icon: User },
+  ];
+
+  const renderNavLinks = (onNavigate?: () => void) => (
+    <div className="flex flex-col flex-1 justify-between py-4 px-3 gap-6 overflow-y-auto">
+      <div className="space-y-6">
+        {company && (
+          <div className="rounded-xl border border-border bg-background/80 px-3 py-2.5">
+            <div className="flex items-center gap-2.5">
+              {company.logoUrl ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={company.logoUrl}
+                  alt={company.name}
+                  className="h-7 w-7 shrink-0 rounded-lg object-cover border border-border"
+                />
+              ) : (
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Building2 className="h-4 w-4" />
+                </div>
+              )}
+              <div className="min-w-0">
+                <p className="truncate text-xs font-bold text-foreground">
+                  {company.name}
+                </p>
+                <p className="text-[10px] font-medium text-muted">
+                  {ROLE_LABELS[company.role] ?? company.role}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="space-y-1">
+          <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted/80">
+            Menü
+          </p>
+          {primaryNav.map((item) => {
+            const active =
+              pathname === item.href ||
+              (item.href === "/etkinlikler" &&
+                pathname.startsWith("/etkinlikler/") &&
+                !pathname.startsWith("/etkinlikler/yeni"));
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onNavigate}
+                className={cn(
+                  "group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
+                  active
+                    ? "bg-primary text-white shadow-sm"
+                    : "text-foreground/80 hover:bg-surface-muted hover:text-foreground"
+                )}
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <Icon
+                    className={cn(
+                      "h-4 w-4 shrink-0",
+                      active ? "text-gold" : "text-muted group-hover:text-primary"
+                    )}
+                  />
+                  <span className="truncate">{item.label}</span>
+                </span>
+                {item.badge && item.badge > 0 ? (
+                  <span
+                    className={cn(
+                      "ml-2 flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold tabular-nums",
+                      active ? "bg-gold text-primary-deep" : "bg-accent text-white"
+                    )}
+                  >
+                    {item.badge > 9 ? "9+" : item.badge}
+                  </span>
+                ) : null}
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="space-y-1">
+          <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted/80">
+            Yönetim & Hesap
+          </p>
+          {secondaryNav.map((item) => {
+            const active = pathname === item.href;
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onNavigate}
+                className={cn(
+                  "group flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
+                  active
+                    ? "bg-primary text-white shadow-sm"
+                    : "text-foreground/80 hover:bg-surface-muted hover:text-foreground"
+                )}
+              >
+                <Icon
+                  className={cn(
+                    "h-4 w-4 shrink-0",
+                    active ? "text-gold" : "text-muted group-hover:text-primary"
+                  )}
+                />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="border-t border-border pt-3">
+        <button
+          type="button"
+          onClick={() => signOut({ callbackUrl: "/" })}
+          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-muted hover:bg-error-soft hover:text-error transition-colors cursor-pointer"
+        >
+          <LogOut className="h-4 w-4" />
+          Güvenli Çıkış Yap
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-background flex">
+      {/* Desktop Fixed Sidebar */}
+      <aside className="hidden lg:flex lg:w-[252px] lg:shrink-0 lg:flex-col border-r border-border bg-surface sticky top-0 h-screen print:hidden">
+        <div className="flex h-16 items-center px-5 border-b border-border">
+          <Link href={isManager ? "/yonetici" : "/panel"}>
+            <Logo size="sm" />
+          </Link>
+        </div>
+        {renderNavLinks()}
+      </aside>
+
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileOpen(false)}
+              className="fixed inset-0 z-40 bg-primary-deep/40 backdrop-blur-[2px] lg:hidden"
+            />
+            <motion.aside
+              initial={{ x: -280 }}
+              animate={{ x: 0 }}
+              exit={{ x: -280 }}
+              transition={{ type: "spring", stiffness: 320, damping: 32 }}
+              className="fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col bg-surface border-r border-border shadow-2xl lg:hidden"
+            >
+              <div className="flex h-16 items-center justify-between px-4 border-b border-border">
+                <Link
+                  href={isManager ? "/yonetici" : "/panel"}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <Logo size="sm" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Menüyü kapat"
+                  className="rounded-lg p-1.5 text-muted hover:bg-surface-muted hover:text-foreground cursor-pointer"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              {renderNavLinks(() => setMobileOpen(false))}
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Right Column */}
+      <div className="flex flex-1 flex-col min-w-0">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border bg-surface/95 backdrop-blur-md px-4 sm:px-6 lg:px-8 print:hidden">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Menüyü aç"
+              className="inline-flex lg:hidden items-center justify-center rounded-xl border border-border bg-background p-2 text-foreground hover:bg-surface-muted cursor-pointer"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="min-w-0">
+              {breadcrumbs && breadcrumbs.length > 0 ? (
+                <Breadcrumb items={breadcrumbs} />
+              ) : (
+                <div className="flex items-center gap-2">
+                  <span className="text-sm sm:text-base font-bold text-foreground truncate">
+                    {resolvedTitle}
+                  </span>
+                  {company && (
+                    <span className="hidden md:inline-flex items-center gap-1 rounded-full bg-background px-2.5 py-0.5 text-[11px] font-medium text-muted border border-border">
+                      <CalendarDays className="h-3 w-3 text-gold-dark" />
+                      {company.name}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <Link
+              href="/bildirimler"
+              aria-label="Bildirimler"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background text-foreground/80 hover:bg-surface-muted hover:text-primary transition-colors"
+            >
+              <Bell className="h-4 w-4" />
+              {unreadNotifications > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-white tabular-nums">
+                  {unreadNotifications > 9 ? "9+" : unreadNotifications}
+                </span>
+              )}
+            </Link>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-background py-1 pl-1.5 pr-2.5 hover:bg-surface-muted transition-colors cursor-pointer"
+                >
+                  <Avatar name={user.name} size="sm" variant="burgundy" />
+                  <span className="hidden sm:block text-left max-w-[130px]">
+                    <span className="block truncate text-xs font-semibold text-foreground leading-tight">
+                      {user.name}
+                    </span>
+                    <span className="block truncate text-[10px] text-muted leading-tight">
+                      {user.email}
+                    </span>
+                  </span>
+                  <ChevronDown className="h-3.5 w-3.5 text-muted" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuLabel>
+                  {user.name}
+                  <div className="font-normal text-[10px] text-muted truncate">
+                    {user.email}
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/profil" className="w-full">
+                    <User className="h-3.5 w-3.5 text-muted" />
+                    Profilim
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/bildirimler" className="w-full">
+                    <Bell className="h-3.5 w-3.5 text-muted" />
+                    Bildirimler
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => signOut({ callbackUrl: "/" })}
+                  className="text-error hover:bg-error-soft hover:text-error"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Çıkış Yap
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 sm:py-8 pb-24 lg:pb-8">
+          {children}
+        </main>
+
+        {/* Mobile Bottom Tab Bar */}
+        <nav
+          aria-label="Mobil alt menü"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 backdrop-blur-md lg:hidden print:hidden pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="grid grid-cols-4 gap-1 px-2 py-1.5">
+            {mobileTabs.map((tab) => {
+              const active =
+                pathname === tab.href ||
+                (tab.href === "/etkinlikler" && pathname.startsWith("/etkinlikler"));
+              const Icon = tab.icon;
+              return (
+                <Link
+                  key={tab.href}
+                  href={tab.href}
+                  className={cn(
+                    "relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold transition-colors",
+                    active ? "text-primary bg-primary/8" : "text-muted"
+                  )}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span>{tab.label}</span>
+                  {tab.badge && tab.badge > 0 ? (
+                    <span className="absolute top-1 right-4 h-2 w-2 rounded-full bg-accent" />
+                  ) : null}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
+    </div>
+  );
+}

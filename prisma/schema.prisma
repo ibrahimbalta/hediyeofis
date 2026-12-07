@@ -1,0 +1,558 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+enum GlobalRole {
+  USER
+  SYSTEM_ADMIN
+}
+
+enum MembershipRole {
+  ADMIN
+  EMPLOYEE
+  OWNER
+  HR_MANAGER
+  EVENT_MANAGER
+  DEPARTMENT_MANAGER
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
+enum EventStatus {
+  DRAFT
+  OPEN
+  DRAWN
+  COMPLETED
+  CANCELLED
+}
+
+enum ParticipantStatus {
+  JOINED
+  DECLINED
+}
+
+enum NotificationType {
+  INVITATION
+  NEW_EVENT
+  JOIN_REMINDER
+  DRAW_COMPLETED
+  GIFT_DELIVERY_REMINDER
+  SYSTEM
+  NEW_MESSAGE
+  COMMUNITY
+  BILLING
+}
+
+enum EventType {
+  SECRET_SANTA
+  BIRTHDAY
+  NEW_YEAR
+  HOLIDAY
+  APPRECIATION
+  WELCOME
+  TEAM_SURPRISE
+  SPECIAL_DAY
+  FREE_EXCHANGE
+}
+
+enum EventScope {
+  COMPANY
+  DEPARTMENTS
+}
+
+enum MatchingMode {
+  ANY
+  CROSS_DEPARTMENT
+  SAME_DEPARTMENT
+}
+
+enum RecurrenceRule {
+  NONE
+  MONTHLY
+  YEARLY
+}
+
+enum DeliveryStatus {
+  PREPARING
+  PURCHASED
+  WRAPPED
+  DELIVERED
+  NOT_RECEIVED
+}
+
+enum MessageDirection {
+  GIVER_TO_RECEIVER
+  RECEIVER_TO_GIVER
+}
+
+enum CommunityPostType {
+  THANK_YOU
+  MEMORY
+  FEEDBACK
+}
+
+enum PostStatus {
+  VISIBLE
+  HIDDEN
+}
+
+enum PlanTier {
+  FREE
+  STARTER
+  PRO
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  NONE
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  CANCELED
+}
+
+enum PaymentStatus {
+  INITIATED
+  SUCCEEDED
+  FAILED
+}
+
+model User {
+  id            String     @id @default(cuid())
+  name          String
+  email         String     @unique
+  passwordHash  String
+  role          GlobalRole @default(USER)
+  department    String?
+  jobTitle      String?
+  avatarUrl     String?
+  kvkkConsentAt DateTime?
+  deletedAt     DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  memberships         Membership[]
+  sentInvitations     Invitation[]       @relation("InvitedBy")
+  createdEvents       Event[]            @relation("EventCreator")
+  participations      Participant[]
+  givenAssignments    Assignment[]       @relation("AssignmentGiver")
+  receivedAssignments Assignment[]       @relation("AssignmentReceiver")
+  wishlists           Wishlist[]
+  exclusionsAsGiver   Exclusion[]        @relation("ExclusionGiver")
+  exclusionsAsTarget  Exclusion[]        @relation("ExclusionTarget")
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+  communityPosts      CommunityPost[]
+  pushSubscriptions   PushSubscription[]
+
+  @@index([email])
+}
+
+model Company {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  industry    String?
+  description String?
+  logoUrl     String?
+  brandColor  String?
+  website     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  memberships    Membership[]
+  invitations    Invitation[]
+  events         Event[]
+  notifications  Notification[]
+  auditLogs      AuditLog[]
+  departments    Department[]
+  communityPosts CommunityPost[]
+  subscription   Subscription?
+  invoices       Invoice[]
+
+  @@index([slug])
+}
+
+model Department {
+  id        String   @id @default(cuid())
+  companyId String
+  name      String
+  createdAt DateTime @default(now())
+
+  company     Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  memberships Membership[]
+  invitations Invitation[]
+  events      EventDepartment[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+}
+
+model Membership {
+  id           String         @id @default(cuid())
+  userId       String
+  companyId    String
+  role         MembershipRole @default(EMPLOYEE)
+  isActive     Boolean        @default(true)
+  departmentId String?
+  joinedAt     DateTime       @default(now())
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company    Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, companyId])
+  @@index([companyId, isActive])
+  @@index([userId])
+}
+
+model Invitation {
+  id           String           @id @default(cuid())
+  companyId    String
+  email        String
+  name         String?
+  role         MembershipRole   @default(EMPLOYEE)
+  departmentId String?
+  token        String           @unique
+  status       InvitationStatus @default(PENDING)
+  invitedById  String
+  expiresAt    DateTime
+  acceptedAt   DateTime?
+  createdAt    DateTime         @default(now())
+
+  company    Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  invitedBy  User        @relation("InvitedBy", fields: [invitedById], references: [id], onDelete: Cascade)
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  @@index([companyId, status])
+  @@index([email, status])
+  @@index([token])
+}
+
+model Event {
+  id                      String         @id @default(cuid())
+  companyId               String
+  createdById             String
+  title                   String
+  description             String?
+  type                    EventType      @default(SECRET_SANTA)
+  scope                   EventScope     @default(COMPANY)
+  matchingMode            MatchingMode   @default(ANY)
+  avoidRepeats            Boolean        @default(true)
+  messagingEnabled        Boolean        @default(true)
+  communityEnabled        Boolean        @default(false)
+  recurrence              RecurrenceRule @default(NONE)
+  seriesId                String?
+  parentEventId           String?
+  joinReminderSentAt      DateTime?
+  deliveryReminderSentAt  DateTime?
+  nextOccurrenceCreatedAt DateTime?
+  eventDate               DateTime
+  drawDate                DateTime
+  joinDeadline            DateTime
+  minBudget               Int
+  maxBudget               Int
+  currency                String         @default("TRY")
+  status                  EventStatus    @default(OPEN)
+  drawLockedAt            DateTime?
+  createdAt               DateTime       @default(now())
+  updatedAt               DateTime       @updatedAt
+
+  company         Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdBy       User              @relation("EventCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  participants    Participant[]
+  assignments     Assignment[]
+  wishlists       Wishlist[]
+  exclusions      Exclusion[]
+  notifications   Notification[]
+  departments     EventDepartment[]
+  messages        AnonMessage[]
+  communityPosts  CommunityPost[]
+
+  @@index([companyId, status])
+  @@index([companyId, eventDate])
+  @@index([seriesId])
+}
+
+model EventDepartment {
+  eventId      String
+  departmentId String
+
+  event      Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, departmentId])
+}
+
+model Participant {
+  id       String            @id @default(cuid())
+  eventId  String
+  userId   String
+  status   ParticipantStatus @default(JOINED)
+  joinedAt DateTime          @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([eventId, status])
+  @@index([userId])
+}
+
+model Assignment {
+  id                    String         @id @default(cuid())
+  eventId               String
+  giverId               String
+  receiverId            String
+  revealedAt            DateTime?
+  giftDelivered         Boolean        @default(false)
+  giftDeliveredAt       DateTime?
+  giftNote              String?
+  deliveryStatus        DeliveryStatus @default(PREPARING)
+  deliveryUpdatedAt     DateTime?
+  receivedAt            DateTime?
+  notReceivedReportedAt DateTime?
+  createdAt             DateTime       @default(now())
+
+  event    Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  giver    User          @relation("AssignmentGiver", fields: [giverId], references: [id], onDelete: Cascade)
+  receiver User          @relation("AssignmentReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  messages AnonMessage[]
+  giftCard GiftCard?
+
+  @@unique([eventId, giverId])
+  @@unique([eventId, receiverId])
+  @@index([eventId])
+  @@index([giverId])
+}
+
+model AnonMessage {
+  id           String           @id @default(cuid())
+  eventId      String
+  assignmentId String
+  direction    MessageDirection
+  body         String
+  createdAt    DateTime         @default(now())
+  readAt       DateTime?
+
+  event      Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
+  @@index([assignmentId, createdAt])
+  @@index([eventId])
+}
+
+model GiftCard {
+  id                 String   @id @default(cuid())
+  assignmentId       String   @unique
+  template           String
+  message            String
+  signature          String?
+  sharedWithReceiver Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+}
+
+model CommunityPost {
+  id          String            @id @default(cuid())
+  companyId   String
+  eventId     String
+  authorId    String
+  type        CommunityPostType
+  body        String
+  rating      Int?
+  isAnonymous Boolean           @default(false)
+  status      PostStatus        @default(VISIBLE)
+  createdAt   DateTime          @default(now())
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  event   Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  author  User    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, type, status])
+}
+
+model Wishlist {
+  id             String   @id @default(cuid())
+  eventId        String
+  userId         String
+  hobbies        String?
+  interests      String?
+  favoriteColors String?
+  desiredGifts   String?
+  dislikedGifts  String?
+  giftNote       String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([eventId])
+}
+
+model Exclusion {
+  id                 String   @id @default(cuid())
+  eventId            String
+  giverId            String
+  excludedReceiverId String
+  reason             String?
+  createdAt          DateTime @default(now())
+
+  event            Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  giver            User  @relation("ExclusionGiver", fields: [giverId], references: [id], onDelete: Cascade)
+  excludedReceiver User  @relation("ExclusionTarget", fields: [excludedReceiverId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, giverId, excludedReceiverId])
+  @@index([eventId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  companyId String?
+  eventId   String?
+  type      NotificationType
+  title     String
+  message   String
+  link      String?
+  isRead    Boolean          @default(false)
+  emailSent Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  event   Event?   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([companyId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  companyId  String?
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  company Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  actor   User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([companyId, createdAt])
+  @@index([actorId])
+  @@index([action])
+}
+
+model Subscription {
+  id               String             @id @default(cuid())
+  companyId        String             @unique
+  plan             PlanTier           @default(FREE)
+  status           SubscriptionStatus @default(NONE)
+  provider         String?
+  providerRef      String?
+  currentPeriodEnd DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+}
+
+model Invoice {
+  id          String        @id @default(cuid())
+  companyId   String
+  plan        PlanTier
+  amountKurus Int
+  currency    String        @default("TRY")
+  status      InvoiceStatus @default(PENDING)
+  periodStart DateTime
+  periodEnd   DateTime
+  providerRef String?
+  createdAt   DateTime      @default(now())
+  paidAt      DateTime?
+
+  company  Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  payments Payment[]
+
+  @@index([companyId, status])
+  @@index([providerRef])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  invoiceId         String
+  provider          String
+  status            PaymentStatus @default(INITIATED)
+  providerPaymentId String?
+  errorMessage      String?
+  createdAt         DateTime      @default(now())
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model QuickDraw {
+  id            String   @id @default(cuid())
+  title         String?
+  budgetText    String?
+  createdAt     DateTime @default(now())
+  expiresAt     DateTime
+  creatorIpHash String
+
+  entries QuickDrawEntry[]
+
+  @@index([expiresAt])
+}
+
+model QuickDrawEntry {
+  id           String    @id @default(cuid())
+  drawId       String
+  giverName    String
+  receiverName String
+  tokenHash    String    @unique
+  viewedAt     DateTime?
+
+  draw QuickDraw @relation(fields: [drawId], references: [id], onDelete: Cascade)
+
+  @@index([drawId])
+}

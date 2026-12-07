@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Hediye Ofis",
+  "short_name": "Hediye Ofis",
+  "description": "Ofiste mutluluk paylaşılır! Şirketler için modern, güvenli ofis içi gizli hediyeleşme platformu.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF6EF",
+  "theme_color": "#7B1738",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Çalışan Paneli",
+      "short_name": "Panel",
+      "url": "/panel"
+    },
+    {
+      "name": "Etkinlik Merkezi",
+      "short_name": "Etkinlikler",
+      "url": "/etkinlikler"
+    }
+  ]
+}
