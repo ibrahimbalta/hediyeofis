@@ -1,8 +1,8 @@
 export type Locale = "tr" | "en" | "de";
 
-export const DEFAULT_LOCALE: Locale = "tr";
+export const DEFAULT_LOCALE: Locale = "en";
 export const LOCALE_COOKIE = "ho_locale";
-export const SUPPORTED_LOCALES: Locale[] = ["tr", "en", "de"];
+export const SUPPORTED_LOCALES: Locale[] = ["en", "tr", "de"];
 
 export const LOCALE_META: Record<
   Locale,

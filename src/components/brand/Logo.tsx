@@ -72,7 +72,7 @@ export function LogoMark({
 export function Logo({
   size = "md",
   showSlogan = false,
-  slogan = "Ofiste mutluluk paylaşılır!",
+  slogan = "Happiness is shared at the office!",
   inverted = false,
   className = "",
 }: LogoProps) {
@@ -98,8 +98,8 @@ export function Logo({
             inverted ? "text-white" : "text-primary-deep"
           }`}
         >
-          Hediye{" "}
-          <span className={inverted ? "text-gold" : "text-accent"}>Ofis</span>
+          Surpr
+          <span className={inverted ? "text-gold" : "text-accent"}>illo</span>
           <span className="inline-block ml-0.5 h-1.5 w-1.5 rounded-full bg-gold align-baseline" />
         </span>
         {showSlogan && (

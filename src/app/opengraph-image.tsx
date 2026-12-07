@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "Hediye Ofis — Ofiste mutluluk paylaşılır!";
+export const alt = "Surprillo — Happiness is shared at the office!";
 
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -33,12 +33,12 @@ export default function OpenGraphImage() {
             fontWeight: 700,
           }}
         >
-          HEDİYE OFİS · KURUMSAL PLATFORM
+          SURPRILLO · CORPORATE GIFTING PLATFORM
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
           <div style={{ fontSize: "68px", fontWeight: 700, lineHeight: 1.08 }}>
-            Ofiste mutluluk paylaşılır!
+            Happiness is shared at the office!
           </div>
           <div
             style={{
@@ -49,7 +49,7 @@ export default function OpenGraphImage() {
               lineHeight: 1.4,
             }}
           >
-            Şirket içi gizli hediyeleşme, akıllı eşleştirme ve gizemli zarf deneyimi.
+            Cryptographically private Secret Santa, smart matching, and Mystery Envelope 2.0.
           </div>
         </div>
 
@@ -65,8 +65,8 @@ export default function OpenGraphImage() {
             fontFamily: "Arial, sans-serif",
           }}
         >
-          <span>KVKK Uyumlu · Yöneticiye Bile Gizli Sonuçlar</span>
-          <span>hediyeofis.com</span>
+          <span>GDPR Ready · Secret Even From Admins</span>
+          <span>surprillo.com</span>
         </div>
       </div>
     ),

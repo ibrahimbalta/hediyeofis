@@ -81,7 +81,7 @@ export function MobileInstallBanner() {
   const copy =
     locale === "en"
       ? {
-          title: "Install Hediye Ofis App",
+          title: "Install Surprillo App",
           desc: showIosHint
             ? "Tap Share → Add to Home Screen for app experience."
             : "Add to your home screen for instant 1-tap access.",
@@ -89,14 +89,14 @@ export function MobileInstallBanner() {
         }
       : locale === "de"
         ? {
-            title: "Hediye Ofis App installieren",
+            title: "Surprillo App installieren",
             desc: showIosHint
               ? "Tippe auf Teilen → Zum Home-Bildschirm für App-Feeling."
               : "Für sofortigen Zugriff zum Startbildschirm hinzufügen.",
             btn: "Installieren",
           }
         : {
-            title: "Hediye Ofis Uygulamasını Yükle",
+            title: "Surprillo Uygulamasını Yükle",
             desc: showIosHint
               ? "Paylaş → Ana Ekrana Ekle ile uygulama gibi kullanın."
               : "Tek dokunuşla telefonunuza uygulama olarak ekleyin.",

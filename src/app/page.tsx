@@ -53,6 +53,11 @@ export default async function HomePage() {
     icon: STEP_ICONS[idx] ?? Gift,
   }));
 
+  const globalPrices: Record<string, { en: string; de: string }> = {
+    STARTER: { en: "$19/mo", de: "19 €/Monat" },
+    PRO: { en: "$49/mo", de: "49 €/Monat" },
+  };
+
   const plans = PLAN_ORDER.map((tier) => {
     const p = PLANS[tier];
     const lp = t.landing.pricing.plans[tier];
@@ -61,7 +66,9 @@ export default async function HomePage() {
         ? t.landing.pricing.customOffer
         : p.priceMonthlyKurus === 0
           ? t.landing.pricing.freePrice
-          : formatPriceKurus(p.priceMonthlyKurus);
+          : locale === "tr"
+            ? formatPriceKurus(p.priceMonthlyKurus)
+            : globalPrices[tier]?.[locale] ?? formatPriceKurus(p.priceMonthlyKurus);
     return {
       tier,
       name: lp.name,
@@ -86,22 +93,29 @@ export default async function HomePage() {
     {
       "@context": "https://schema.org",
       "@type": "Organization",
-      name: "Hediye Ofis",
+      name: "Surprillo",
       slogan: t.brand.slogan,
       url: baseUrl,
     },
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      name: "Hediye Ofis",
+      name: "Surprillo",
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       inLanguage: locale,
       offers: PLAN_ORDER.filter((tier) => PLANS[tier].priceMonthlyKurus !== null).map((tier) => ({
         "@type": "Offer",
         name: t.landing.pricing.plans[tier].name,
-        price: ((PLANS[tier].priceMonthlyKurus ?? 0) / 100).toFixed(2),
-        priceCurrency: "TRY",
+        price:
+          locale === "tr"
+            ? ((PLANS[tier].priceMonthlyKurus ?? 0) / 100).toFixed(2)
+            : tier === "STARTER"
+              ? "19.00"
+              : tier === "PRO"
+                ? "49.00"
+                : "0.00",
+        priceCurrency: locale === "tr" ? "TRY" : locale === "de" ? "EUR" : "USD",
       })),
     },
     {
@@ -463,7 +477,7 @@ export default async function HomePage() {
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/55">
             <span>
-              © {new Date().getFullYear()} Hediye Ofis. {t.landing.footer.rights}
+              © {new Date().getFullYear()} Surprillo. {t.landing.footer.rights}
             </span>
             <div className="flex items-center gap-4">
               <Link href="/ucretsiz-cekilis" className="hover:text-gold">

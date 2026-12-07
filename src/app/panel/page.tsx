@@ -72,7 +72,7 @@ export default async function EmployeeDashboardPage() {
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div className="space-y-1">
             <p className="text-xs font-bold uppercase tracking-widest text-gold-dark">
-              {company.name} · Hediye Ofis
+              {company.name} · Surprillo
             </p>
             <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-primary-deep">
               {e.greetingPrefix} {user.name.split(" ")[0]}, {e.greetingSuffix}

@@ -1,15 +1,15 @@
 {
   "id": "/",
-  "name": "Hediye Ofis",
-  "short_name": "Hediye Ofis",
-  "description": "Ofiste mutluluk paylaşılır! Şirketler için modern, güvenli ofis içi gizli hediyeleşme platformu.",
+  "name": "Surprillo",
+  "short_name": "Surprillo",
+  "description": "Happiness is shared at the office! Modern, secure corporate secret gift exchange platform for global teams.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#2F0816",
   "theme_color": "#7B1738",
-  "lang": "tr",
+  "lang": "en",
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -38,13 +38,13 @@
   ],
   "shortcuts": [
     {
-      "name": "Çalışan Paneli",
+      "name": "Employee Panel",
       "short_name": "Panel",
       "url": "/panel"
     },
     {
-      "name": "Etkinlik Merkezi",
-      "short_name": "Etkinlikler",
+      "name": "Event Center",
+      "short_name": "Events",
       "url": "/etkinlikler"
     }
   ]

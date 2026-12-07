@@ -47,8 +47,8 @@ export function useI18n(): I18nContextValue {
   const ctx = useContext(I18nContext);
   if (!ctx) {
     return {
-      locale: "tr",
-      t: getDictionary("tr"),
+      locale: "en",
+      t: getDictionary("en"),
       setLocale: () => {},
     };
   }

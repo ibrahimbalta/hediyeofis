@@ -55,7 +55,7 @@ export function MobileLandingMenuButton({
             <div className="space-y-5 overflow-y-auto">
               <div className="flex items-center justify-between border-b border-white/15 pb-4">
                 <span className="font-[family-name:var(--font-display)] text-lg font-bold text-gold whitespace-nowrap">
-                  Hediye Ofis
+                  Surprillo
                 </span>
                 <button
                   type="button"

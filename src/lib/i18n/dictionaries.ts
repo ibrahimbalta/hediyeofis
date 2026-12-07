@@ -275,7 +275,7 @@ const tr: Dictionary = {
       titleUnderline: "güvenli",
       titleSuffix: " yolu.",
       subtitle:
-        "Hediye Ofis ile birkaç dakikada yılbaşı veya ekip hediyeleşme etkinliğinizi kurun. Çalışanlarınızın hediye tercihlerini paylaşmasını sağlayın, kriptografik gizli çekilişi başlatın ve mutluluğu birlikte yaşayın.",
+        "Surprillo ile birkaç dakikada yılbaşı veya ekip hediyeleşme etkinliğinizi kurun. Çalışanlarınızın hediye tercihlerini paylaşmasını sağlayın, kriptografik gizli çekilişi başlatın ve mutluluğu birlikte yaşayın.",
       ctaAuthed: "Çalışma Alanıma Git",
       ctaGuest: "Şirket Hesabı Oluştur",
       ctaPlanner: "Kurumsal Planlayıcıyı Dene",
@@ -327,7 +327,7 @@ const tr: Dictionary = {
       ],
     },
     bento: {
-      eyebrow: "Neden Hediye Ofis?",
+      eyebrow: "Neden Surprillo?",
       heading: "Modern ekipler için özenle tasarlanmış kurumsal hediyeleşme deneyimi",
       subheading:
         "Sıradan bir kura sitesi değil; kurumsal güvenlik, kriptografik gizlilik ve lüks kullanıcı deneyimini birleştiren gerçek bir SaaS platformu.",
@@ -370,7 +370,7 @@ const tr: Dictionary = {
       eventTypeLabel: "Etkinlik Türü",
       eventTypes: ["Yılbaşı Secret Santa", "Doğum Günü Kulübü", "Bayram Sürprizi", "Takdir Günü"],
       estimatedTotal: "Tahmini Toplam Hediye Hacmi",
-      recommendedPlan: "Önerilen Hediye Ofis Paketi",
+      recommendedPlan: "Önerilen Surprillo Paketi",
       savedHoursLabel: "İK Ekibine Tasarruf",
       savedHoursValue: "saat / etkinlik",
       cta: "Bu Planla Ücretsiz Başla",
@@ -416,7 +416,7 @@ const tr: Dictionary = {
             "500 çalışana kadar",
             "Akıllı hediye öneri asistanı",
             "Tekrarlayan etkinlikler & hatırlatmalar",
-            "Hediye Ofis Community & analitik",
+            "Surprillo Community & analitik",
           ],
         },
         ENTERPRISE: {
@@ -437,7 +437,7 @@ const tr: Dictionary = {
       items: [
         {
           q: "Şirket yöneticisi kimin kime çıktığını görebilir mi?",
-          a: "Hayır. Hediye Ofis gizlilik prensibi gereği çekiliş sonuçları sunucu tarafında kilitlenir ve yönetici dahil hiç kimse diğer çalışanların eşleşmelerini göremez. Her çalışan yalnızca kendi eşleşmesini görüntüler.",
+          a: "Hayır. Surprillo gizlilik prensibi gereği çekiliş sonuçları sunucu tarafında kilitlenir ve yönetici dahil hiç kimse diğer çalışanların eşleşmelerini göremez. Her çalışan yalnızca kendi eşleşmesini görüntüler.",
         },
         {
           q: "Aynı kişiler bir önceki yıl eşleştiyse tekrar eşleşir mi?",
@@ -453,7 +453,7 @@ const tr: Dictionary = {
         },
         {
           q: "Mobil cihazlarda uygulama gibi kullanabilir miyiz?",
-          a: "Evet. Hediye Ofis mobil öncelikli olarak tasarlanmıştır ve PWA (Progressive Web App) desteği sayesinde telefonunuzun ana ekranına eklenerek uygulama gibi kullanılabilir.",
+          a: "Evet. Surprillo mobil öncelikli olarak tasarlanmıştır ve PWA (Progressive Web App) desteği sayesinde telefonunuzun ana ekranına eklenerek uygulama gibi kullanılabilir.",
         },
       ],
     },
@@ -469,7 +469,7 @@ const tr: Dictionary = {
   },
   auth: {
     loginTitle: "Hesabınıza Giriş Yapın",
-    loginSubtitle: "Hediye Ofis çalışma alanınıza güvenle erişin.",
+    loginSubtitle: "Surprillo çalışma alanınıza güvenle erişin.",
     registerTitle: "Ücretsiz Hesap Oluşturun",
     registerSubtitle: "Dakikalar içinde şirketiniz için gizli hediyeleşme başlatın.",
     nameLabel: "Ad Soyad",
@@ -627,11 +627,11 @@ const en: Dictionary = {
       titleUnderline: "secure",
       titleSuffix: " way to run office gift exchanges.",
       subtitle:
-        "Launch your holiday or year-round team gift exchange in minutes with Hediye Ofis. Collect wishlists, run cryptographically fair secret draws, and celebrate together.",
+        "Launch your holiday or year-round team gift exchange in minutes with Surprillo. Collect wishlists, run cryptographically fair secret draws, and celebrate together.",
       ctaAuthed: "Open Workspace",
       ctaGuest: "Create Company Account",
       ctaPlanner: "Try Corporate Planner",
-      trust1: "GDPR / KVKK & Tenant Isolation",
+      trust1: "GDPR & Enterprise Tenant Isolation",
       trust2: "Secret Even From Admins",
       trust3: "From 2 to 1,000+ Employees",
     },
@@ -642,9 +642,9 @@ const en: Dictionary = {
       openButton: "Open Envelope",
       resetButton: "Seal Again",
       revealedLabel: "You Are Gifting To",
-      samplePerson: "Zeynep Yılmaz",
-      sampleRole: "Product Design · Istanbul Office",
-      budgetLabel: "Event Budget: 500 ₺ – 1,000 ₺",
+      samplePerson: "Elena Vance",
+      sampleRole: "Product Design · London Office",
+      budgetLabel: "Event Budget: $25 – $50",
       hobbiesLabel: "Interests",
       hobbies: ["Pour-Over Coffee", "Ceramics", "Mystery Novels", "Board Games"],
       noteLabel: "Personal Note",
@@ -679,7 +679,7 @@ const en: Dictionary = {
       ],
     },
     bento: {
-      eyebrow: "Why Hediye Ofis?",
+      eyebrow: "Why Surprillo?",
       heading: "A refined corporate gifting experience built for modern teams",
       subheading:
         "Not just a random draw page — a real multi-tenant SaaS platform combining enterprise privacy, smart matching, and luxury UX.",
@@ -722,7 +722,7 @@ const en: Dictionary = {
       eventTypeLabel: "Event Type",
       eventTypes: ["Holiday Secret Santa", "Birthday Club", "Festive Surprise", "Appreciation Day"],
       estimatedTotal: "Estimated Total Gift Volume",
-      recommendedPlan: "Recommended Hediye Ofis Plan",
+      recommendedPlan: "Recommended Surprillo Plan",
       savedHoursLabel: "HR Time Saved",
       savedHoursValue: "hrs / event",
       cta: "Start Free With This Plan",
@@ -768,7 +768,7 @@ const en: Dictionary = {
             "Up to 500 employees",
             "Smart gift suggestion assistant",
             "Recurring events & automated reminders",
-            "Hediye Ofis Community & analytics",
+            "Surprillo Community & analytics",
           ],
         },
         ENTERPRISE: {
@@ -805,7 +805,7 @@ const en: Dictionary = {
         },
         {
           q: "Can we use it like a mobile app?",
-          a: "Yes. Hediye Ofis is mobile-first and supports PWA installation so employees can add it directly to their home screen.",
+          a: "Yes. Surprillo is mobile-first and supports PWA installation so employees can add it directly to their home screen.",
         },
       ],
     },
@@ -815,13 +815,13 @@ const en: Dictionary = {
       ctaGuest: "Create Your Company Account",
       rights: "All rights reserved.",
       quickDraw: "Free Quick Draw",
-      kvkk: "Data Protection (KVKK)",
+      kvkk: "Data Protection",
       privacy: "Privacy Policy",
     },
   },
   auth: {
     loginTitle: "Sign In to Your Account",
-    loginSubtitle: "Access your Hediye Ofis workspace securely.",
+    loginSubtitle: "Access your Surprillo workspace securely.",
     registerTitle: "Create a Free Account",
     registerSubtitle: "Launch your company's secret gift exchange in minutes.",
     nameLabel: "Full Name",
@@ -979,7 +979,7 @@ const de: Dictionary = {
       titleUnderline: "sicherste",
       titleSuffix: " Weg für Geschenke im Büro.",
       subtitle:
-        "Starten Sie mit Hediye Ofis in wenigen Minuten Ihr Weihnachts- oder Team-Wichteln. Sammeln Sie Wunschlisten, führen Sie eine kryptografisch faire Auslosung durch und teilen Sie Freude im Team.",
+        "Starten Sie mit Surprillo in wenigen Minuten Ihr Weihnachts- oder Team-Wichteln. Sammeln Sie Wunschlisten, führen Sie eine kryptografisch faire Auslosung durch und teilen Sie Freude im Team.",
       ctaAuthed: "Arbeitsbereich öffnen",
       ctaGuest: "Firmenkonto erstellen",
       ctaPlanner: "Firmenplaner testen",
@@ -994,9 +994,9 @@ const de: Dictionary = {
       openButton: "Umschlag öffnen",
       resetButton: "Wieder schließen",
       revealedLabel: "Du beschenkst",
-      samplePerson: "Zeynep Yılmaz",
-      sampleRole: "Produktdesign · Büro Istanbul",
-      budgetLabel: "Event-Budget: 500 ₺ – 1.000 ₺",
+      samplePerson: "Lena Weber",
+      sampleRole: "Produktdesign · Büro Berlin",
+      budgetLabel: "Event-Budget: 25 € – 50 €",
       hobbiesLabel: "Interessen",
       hobbies: ["Filterkaffee", "Keramik", "Krimis", "Brettspiele"],
       noteLabel: "Persönliche Notiz",
@@ -1031,7 +1031,7 @@ const de: Dictionary = {
       ],
     },
     bento: {
-      eyebrow: "Warum Hediye Ofis?",
+      eyebrow: "Warum Surprillo?",
       heading: "Ein stilvolles Firmen-Geschenkeerlebnis für moderne Teams",
       subheading:
         "Keine einfache Los-Webseite, sondern eine echte SaaS-Plattform mit Datensicherheit, smarter Zuordnung und Premium-Design.",
@@ -1074,7 +1074,7 @@ const de: Dictionary = {
       eventTypeLabel: "Event-Typ",
       eventTypes: ["Weihnachts-Wichteln", "Geburtstags-Club", "Festtags-Überraschung", "Wertschätzungstag"],
       estimatedTotal: "Geschätztes Gesamtvolumen",
-      recommendedPlan: "Empfohlener Hediye Ofis Tarif",
+      recommendedPlan: "Empfohlener Surprillo Tarif",
       savedHoursLabel: "HR-Zeitersparnis",
       savedHoursValue: "Std. / Event",
       cta: "Mit diesem Plan kostenlos starten",
@@ -1120,7 +1120,7 @@ const de: Dictionary = {
             "Bis zu 500 Mitarbeitende",
             "Smarter Geschenk-Assistent",
             "Wiederkehrende Events & Erinnerungen",
-            "Hediye Ofis Community & Analysen",
+            "Surprillo Community & Analysen",
           ],
         },
         ENTERPRISE: {
@@ -1157,7 +1157,7 @@ const de: Dictionary = {
         },
         {
           q: "Funktioniert die Plattform wie eine mobile App?",
-          a: "Ja. Hediye Ofis ist Mobile-First gestaltet und lässt sich per PWA direkt auf dem Smartphone-Startbildschirm installieren.",
+          a: "Ja. Surprillo ist Mobile-First gestaltet und lässt sich per PWA direkt auf dem Smartphone-Startbildschirm installieren.",
         },
       ],
     },
@@ -1173,7 +1173,7 @@ const de: Dictionary = {
   },
   auth: {
     loginTitle: "Bei Ihrem Konto anmelden",
-    loginSubtitle: "Greifen Sie sicher auf Ihren Hediye Ofis Bereich zu.",
+    loginSubtitle: "Greifen Sie sicher auf Ihren Surprillo Bereich zu.",
     registerTitle: "Kostenloses Konto erstellen",
     registerSubtitle: "Starten Sie in wenigen Minuten das Wichteln in Ihrer Firma.",
     nameLabel: "Vor- und Nachname",
@@ -1311,5 +1311,5 @@ const de: Dictionary = {
 export const DICTIONARIES: Record<Locale, Dictionary> = { tr, en, de };
 
 export function getDictionary(locale: Locale): Dictionary {
-  return DICTIONARIES[locale] ?? DICTIONARIES.tr;
+  return DICTIONARIES[locale] ?? DICTIONARIES.en;
 }

@@ -10,11 +10,15 @@ export function CorporatePlanner({ ctaHref }: { ctaHref: string }) {
   const { locale, t } = useI18n();
   const p = t.landing.planner;
   const [employees, setEmployees] = useState(75);
-  const [budget, setBudget] = useState(500);
+  const [budget, setBudget] = useState(35);
   const [themeIdx, setThemeIdx] = useState(0);
 
   const manualHours = Math.max(2, Math.round((employees * 9) / 60));
-  const totalBudget = employees * budget;
+  const isTry = locale === "tr";
+  const displayBudget = isTry ? budget * 20 : budget;
+  const totalBudget = employees * displayBudget;
+  const currencySymbol = locale === "tr" ? " TL" : locale === "de" ? " €" : "";
+  const currencyPrefix = locale === "en" ? "$" : "";
   const intl = LOCALE_META[locale].intl;
 
   const recommendedPlanName =
@@ -92,14 +96,16 @@ export function CorporatePlanner({ ctaHref }: { ctaHref: string }) {
                   {p.budgetLabel}
                 </span>
                 <span className="rounded-lg bg-gold-soft px-3 py-1 text-sm font-bold text-primary-deep border border-gold/40 tabular-nums">
-                  {budget.toLocaleString(intl)} TL
+                  {currencyPrefix}
+                  {displayBudget.toLocaleString(intl)}
+                  {currencySymbol}
                 </span>
               </div>
               <input
                 type="range"
-                min={250}
-                max={2500}
-                step={50}
+                min={10}
+                max={150}
+                step={5}
                 value={budget}
                 onChange={(e) => setBudget(Number(e.target.value))}
                 aria-label={p.budgetLabel}
@@ -139,7 +145,9 @@ export function CorporatePlanner({ ctaHref }: { ctaHref: string }) {
               <div className="flex justify-between">
                 <span className="text-white/75">{p.estimatedTotal}:</span>
                 <strong className="text-gold tabular-nums">
-                  {totalBudget.toLocaleString(intl)} TL
+                  {currencyPrefix}
+                  {totalBudget.toLocaleString(intl)}
+                  {currencySymbol}
                 </strong>
               </div>
               <div className="flex justify-between">

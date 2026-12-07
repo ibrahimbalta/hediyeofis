@@ -91,7 +91,7 @@ export function AppShell({
   const resolvedTitle =
     pageTitle ??
     localizedRouteTitles.find((r) => pathname.startsWith(r.match))?.title ??
-    "Hediye Ofis";
+    "Surprillo";
 
   const primaryNav = [
     ...(isManager

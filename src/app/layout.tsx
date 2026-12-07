@@ -15,40 +15,40 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
   title: {
-    default: "Hediye Ofis — Ofiste mutluluk paylaşılır!",
-    template: "%s | Hediye Ofis",
+    default: "Surprillo — Corporate Secret Gift Exchange & Team Happiness",
+    template: "%s | Surprillo",
   },
   description:
-    "Şirketler için modern, güvenli ve zarif ofis içi gizli hediyeleşme platformu. Dakikalar içinde etkinlik oluşturun, kriptografik gizli çekiliş yapın.",
+    "The modern, secure corporate secret gift exchange platform for global teams. Launch Secret Santa and year-round gifting events with cryptographic privacy and Mystery Envelope 2.0.",
   keywords: [
+    "corporate secret santa",
+    "office gift exchange",
+    "secret gift draw",
+    "employee appreciation platform",
+    "team gifting software",
+    "Surprillo",
     "gizli hediye çekilişi",
-    "ofis hediyeleşmesi",
-    "Secret Santa Türkiye",
-    "şirket içi hediyeleşme",
-    "yılbaşı çekilişi",
-    "çalışan hediyeleşme uygulaması",
-    "online hediye çekilişi",
-    "kurumsal hediye platformu",
+    "Wichteln Firma",
   ],
   openGraph: {
     type: "website",
-    locale: "tr_TR",
-    siteName: "Hediye Ofis",
-    title: "Hediye Ofis — Ofiste mutluluk paylaşılır!",
+    locale: "en_US",
+    siteName: "Surprillo",
+    title: "Surprillo — Happiness is shared at the office!",
     description:
-      "Şirket çalışanları için gizli hediyeleşme, akıllı eşleştirme ve gizemli zarf platformu.",
+      "Cryptographically private corporate gift exchange, smart matching, and Mystery Envelope 2.0 for modern teams.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Hediye Ofis — Ofiste mutluluk paylaşılır!",
+    title: "Surprillo — Corporate Secret Gift Exchange",
     description:
-      "Şirket içi gizli hediyeleşme, akıllı eşleştirme ve gizemli zarf deneyimi.",
+      "Run secure, unforgettable corporate gift exchanges and year-round team surprises in minutes.",
   },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Hediye Ofis",
+    title: "Surprillo",
   },
   formatDetection: {
     telephone: false,

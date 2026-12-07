@@ -22,36 +22,36 @@ export default function SuperAdminLoginPage() {
       ? {
           badge: "Platform Administration",
           title: "Super Admin Sign In",
-          subtitle: "Restricted access for Hediye Ofis platform administrators only.",
+          subtitle: "Restricted access for Surprillo platform administrators only.",
           invalidCreds: "Invalid email or password.",
           notAdmin: "This account does not have Super Admin privileges.",
           connErr: "Connection error during sign in.",
           submit: "Sign In to Super Admin",
           submitting: "Verifying...",
-          back: "Back to Hediye Ofis",
+          back: "Back to Surprillo",
         }
       : locale === "de"
         ? {
             badge: "Plattform-Verwaltung",
             title: "Super-Admin Anmeldung",
-            subtitle: "Zugang ausschließlich für Hediye Ofis Plattform-Administratoren.",
+            subtitle: "Zugang ausschließlich für Surprillo Plattform-Administratoren.",
             invalidCreds: "E-Mail oder Passwort ungültig.",
             notAdmin: "Dieses Konto hat keine Super-Admin-Rechte.",
             connErr: "Verbindungsfehler bei der Anmeldung.",
             submit: "Als Super-Admin anmelden",
             submitting: "Wird geprüft...",
-            back: "Zurück zu Hediye Ofis",
+            back: "Zurück zu Surprillo",
           }
         : {
             badge: "Platform Yönetimi",
             title: "Süper Admin Girişi",
-            subtitle: "Yalnızca yetkili Hediye Ofis sistem yöneticileri içindir.",
+            subtitle: "Yalnızca yetkili Surprillo sistem yöneticileri içindir.",
             invalidCreds: "E-posta adresi veya parola hatalı.",
             notAdmin: "Bu hesabın Süper Admin yetkisi bulunmamaktadır.",
             connErr: "Giriş sırasında bağlantı hatası oluştu.",
             submit: "Süper Admin Paneline Gir",
             submitting: "Doğrulanıyor...",
-            back: "Hediye Ofis Ana Sayfası",
+            back: "Surprillo Ana Sayfası",
           };
 
   async function handleSubmit(e: React.FormEvent) {
