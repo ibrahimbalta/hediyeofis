@@ -245,7 +245,10 @@ export function AppShell({
         </div>
       </div>
 
-      <div className="border-t border-border pt-3">
+      <div className="border-t border-border pt-3 space-y-3">
+        <div className="flex justify-center sm:hidden">
+          <LanguageSwitcher variant="light" />
+        </div>
         <button
           type="button"
           onClick={() => signOut({ callbackUrl: "/" })}
@@ -322,9 +325,16 @@ export function AppShell({
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               {breadcrumbs && breadcrumbs.length > 0 ? (
-                <Breadcrumb items={breadcrumbs} />
+                <>
+                  <span className="block sm:hidden text-sm font-bold text-foreground truncate">
+                    {resolvedTitle}
+                  </span>
+                  <div className="hidden sm:block">
+                    <Breadcrumb items={breadcrumbs} />
+                  </div>
+                </>
               ) : (
                 <div className="flex items-center gap-2">
                   <span className="text-sm sm:text-base font-bold text-foreground truncate">
@@ -342,7 +352,7 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <LanguageSwitcher variant="light" />
+            <LanguageSwitcher variant="light" className="hidden sm:inline-flex" />
             <Link
               href="/bildirimler"
               aria-label={t.nav.notifications}
@@ -407,14 +417,14 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-3 py-4 sm:px-6 lg:px-8 sm:py-8 pb-28 lg:pb-8 overflow-x-clip">
+        <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-3 py-4 sm:px-6 lg:px-8 sm:py-8 pb-40 lg:pb-8 overflow-x-clip">
           {children}
         </main>
 
-        {/* Native-style Mobile Bottom Tab Bar */}
+        {/* Native-style Floating Mobile Bottom Tab Bar (positioned cleanly above host badges) */}
         <nav
           aria-label="Mobil alt menü"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-border/90 bg-surface/95 backdrop-blur-xl shadow-[0_-8px_30px_rgba(48,35,42,0.08)] lg:hidden print:hidden pb-[env(safe-area-inset-bottom)]"
+          className="fixed inset-x-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-border bg-surface/98 backdrop-blur-xl shadow-[0_10px_32px_rgba(48,35,42,0.16)] lg:hidden print:hidden"
         >
           <div className="mx-auto grid max-w-lg grid-cols-5 items-center gap-0.5 px-2 py-1.5">
             {mobileTabs.slice(0, 2).map((tab) => {

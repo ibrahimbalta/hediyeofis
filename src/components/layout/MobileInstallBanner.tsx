@@ -104,7 +104,7 @@ export function MobileInstallBanner() {
           };
 
   return (
-    <div className="fixed inset-x-3 bottom-20 z-40 lg:hidden print:hidden">
+    <div className="fixed inset-x-3 bottom-32 z-40 lg:hidden print:hidden">
       <div className="flex items-center gap-3 rounded-2xl border border-gold/50 bg-primary-deep/95 px-3.5 py-3 text-white shadow-2xl backdrop-blur-md">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/20 text-gold">
           <Smartphone className="h-5 w-5" />

@@ -155,7 +155,7 @@ export function MobileLandingBottomBar({
   const { t } = useI18n();
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gold/30 bg-[#240611] px-3 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(0,0,0,0.45)] md:hidden">
+    <div className="fixed inset-x-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-gold/40 bg-[#240611] px-2.5 py-2 shadow-[0_10px_32px_rgba(0,0,0,0.5)] md:hidden">
       <div className="mx-auto flex max-w-md items-center gap-2">
         <Link
           href="/ucretsiz-cekilis"
