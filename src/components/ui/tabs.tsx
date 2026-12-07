@@ -13,7 +13,7 @@ export function TabsList({
   return (
     <TabsPrimitive.List
       className={cn(
-        "inline-flex items-center gap-1 rounded-xl bg-surface-muted p-1 border border-border",
+        "inline-flex max-w-full overflow-x-auto no-scrollbar items-center gap-1 rounded-xl bg-surface-muted p-1 border border-border",
         className
       )}
       {...props}

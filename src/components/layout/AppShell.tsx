@@ -317,7 +317,7 @@ export function AppShell({
 
       {/* Right Column */}
       <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border bg-surface/95 backdrop-blur-md px-4 sm:px-6 lg:px-8 print:hidden">
+        <header className="sticky top-0 z-30 flex min-h-15 items-center justify-between gap-2 sm:gap-4 border-b border-border bg-surface/95 backdrop-blur-md px-3 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -412,38 +412,84 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 sm:py-8 pb-24 lg:pb-8">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-3.5 py-5 sm:px-6 lg:px-8 sm:py-8 pb-28 lg:pb-8">
           {children}
         </main>
 
-        {/* Mobile Bottom Tab Bar */}
+        {/* Native-style Mobile Bottom Tab Bar */}
         <nav
           aria-label="Mobil alt menü"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 backdrop-blur-md lg:hidden print:hidden pb-[env(safe-area-inset-bottom)]"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-border/90 bg-surface/95 backdrop-blur-xl shadow-[0_-8px_30px_rgba(48,35,42,0.08)] lg:hidden print:hidden pb-[env(safe-area-inset-bottom)]"
         >
-          <div className="grid grid-cols-4 gap-1 px-2 py-1.5">
-            {mobileTabs.map((tab) => {
+          <div className="mx-auto grid max-w-lg grid-cols-5 items-center gap-0.5 px-2 py-1.5">
+            {mobileTabs.slice(0, 2).map((tab) => {
               const active =
                 pathname === tab.href ||
-                (tab.href === "/etkinlikler" && pathname.startsWith("/etkinlikler"));
+                (tab.href === "/etkinlikler" && pathname.startsWith("/etkinlikler") && !pathname.startsWith("/etkinlikler/yeni"));
               const Icon = tab.icon;
               return (
                 <Link
                   key={tab.href}
                   href={tab.href}
                   className={cn(
-                    "relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold transition-colors",
-                    active ? "text-primary bg-primary/8" : "text-muted"
+                    "relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl py-1 text-[10px] font-semibold transition-all active:scale-95",
+                    active ? "text-primary bg-primary/10" : "text-muted"
                   )}
                 >
-                  <Icon className="h-4 w-4" />
-                  <span>{tab.label}</span>
+                  <Icon className="h-5 w-5" />
+                  <span className="truncate max-w-full px-1">{tab.label}</span>
+                </Link>
+              );
+            })}
+
+            {/* Center Elevated Primary Action */}
+            <Link
+              href={perms.has("events.manage") ? "/etkinlikler/yeni" : "/etkinlikler"}
+              aria-label={perms.has("events.manage") ? t.nav.createEvent : t.nav.eventCenter}
+              className="mx-auto -mt-5 flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br from-primary via-primary-deep to-[#3d0c1e] text-gold shadow-[0_8px_20px_rgba(123,23,56,0.38)] border-2 border-surface active:scale-95 transition-transform"
+            >
+              {perms.has("events.manage") ? (
+                <Plus className="h-6 w-6" />
+              ) : (
+                <Gift className="h-6 w-6" />
+              )}
+            </Link>
+
+            {mobileTabs.slice(2, 3).map((tab) => {
+              const active = pathname === tab.href;
+              const Icon = tab.icon;
+              return (
+                <Link
+                  key={tab.href}
+                  href={tab.href}
+                  className={cn(
+                    "relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl py-1 text-[10px] font-semibold transition-all active:scale-95",
+                    active ? "text-primary bg-primary/10" : "text-muted"
+                  )}
+                >
+                  <Icon className="h-5 w-5" />
+                  <span className="truncate max-w-full px-1">{tab.label}</span>
                   {tab.badge && tab.badge > 0 ? (
-                    <span className="absolute top-1 right-4 h-2 w-2 rounded-full bg-accent" />
+                    <span className="absolute top-1.5 right-3.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold text-white tabular-nums">
+                      {tab.badge > 9 ? "9+" : tab.badge}
+                    </span>
                   ) : null}
                 </Link>
               );
             })}
+
+            {/* More / Menu Drawer Trigger */}
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className={cn(
+                "relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl py-1 text-[10px] font-semibold transition-all active:scale-95 cursor-pointer",
+                mobileOpen ? "text-primary bg-primary/10" : "text-muted"
+              )}
+            >
+              <Menu className="h-5 w-5" />
+              <span className="truncate max-w-full px-1">{t.nav.menu}</span>
+            </button>
           </div>
         </nav>
       </div>

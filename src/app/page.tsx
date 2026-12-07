@@ -17,6 +17,10 @@ import { HeroEnvelopeShowcase } from "@/components/landing/HeroEnvelopeShowcase"
 import { CorporatePlanner } from "@/components/landing/CorporatePlanner";
 import { BentoShowcase } from "@/components/landing/BentoShowcase";
 import { FaqSection } from "@/components/landing/FaqSection";
+import {
+  MobileLandingBottomBar,
+  MobileLandingMenuButton,
+} from "@/components/landing/MobileLandingNav";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { getSessionUser } from "@/lib/session";
 import { getServerI18n } from "@/lib/i18n/server";
@@ -166,7 +170,7 @@ export default async function HomePage() {
               {user ? (
                 <Link
                   href={dashboardHref}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gold px-3.5 py-2 text-xs sm:text-sm font-bold text-primary-deep hover:bg-[#e5c983] transition-colors shadow-md"
+                  className="hidden md:inline-flex items-center gap-2 rounded-xl bg-gold px-3.5 py-2 text-xs sm:text-sm font-bold text-primary-deep hover:bg-[#e5c983] transition-colors shadow-md"
                 >
                   {t.landing.nav.goToPanel}
                   <ArrowRight className="h-4 w-4" />
@@ -175,19 +179,23 @@ export default async function HomePage() {
                 <>
                   <Link
                     href="/giris"
-                    className="hidden sm:inline-flex rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-white/85 hover:bg-white/10 transition-colors"
+                    className="hidden md:inline-flex rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-white/85 hover:bg-white/10 transition-colors"
                   >
                     {t.landing.nav.login}
                   </Link>
                   <Link
                     href="/kayit"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-gold px-3.5 py-2 text-xs sm:text-sm font-bold text-primary-deep hover:bg-[#e5c983] transition-colors shadow-[0_6px_20px_rgba(215,182,109,0.28)]"
+                    className="hidden md:inline-flex items-center gap-1.5 rounded-xl bg-gold px-3.5 py-2 text-xs sm:text-sm font-bold text-primary-deep hover:bg-[#e5c983] transition-colors shadow-[0_6px_20px_rgba(215,182,109,0.28)]"
                   >
                     {t.landing.nav.startFree}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </>
               )}
+              <MobileLandingMenuButton
+                isAuthenticated={Boolean(user)}
+                dashboardHref={dashboardHref}
+              />
             </div>
           </div>
         </header>
@@ -418,7 +426,7 @@ export default async function HomePage() {
       </section>
 
       {/* FOOTER */}
-      <footer className="mt-auto bg-[#240611] text-white border-t border-gold/30">
+      <footer className="mt-auto bg-[#240611] text-white border-t border-gold/30 pb-20 md:pb-0">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-8 border-b border-white/10">
             <div className="space-y-2">
@@ -451,6 +459,11 @@ export default async function HomePage() {
           </div>
         </div>
       </footer>
+
+      <MobileLandingBottomBar
+        isAuthenticated={Boolean(user)}
+        dashboardHref={dashboardHref}
+      />
     </div>
   );
 }

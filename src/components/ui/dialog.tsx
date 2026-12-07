@@ -19,11 +19,17 @@ export function DialogContent({
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-primary-deep/45 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-surface p-6 shadow-2xl focus:outline-none",
+          "fixed z-50 border border-border bg-surface p-5 sm:p-6 shadow-2xl focus:outline-none max-h-[90dvh] overflow-y-auto",
+          "inset-x-0 bottom-0 w-full rounded-t-3xl pb-[calc(1.25rem+env(safe-area-inset-bottom))]",
+          "sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100%-2rem)] sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:pb-6",
           className
         )}
         {...props}
       >
+        <div
+          aria-hidden="true"
+          className="mx-auto mb-3 h-1 w-10 rounded-full bg-border-strong sm:hidden"
+        />
         {children}
         <DialogPrimitive.Close
           aria-label="Kapat"

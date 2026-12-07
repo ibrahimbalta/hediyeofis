@@ -7,6 +7,7 @@ import "@fontsource/inter/700.css";
 import "@fontsource/playfair-display/600.css";
 import "@fontsource/playfair-display/700.css";
 import { PwaRegister } from "@/components/layout/PwaRegister";
+import { MobileInstallBanner } from "@/components/layout/MobileInstallBanner";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
 import { getServerLocale } from "@/lib/i18n/server";
 import "./globals.css";
@@ -44,6 +45,14 @@ export const metadata: Metadata = {
       "Şirket içi gizli hediyeleşme, akıllı eşleştirme ve gizemli zarf deneyimi.",
   },
   manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Hediye Ofis",
+  },
+  formatDetection: {
+    telephone: false,
+  },
   icons: {
     icon: "/icon.svg",
     apple: "/icon.svg",
@@ -54,6 +63,8 @@ export const viewport: Viewport = {
   themeColor: "#7B1738",
   width: "device-width",
   initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({
@@ -68,6 +79,7 @@ export default async function RootLayout({
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <I18nProvider initialLocale={locale}>
           <PwaRegister />
+          <MobileInstallBanner />
           {children}
           <Toaster
             position="top-right"
