@@ -19,6 +19,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { unpackGiftNoteWithShipping } from "@/lib/shipping";
 import { getLocalizedEventTheme } from "@/modules/events/themes";
 
 interface AssignmentData {
@@ -525,16 +526,45 @@ export function MysteryEnvelopeClient({
                       </p>
                     </div>
                   )}
-                  {data.receiverWishlist.giftNote && (
-                    <div className="rounded-xl bg-gold-soft/70 p-3.5 border border-gold/45 sm:col-span-2">
-                      <div className="text-[11px] font-semibold uppercase tracking-wide text-primary-deep mb-1">
-                        {c.note}
-                      </div>
-                      <p className="text-foreground italic">
-                        &ldquo;{data.receiverWishlist.giftNote}&rdquo;
-                      </p>
-                    </div>
-                  )}
+                  {(() => {
+                    const unpacked = unpackGiftNoteWithShipping(data.receiverWishlist.giftNote);
+                    return (
+                      <>
+                        {unpacked.note && (
+                          <div className="rounded-xl bg-gold-soft/70 p-3.5 border border-gold/45 sm:col-span-2">
+                            <div className="text-[11px] font-semibold uppercase tracking-wide text-primary-deep mb-1">
+                              {c.note}
+                            </div>
+                            <p className="text-foreground italic">&ldquo;{unpacked.note}&rdquo;</p>
+                          </div>
+                        )}
+                        {unpacked.shipping?.mode === "REMOTE" && (
+                          <div className="rounded-xl bg-primary/5 p-3.5 border border-primary/25 sm:col-span-2 space-y-1">
+                            <div className="text-[11px] font-bold uppercase tracking-wide text-primary">
+                              {locale === "tr"
+                                ? "Kargo Teslimat Adresi (Uzaktan Çalışan)"
+                                : locale === "de"
+                                  ? "Lieferadresse (Remote)"
+                                  : "Remote Shipping Address"}
+                            </div>
+                            {unpacked.shipping.city && (
+                              <p className="text-xs font-semibold text-foreground">
+                                {unpacked.shipping.city}
+                              </p>
+                            )}
+                            {unpacked.shipping.address && (
+                              <p className="text-xs text-foreground/85 whitespace-pre-wrap">
+                                {unpacked.shipping.address}
+                              </p>
+                            )}
+                            {unpacked.shipping.phone && (
+                              <p className="text-xs text-muted">{unpacked.shipping.phone}</p>
+                            )}
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               ) : (
                 <p className="text-sm text-muted">{c.noWishlist}</p>

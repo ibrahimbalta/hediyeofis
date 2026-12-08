@@ -155,7 +155,7 @@ export const wishlistSchema = z.object({
   favoriteColors: z.string().trim().max(300).optional().default(""),
   desiredGifts: z.string().trim().max(800).optional().default(""),
   dislikedGifts: z.string().trim().max(800).optional().default(""),
-  giftNote: z.string().trim().max(1000).optional().default(""),
+  giftNote: z.string().trim().max(2000).optional().default(""),
 });
 
 export const exclusionSchema = z

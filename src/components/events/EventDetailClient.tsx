@@ -16,6 +16,7 @@ import {
   Shuffle,
   Sparkles,
   Trash2,
+  Tv,
   Users,
 } from "lucide-react";
 import { CountdownBadge } from "@/components/ui/CountdownBadge";
@@ -609,6 +610,14 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
             className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-3.5 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
           >
             {c.community}
+          </Link>
+
+          <Link
+            href={`/etkinlikler/${event.id}/tv`}
+            className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-primary/35 bg-primary/8 px-3.5 py-2.5 text-center text-sm font-semibold text-primary-deep hover:bg-primary/15 transition-colors"
+          >
+            <Tv className="h-4 w-4 shrink-0 text-primary" />
+            {locale === "tr" ? "TV / Ekran Modu" : locale === "de" ? "TV-Modus" : "TV Screen Mode"}
           </Link>
         </div>
       </Card>

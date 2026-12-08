@@ -3,12 +3,16 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { ArrowLeft, Heart, Lock, Save } from "lucide-react";
+import { ArrowLeft, Building2, Heart, Lock, MapPin, Save, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Textarea } from "@/components/ui/input";
 import { LoadingState } from "@/components/ui/states";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import {
+  packGiftNoteWithShipping,
+  unpackGiftNoteWithShipping,
+} from "@/lib/shipping";
 
 export function WishlistForm({ eventId }: { eventId: string }) {
   const { locale } = useI18n();
@@ -18,6 +22,10 @@ export function WishlistForm({ eventId }: { eventId: string }) {
   const [desiredGifts, setDesiredGifts] = useState("");
   const [dislikedGifts, setDislikedGifts] = useState("");
   const [giftNote, setGiftNote] = useState("");
+  const [deliveryMode, setDeliveryMode] = useState<"OFFICE" | "REMOTE">("OFFICE");
+  const [shippingCity, setShippingCity] = useState("");
+  const [shippingPhone, setShippingPhone] = useState("");
+  const [shippingAddress, setShippingAddress] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -40,6 +48,17 @@ export function WishlistForm({ eventId }: { eventId: string }) {
           dislikedPh: "Örn: Parfüm, fıstıklı çikolata, kokulu mum...",
           note: "Hediye Notu",
           notePh: "Örn: Sürprizlere açığım, şimdiden çok teşekkürler!",
+          shippingTitle: "Teslimat Tercihi (Hibrit / Uzaktan Çalışma)",
+          officeOpt: "Ofiste Elden Teslim",
+          remoteOpt: "Uzaktan / Kargo Adresi",
+          shippingPrivacy:
+            "KVKK Güvenli: Kargo adresiniz yalnızca size hediye alacak kişiye çekiliş sonrası gösterilir.",
+          cityLabel: "İl / İlçe",
+          cityPh: "Örn: İstanbul / Kadıköy",
+          phoneLabel: "Kargo Telefonu",
+          phonePh: "05XX XXX XX XX",
+          addressLabel: "Açık Kargo Adresi",
+          addressPh: "Mahalle, sokak, bina no, daire no...",
           save: "Tercihlerimi Kaydet",
           saved: "Hediye tercihleriniz kaydedildi.",
           errSave: "Tercihler kaydedilemedi.",
@@ -63,6 +82,17 @@ export function WishlistForm({ eventId }: { eventId: string }) {
             dislikedPh: "z. B. Parfüm, Erdnüsse, Duftkerzen...",
             note: "Persönliche Notiz",
             notePh: "z. B. Ich lasse mich gerne überraschen — vielen Dank im Voraus!",
+            shippingTitle: "Übergabe-Option (Remote / Hybrid)",
+            officeOpt: "Im Büro übergeben",
+            remoteOpt: "Paket / Lieferadresse",
+            shippingPrivacy:
+              "Datenschutz: Ihre Lieferadresse sieht ausschließlich Ihr geheimer Wichtel nach der Auslosung.",
+            cityLabel: "Stadt / PLZ",
+            cityPh: "z. B. 10115 Berlin",
+            phoneLabel: "Telefon für Versand",
+            phonePh: "+49 ...",
+            addressLabel: "Lieferadresse",
+            addressPh: "Straße, Hausnummer, Zusatz...",
             save: "Wünsche speichern",
             saved: "Geschenkwünsche gespeichert.",
             errSave: "Wünsche konnten nicht gespeichert werden.",
@@ -85,6 +115,17 @@ export function WishlistForm({ eventId }: { eventId: string }) {
             dislikedPh: "e.g. Perfume, peanuts, scented candles...",
             note: "Personal Note",
             notePh: "e.g. I love thoughtful surprises — thank you in advance!",
+            shippingTitle: "Delivery Preference (Hybrid / Remote Teams)",
+            officeOpt: "In-Office Handover",
+            remoteOpt: "Remote Shipping Address",
+            shippingPrivacy:
+              "Private & Encrypted: Your shipping address is only visible to your assigned secret giver after the draw.",
+            cityLabel: "City / District",
+            cityPh: "e.g. Istanbul / Kadıköy",
+            phoneLabel: "Delivery Phone",
+            phonePh: "+90 5XX XXX XX XX",
+            addressLabel: "Full Shipping Address",
+            addressPh: "Street, building, apartment, postal code...",
             save: "Save My Preferences",
             saved: "Your gift preferences have been saved.",
             errSave: "Could not save preferences.",
@@ -101,7 +142,14 @@ export function WishlistForm({ eventId }: { eventId: string }) {
           setFavoriteColors(d.wishlist.favoriteColors ?? "");
           setDesiredGifts(d.wishlist.desiredGifts ?? "");
           setDislikedGifts(d.wishlist.dislikedGifts ?? "");
-          setGiftNote(d.wishlist.giftNote ?? "");
+          const unpacked = unpackGiftNoteWithShipping(d.wishlist.giftNote);
+          setGiftNote(unpacked.note);
+          if (unpacked.shipping?.mode === "REMOTE") {
+            setDeliveryMode("REMOTE");
+            setShippingCity(unpacked.shipping.city ?? "");
+            setShippingPhone(unpacked.shipping.phone ?? "");
+            setShippingAddress(unpacked.shipping.address ?? "");
+          }
         }
       })
       .finally(() => setLoading(false));
@@ -111,6 +159,17 @@ export function WishlistForm({ eventId }: { eventId: string }) {
     e.preventDefault();
     setSaving(true);
     try {
+      const packedNote = packGiftNoteWithShipping(
+        giftNote,
+        deliveryMode === "REMOTE"
+          ? {
+              mode: "REMOTE",
+              city: shippingCity,
+              phone: shippingPhone,
+              address: shippingAddress,
+            }
+          : null
+      );
       const res = await fetch(`/api/events/${eventId}/wishlist`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -120,7 +179,7 @@ export function WishlistForm({ eventId }: { eventId: string }) {
           favoriteColors,
           desiredGifts,
           dislikedGifts,
-          giftNote,
+          giftNote: packedNote,
         }),
       });
       const data = await res.json();
@@ -221,6 +280,83 @@ export function WishlistForm({ eventId }: { eventId: string }) {
                   onChange={(e) => setGiftNote(e.target.value)}
                   placeholder={c.notePh}
                 />
+              </div>
+
+              {/* Remote / Hybrid Shipping Address Collection */}
+              <div className="rounded-2xl border border-gold/45 bg-background/80 p-4 space-y-3.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-primary-deep">
+                  <Truck className="h-4 w-4 text-primary" />
+                  {c.shippingTitle}
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setDeliveryMode("OFFICE")}
+                    className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                      deliveryMode === "OFFICE"
+                        ? "border-primary bg-primary text-white shadow-xs"
+                        : "border-border bg-surface text-foreground hover:bg-surface-muted"
+                    }`}
+                  >
+                    <Building2 className="h-3.5 w-3.5 shrink-0" />
+                    <span>{c.officeOpt}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeliveryMode("REMOTE")}
+                    className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                      deliveryMode === "REMOTE"
+                        ? "border-primary bg-primary text-white shadow-xs"
+                        : "border-border bg-surface text-foreground hover:bg-surface-muted"
+                    }`}
+                  >
+                    <MapPin className="h-3.5 w-3.5 shrink-0" />
+                    <span>{c.remoteOpt}</span>
+                  </button>
+                </div>
+
+                {deliveryMode === "REMOTE" && (
+                  <div className="space-y-3 pt-1">
+                    <p className="flex items-center gap-1.5 text-[11px] font-medium text-success">
+                      <Lock className="h-3 w-3 shrink-0" />
+                      {c.shippingPrivacy}
+                    </p>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-foreground">
+                          {c.cityLabel}
+                        </label>
+                        <Input
+                          value={shippingCity}
+                          onChange={(e) => setShippingCity(e.target.value)}
+                          placeholder={c.cityPh}
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-foreground">
+                          {c.phoneLabel}
+                        </label>
+                        <Input
+                          type="tel"
+                          value={shippingPhone}
+                          onChange={(e) => setShippingPhone(e.target.value)}
+                          placeholder={c.phonePh}
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="block text-xs font-semibold text-foreground">
+                        {c.addressLabel}
+                      </label>
+                      <Textarea
+                        value={shippingAddress}
+                        onChange={(e) => setShippingAddress(e.target.value)}
+                        placeholder={c.addressPh}
+                        className="min-h-[72px]"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
               <Button type="submit" loading={saving} size="lg" className="w-full">

@@ -150,7 +150,7 @@ export async function POST(request: NextRequest) {
           type: NotificationType.BILLING,
           title: `Yeni Kurumsal Talep: ${input.companyName}`,
           message: `${input.contactName} (${input.phone} · ${input.email}) — ${pkg.label} · ${input.employeeCount} çalışan`,
-          linkUrl: "/sistem-yonetimi",
+          link: "/sistem-yonetimi",
         })),
       });
     }

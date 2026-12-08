@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import {
   ArrowLeft,
   Check,
+  Copy,
   Gift,
   Heart,
   Lightbulb,
@@ -15,6 +16,7 @@ import {
   Package,
   Save,
   Sparkles,
+  Truck,
 } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +25,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Textarea } from "@/components/ui/input";
 import { EmptyState, LoadingState } from "@/components/ui/states";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { unpackGiftNoteWithShipping } from "@/lib/shipping";
 
 type DeliveryStage = "PREPARING" | "PURCHASED" | "WRAPPED" | "DELIVERED";
 
@@ -443,16 +446,75 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
                   {receiverWishlist.dislikedGifts || c.notSpecified}
                 </dd>
               </div>
-              {receiverWishlist.giftNote && (
-                <div className="rounded-xl bg-gold-soft/70 p-3.5 border border-gold/45 sm:col-span-2">
-                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-primary-deep">
-                    {c.noteLabel}
-                  </dt>
-                  <dd className="mt-1 text-foreground italic">
-                    &ldquo;{receiverWishlist.giftNote}&rdquo;
-                  </dd>
-                </div>
-              )}
+              {(() => {
+                const unpacked = unpackGiftNoteWithShipping(receiverWishlist.giftNote);
+                const fullShippingText = unpacked.shipping
+                  ? [
+                      assignment.receiver.name,
+                      unpacked.shipping.address,
+                      unpacked.shipping.city,
+                      unpacked.shipping.phone,
+                    ]
+                      .filter(Boolean)
+                      .join("\n")
+                  : "";
+                return (
+                  <>
+                    {unpacked.note && (
+                      <div className="rounded-xl bg-gold-soft/70 p-3.5 border border-gold/45 sm:col-span-2">
+                        <dt className="text-[11px] font-semibold uppercase tracking-wide text-primary-deep">
+                          {c.noteLabel}
+                        </dt>
+                        <dd className="mt-1 text-foreground italic">
+                          &ldquo;{unpacked.note}&rdquo;
+                        </dd>
+                      </div>
+                    )}
+                    {unpacked.shipping?.mode === "REMOTE" && (
+                      <div className="rounded-xl bg-primary/5 p-4 border border-primary/25 sm:col-span-2 space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <dt className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-primary">
+                            <Truck className="h-3.5 w-3.5" />
+                            {locale === "tr"
+                              ? "Kargo Teslimat Adresi (Uzaktan Çalışan)"
+                              : locale === "de"
+                                ? "Lieferadresse (Remote)"
+                                : "Remote Shipping Address"}
+                          </dt>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(fullShippingText);
+                              toast.success(
+                                locale === "tr"
+                                  ? "Kargo adresi kopyalandı."
+                                  : locale === "de"
+                                    ? "Adresse kopiert."
+                                    : "Shipping address copied."
+                              );
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg bg-surface border border-border px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-surface-muted cursor-pointer"
+                          >
+                            <Copy className="h-3 w-3" />
+                            {locale === "tr" ? "Adresi Kopyala" : locale === "de" ? "Kopieren" : "Copy Address"}
+                          </button>
+                        </div>
+                        <dd className="text-xs text-foreground space-y-1">
+                          {unpacked.shipping.city && (
+                            <p className="font-semibold">{unpacked.shipping.city}</p>
+                          )}
+                          {unpacked.shipping.address && (
+                            <p className="whitespace-pre-wrap">{unpacked.shipping.address}</p>
+                          )}
+                          {unpacked.shipping.phone && (
+                            <p className="text-muted">{unpacked.shipping.phone}</p>
+                          )}
+                        </dd>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
             </dl>
           ) : (
             <p className="text-sm text-muted">{c.noWishlist}</p>
