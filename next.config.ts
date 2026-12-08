@@ -16,6 +16,7 @@ const PRIVATE_PATHS = [
 ];
 
 const nextConfig: NextConfig = {
+  ...(process.env.DOCKER_BUILD === "1" ? { output: "standalone" as const } : {}),
   turbopack: {
     rules: {
       "*.css": {

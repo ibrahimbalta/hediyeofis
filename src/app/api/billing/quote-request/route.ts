@@ -184,7 +184,7 @@ export async function POST(request: NextRequest) {
           title: `Yeni Kurumsal Paket / Havale Talebi`,
           body: summaryLines,
           ctaLabel: "Süper Admin Paneline Git",
-          ctaUrl: `${(process.env.NEXT_PUBLIC_APP_URL || "https://hediyeofis.netlify.app").replace(/\/+$/, "")}/sistem-yonetimi`,
+          ctaUrl: `${(process.env.NEXT_PUBLIC_APP_URL || "https://surprillo.com").replace(/\/+$/, "")}/sistem-yonetimi`,
         }).catch(() => undefined)
       )
     );
