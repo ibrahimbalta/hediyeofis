@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { signOut } from "next-auth/react";
+import { motion } from "framer-motion";
 import { LogOut, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
@@ -49,7 +50,13 @@ export function SuperAdminShell({
       </header>
 
       <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-3 sm:px-6 py-5 sm:py-8 overflow-x-clip">
-        {children}
+        <motion.div
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.16, ease: "easeOut" }}
+        >
+          {children}
+        </motion.div>
       </main>
     </div>
   );

@@ -155,7 +155,7 @@ export function MobileLandingBottomBar({
   const { t } = useI18n();
 
   return (
-    <div className="fixed inset-x-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-gold/40 bg-[#240611]/95 backdrop-blur-xl p-2 shadow-[0_10px_32px_rgba(0,0,0,0.45)] md:hidden">
+    <div className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-gold/40 bg-[#240611]/95 backdrop-blur-xl p-2 shadow-[0_10px_32px_rgba(0,0,0,0.45)] md:hidden">
       <div
         className={`mx-auto grid max-w-md gap-2 ${
           isAuthenticated ? "grid-cols-2" : "grid-cols-3"

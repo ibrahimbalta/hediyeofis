@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { MembershipRole } from "@prisma/client";
 import {
+  ArrowRight,
   Bell,
   Building2,
   CalendarDays,
@@ -18,6 +19,7 @@ import {
   LogOut,
   Menu,
   Plus,
+  Search,
   Settings,
   User,
   Users,
@@ -28,6 +30,13 @@ import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { Avatar } from "@/components/ui/avatar";
 import { Breadcrumb, type BreadcrumbItem } from "@/components/ui/breadcrumb";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -68,8 +77,44 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const pathname = usePathname();
-  const { t } = useI18n();
+  const router = useRouter();
+  const { locale, t } = useI18n();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const searchLabels =
+    locale === "tr"
+      ? {
+          trigger: "Hızlı ara...",
+          title: "Hızlı Gezinme",
+          placeholder: "Sayfa veya işlem ara...",
+          empty: "Eşleşen sayfa bulunamadı.",
+        }
+      : locale === "de"
+        ? {
+            trigger: "Schnellsuche...",
+            title: "Schnellnavigation",
+            placeholder: "Seite oder Aktion suchen...",
+            empty: "Keine passenden Seiten gefunden.",
+          }
+        : {
+            trigger: "Quick search...",
+            title: "Quick Navigation",
+            placeholder: "Search pages or actions...",
+            empty: "No matching pages found.",
+          };
 
   const perms = new Set<Permission>(company?.permissions ?? []);
   const isManager = Boolean(company?.isManager || perms.size > 0);
@@ -124,6 +169,22 @@ export function AppShell({
     { href: "/profil", label: t.nav.profile, icon: User },
   ];
 
+  const allNavItems = useMemo(
+    () => [...primaryNav, ...secondaryNav],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isManager, unreadNotifications, t, company?.role]
+  );
+
+  const filteredNavItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return allNavItems;
+    return allNavItems.filter(
+      (item) =>
+        item.label.toLowerCase().includes(q) ||
+        item.href.toLowerCase().includes(q)
+    );
+  }, [allNavItems, searchQuery]);
+
   const mobileTabs = [
     { href: isManager ? "/yonetici" : "/panel", label: t.nav.mobilePanel, icon: Gift },
     { href: "/etkinlikler", label: t.nav.mobileEvents, icon: CalendarDays },
@@ -137,10 +198,10 @@ export function AppShell({
   ];
 
   const renderNavLinks = (onNavigate?: () => void) => (
-    <div className="flex flex-col flex-1 justify-between py-4 px-3 gap-6 overflow-y-auto">
-      <div className="space-y-6">
+    <div className="sidebar-scroll flex flex-col flex-1 justify-between py-4 px-3 gap-6 overflow-y-auto">
+      <div className="space-y-5">
         {company && (
-          <div className="rounded-xl border border-border bg-background/80 px-3 py-2.5">
+          <div className="rounded-xl border border-border/90 bg-background/70 px-3 py-2.5 transition-colors hover:border-border-strong">
             <div className="flex items-center gap-2.5">
               {company.logoUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
@@ -166,8 +227,8 @@ export function AppShell({
           </div>
         )}
 
-        <div className="space-y-1">
-          <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted/80">
+        <div className="space-y-0.5">
+          <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted/75">
             {t.nav.menu}
           </p>
           {primaryNav.map((item) => {
@@ -183,17 +244,17 @@ export function AppShell({
                 href={item.href}
                 onClick={onNavigate}
                 className={cn(
-                  "group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
+                  "group relative flex items-center justify-between rounded-xl px-3 py-2 text-[13.5px] transition-all duration-150",
                   active
-                    ? "bg-primary text-white shadow-sm"
-                    : "text-foreground/80 hover:bg-surface-muted hover:text-foreground"
+                    ? "bg-primary/[0.09] text-primary-deep font-semibold ring-1 ring-primary/15 before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-full before:bg-primary"
+                    : "font-medium text-foreground/75 hover:bg-surface-muted/80 hover:text-foreground"
                 )}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
                   <Icon
                     className={cn(
-                      "h-4 w-4 shrink-0",
-                      active ? "text-gold" : "text-muted group-hover:text-primary"
+                      "h-4 w-4 shrink-0 transition-colors",
+                      active ? "text-primary" : "text-muted group-hover:text-foreground"
                     )}
                   />
                   <span className="truncate">{item.label}</span>
@@ -202,7 +263,7 @@ export function AppShell({
                   <span
                     className={cn(
                       "ml-2 flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold tabular-nums",
-                      active ? "bg-gold text-primary-deep" : "bg-accent text-white"
+                      active ? "bg-primary text-white" : "bg-accent text-white"
                     )}
                   >
                     {item.badge > 9 ? "9+" : item.badge}
@@ -213,8 +274,8 @@ export function AppShell({
           })}
         </div>
 
-        <div className="space-y-1">
-          <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted/80">
+        <div className="space-y-0.5">
+          <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted/75">
             {t.nav.management}
           </p>
           {secondaryNav.map((item) => {
@@ -226,26 +287,26 @@ export function AppShell({
                 href={item.href}
                 onClick={onNavigate}
                 className={cn(
-                  "group flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
+                  "group relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13.5px] transition-all duration-150",
                   active
-                    ? "bg-primary text-white shadow-sm"
-                    : "text-foreground/80 hover:bg-surface-muted hover:text-foreground"
+                    ? "bg-primary/[0.09] text-primary-deep font-semibold ring-1 ring-primary/15 before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-full before:bg-primary"
+                    : "font-medium text-foreground/75 hover:bg-surface-muted/80 hover:text-foreground"
                 )}
               >
                 <Icon
                   className={cn(
-                    "h-4 w-4 shrink-0",
-                    active ? "text-gold" : "text-muted group-hover:text-primary"
+                    "h-4 w-4 shrink-0 transition-colors",
+                    active ? "text-primary" : "text-muted group-hover:text-foreground"
                   )}
                 />
-                <span>{item.label}</span>
+                <span className="truncate">{item.label}</span>
               </Link>
             );
           })}
         </div>
       </div>
 
-      <div className="border-t border-border pt-3 space-y-3">
+      <div className="border-t border-border/80 pt-3 space-y-3">
         <div className="flex justify-center sm:hidden">
           <LanguageSwitcher variant="light" />
         </div>
@@ -351,7 +412,21 @@ export function AppShell({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            {/* Quick Search / Command Palette Trigger */}
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label={searchLabels.trigger}
+              className="hidden md:inline-flex h-9 items-center gap-2 rounded-xl border border-border bg-background/80 px-3 text-xs text-muted hover:border-border-strong hover:text-foreground transition-colors cursor-pointer"
+            >
+              <Search className="h-3.5 w-3.5" />
+              <span>{searchLabels.trigger}</span>
+              <kbd className="ml-1 rounded-md border border-border bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-muted">
+                ⌘K
+              </kbd>
+            </button>
+
             <LanguageSwitcher variant="light" className="hidden sm:inline-flex" />
             <Link
               href="/bildirimler"
@@ -417,14 +492,76 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-3 py-4 sm:px-6 lg:px-8 sm:py-8 pb-40 lg:pb-8 overflow-x-clip">
-          {children}
+        <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-3 py-4 sm:px-6 lg:px-8 sm:py-8 pb-24 lg:pb-8 overflow-x-clip">
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+          >
+            {children}
+          </motion.div>
         </main>
+
+        {/* Quick Search / Command Palette Modal */}
+        <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
+          <DialogContent className="max-w-md p-0 overflow-hidden">
+            <DialogHeader className="sr-only">
+              <DialogTitle>{searchLabels.title}</DialogTitle>
+              <DialogDescription>{searchLabels.placeholder}</DialogDescription>
+            </DialogHeader>
+            <div className="flex items-center gap-2.5 border-b border-border px-4 py-3">
+              <Search className="h-4 w-4 text-muted shrink-0" />
+              <input
+                autoFocus
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && filteredNavItems[0]) {
+                    router.push(filteredNavItems[0].href);
+                    setSearchOpen(false);
+                    setSearchQuery("");
+                  }
+                }}
+                placeholder={searchLabels.placeholder}
+                className="w-full bg-transparent text-sm text-foreground placeholder:text-muted focus:outline-none"
+              />
+            </div>
+            <div className="sidebar-scroll max-h-72 overflow-y-auto p-2 space-y-0.5">
+              {filteredNavItems.length === 0 ? (
+                <p className="py-8 text-center text-xs text-muted">{searchLabels.empty}</p>
+              ) : (
+                filteredNavItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.href}
+                      type="button"
+                      onClick={() => {
+                        router.push(item.href);
+                        setSearchOpen(false);
+                        setSearchQuery("");
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-foreground hover:bg-surface-muted transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Icon className="h-4 w-4 text-primary" />
+                        {item.label}
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 text-muted" />
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* Native-style Floating Mobile Bottom Tab Bar (symmetrical 5-slot grid) */}
         <nav
           aria-label="Mobil alt menü"
-          className="fixed inset-x-3 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-border bg-surface/98 backdrop-blur-xl shadow-[0_10px_32px_rgba(48,35,42,0.16)] lg:hidden print:hidden"
+          className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-border bg-surface/98 backdrop-blur-xl shadow-[0_10px_32px_rgba(48,35,42,0.16)] lg:hidden print:hidden"
         >
           <div className="mx-auto grid max-w-lg grid-cols-5 items-center gap-1 px-1.5 py-1.5">
             {mobileTabs.slice(0, 2).map((tab) => {
