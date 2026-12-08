@@ -267,17 +267,17 @@ export default async function AdminDashboardPage() {
             </h1>
             <p className="text-sm text-muted">{m.subtitle}</p>
           </div>
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch gap-2.5 w-full sm:w-auto">
             <Link
               href="/davetler"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors text-center"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors text-center"
             >
               <UserPlus className="h-4 w-4 text-primary shrink-0" />
               <span className="truncate">{m.inviteTeam}</span>
             </Link>
             <Link
               href="/etkinlikler/yeni"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-primary-deep transition-colors shadow-sm text-center"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-primary-deep transition-colors shadow-sm text-center"
             >
               <Plus className="h-4 w-4 shrink-0" />
               <span className="truncate">{m.newEvent}</span>
@@ -285,26 +285,28 @@ export default async function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* 4 KPI Stat Cards */}
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+        {/* 4 KPI Stat Cards (2x2 symmetrical tiles on mobile, 4-col on desktop) */}
+        <div className="grid gap-3 sm:gap-4 grid-cols-2 xl:grid-cols-4 items-stretch">
           {kpis.map((kpi) => {
             const Icon = kpi.icon;
             return (
-              <Card key={kpi.label} className="p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="space-y-1">
-                    <p className="text-xs font-medium text-muted">{kpi.label}</p>
-                    <p className="text-3xl font-bold tracking-tight text-foreground tabular-nums">
+              <Card key={kpi.label} className="p-3.5 sm:p-5 flex flex-col justify-between">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-1 min-w-0">
+                    <p className="text-[11px] sm:text-xs font-medium text-muted leading-tight line-clamp-2">
+                      {kpi.label}
+                    </p>
+                    <p className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground tabular-nums">
                       {kpi.value}
                     </p>
                   </div>
                   <div
-                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${kpi.iconBg}`}
+                    className={`flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl ${kpi.iconBg}`}
                   >
-                    <Icon className="h-5 w-5" />
+                    <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                   </div>
                 </div>
-                <p className="mt-3 text-xs text-muted border-t border-border/70 pt-2.5">
+                <p className="mt-2.5 sm:mt-3 text-[11px] sm:text-xs text-muted border-t border-border/70 pt-2 truncate">
                   {kpi.sub}
                 </p>
               </Card>

@@ -299,8 +299,8 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
   const activeIndex = c.steps.findIndex((s) => s.value === deliveryStatus);
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="max-w-3xl mx-auto space-y-5 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <Link
           href={`/etkinlikler/${eventId}`}
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
@@ -308,26 +308,26 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
           <ArrowLeft className="h-4 w-4" />
           {c.back}
         </Link>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="grid grid-cols-2 sm:flex items-stretch gap-2.5 w-full sm:w-auto">
           <Link
             href={`/etkinlikler/${eventId}/mesajlar`}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-surface-muted"
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-foreground hover:bg-surface-muted text-center"
           >
-            <MessageCircle className="h-3.5 w-3.5 text-primary" />
-            {c.askAnon}
+            <MessageCircle className="h-3.5 w-3.5 text-primary shrink-0" />
+            <span className="truncate">{c.askAnon}</span>
           </Link>
           <Link
             href={`/etkinlikler/${eventId}/kart`}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-gold/50 bg-gold-soft px-3 py-1.5 text-xs font-semibold text-primary-deep hover:bg-gold/30"
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-gold/50 bg-gold-soft px-3 py-2 text-xs font-semibold text-primary-deep hover:bg-gold/30 text-center"
           >
-            <Mail className="h-3.5 w-3.5 text-gold-dark" />
-            {c.createCard}
+            <Mail className="h-3.5 w-3.5 text-gold-dark shrink-0" />
+            <span className="truncate">{c.createCard}</span>
           </Link>
         </div>
       </div>
 
       {/* Match Hero Banner */}
-      <div className="rounded-3xl bg-gradient-to-br from-primary-deep via-primary to-[#931d41] p-6 sm:p-8 text-white shadow-xl flex flex-col sm:flex-row sm:items-center gap-5">
+      <div className="rounded-3xl bg-gradient-to-br from-primary-deep via-primary to-[#931d41] p-5 sm:p-8 text-white shadow-xl flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
         <Avatar name={assignment.receiver.name} size="xl" variant="gold" />
         <div className="space-y-2">
           <Badge variant="gold" className="bg-white/12 text-gold border-white/20">

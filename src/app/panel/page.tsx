@@ -170,8 +170,8 @@ export default async function EmployeeDashboardPage() {
         {activeEvent ? (
           <div className="grid gap-5 lg:grid-cols-12">
             {/* Left: Main Event + Statuses */}
-            <div className="lg:col-span-7 space-y-5">
-              <Card className="p-6 sm:p-7 space-y-5">
+            <div className="lg:col-span-7 space-y-4 sm:space-y-5">
+              <Card className="p-4 sm:p-7 space-y-4 sm:space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge
                     variant={
@@ -196,8 +196,8 @@ export default async function EmployeeDashboardPage() {
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-primary-deep">
+                <div className="space-y-1.5">
+                  <h2 className="font-[family-name:var(--font-display)] text-xl sm:text-3xl font-bold text-primary-deep leading-snug">
                     {activeEvent.title}
                   </h2>
                   {activeEvent.description && (
@@ -207,13 +207,13 @@ export default async function EmployeeDashboardPage() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 pt-1">
-                  <div className="rounded-xl bg-background p-3.5 border border-border">
-                    <div className="flex items-center gap-1.5 text-xs text-muted">
-                      <Wallet className="h-3.5 w-3.5 text-gold-dark" />
-                      {ui.budget}
+                <div className="grid grid-cols-2 items-stretch gap-2.5 sm:gap-3 pt-1">
+                  <div className="rounded-xl bg-background p-3 sm:p-3.5 border border-border min-w-0">
+                    <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-muted">
+                      <Wallet className="h-3.5 w-3.5 text-gold-dark shrink-0" />
+                      <span className="truncate">{ui.budget}</span>
                     </div>
-                    <div className="text-sm font-bold text-foreground mt-1 tabular-nums">
+                    <div className="text-xs sm:text-sm font-bold text-foreground mt-1 tabular-nums truncate">
                       {formatBudgetTR(
                         activeEvent.minBudget,
                         activeEvent.maxBudget,
@@ -221,25 +221,25 @@ export default async function EmployeeDashboardPage() {
                       )}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-background p-3.5 border border-border">
-                    <div className="flex items-center gap-1.5 text-xs text-muted">
-                      <CalendarDays className="h-3.5 w-3.5 text-primary" />
-                      {ui.giftDay}
+                  <div className="rounded-xl bg-background p-3 sm:p-3.5 border border-border min-w-0">
+                    <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-muted">
+                      <CalendarDays className="h-3.5 w-3.5 text-primary shrink-0" />
+                      <span className="truncate">{ui.giftDay}</span>
                     </div>
-                    <div className="text-sm font-bold text-foreground mt-1">
+                    <div className="text-xs sm:text-sm font-bold text-foreground mt-1 truncate">
                       {formatDateTR(activeEvent.eventDate)}
                     </div>
                   </div>
                 </div>
               </Card>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-3.5 sm:gap-4 sm:grid-cols-2 items-stretch">
                 {/* Participation Status */}
-                <Card interactive className="p-5 flex flex-col justify-between gap-4">
+                <Card interactive className="p-4 sm:p-5 flex flex-col justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted">
                       <CheckCircle2
-                        className={`h-4 w-4 ${
+                        className={`h-4 w-4 shrink-0 ${
                           myParticipation === ParticipantStatus.JOINED
                             ? "text-success"
                             : "text-muted"
@@ -260,18 +260,18 @@ export default async function EmployeeDashboardPage() {
                   </div>
                   <Link
                     href={`/etkinlikler/${activeEvent.id}`}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground hover:bg-surface-muted transition-colors"
+                    className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-4 text-xs font-semibold text-foreground hover:bg-surface-muted transition-colors"
                   >
                     {ui.eventDetail}
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                   </Link>
                 </Card>
 
                 {/* Wishlist Card */}
-                <Card interactive className="p-5 flex flex-col justify-between gap-4">
+                <Card interactive className="p-4 sm:p-5 flex flex-col justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted">
-                      <Heart className="h-4 w-4 text-accent" />
+                      <Heart className="h-4 w-4 shrink-0 text-accent" />
                       {ui.myWishlist}
                     </div>
                     <p className="text-base font-bold text-foreground">
@@ -281,10 +281,10 @@ export default async function EmployeeDashboardPage() {
                   </div>
                   <Link
                     href={`/etkinlikler/${activeEvent.id}/tercihler`}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-gold/60 bg-gold-soft px-4 py-2 text-xs font-semibold text-primary-deep hover:bg-gold/30 transition-colors"
+                    className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-gold/60 bg-gold-soft px-4 text-xs font-semibold text-primary-deep hover:bg-gold/30 transition-colors"
                   >
                     {hasWishlist ? ui.editWishlist : ui.addWishlist}
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                   </Link>
                 </Card>
               </div>
@@ -292,7 +292,7 @@ export default async function EmployeeDashboardPage() {
 
             {/* Right: Prominent Signature Mystery Envelope Card */}
             <div className="lg:col-span-5">
-              <div className="h-full rounded-3xl bg-gradient-to-br from-primary-deep via-primary to-[#931d41] p-7 text-white flex flex-col justify-between gap-6 shadow-xl relative overflow-hidden">
+              <div className="h-full rounded-3xl bg-gradient-to-br from-primary-deep via-primary to-[#931d41] p-5 sm:p-7 text-white flex flex-col justify-between gap-5 sm:gap-6 shadow-xl relative overflow-hidden">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-gold/15 blur-2xl"

@@ -116,13 +116,13 @@ export function EventCard({
   return (
     <Card interactive className="flex flex-col justify-between overflow-hidden">
       <div>
-        <CardHeader className="pb-3">
-          <div className="flex items-start justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-dark">
-              <Gift className="h-3.5 w-3.5" />
-              {theme.shortLabel}
+        <CardHeader className="p-4 sm:p-6 pb-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-dark min-w-0 truncate">
+              <Gift className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{theme.shortLabel}</span>
             </span>
-            <Badge variant={variantMap[status] ?? "default"}>
+            <Badge variant={variantMap[status] ?? "default"} className="shrink-0">
               {ui.statuses[status] ?? status}
             </Badge>
           </div>
@@ -136,23 +136,23 @@ export function EventCard({
           )}
         </CardHeader>
 
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-2.5 text-xs">
-            <div className="rounded-xl bg-background p-2.5 border border-border">
+        <CardContent className="px-4 sm:px-6 pb-4 space-y-3.5">
+          <div className="grid grid-cols-2 items-stretch gap-2.5 text-xs">
+            <div className="rounded-xl bg-background p-2.5 border border-border min-w-0">
               <div className="flex items-center gap-1.5 text-muted text-[11px]">
-                <Wallet className="h-3.5 w-3.5 text-gold-dark" />
-                {ui.budget}
+                <Wallet className="h-3.5 w-3.5 text-gold-dark shrink-0" />
+                <span className="truncate">{ui.budget}</span>
               </div>
-              <div className="font-semibold text-foreground mt-0.5 tabular-nums">
+              <div className="font-semibold text-foreground mt-0.5 tabular-nums truncate">
                 {formatBudgetTR(minBudget, maxBudget, currency)}
               </div>
             </div>
-            <div className="rounded-xl bg-background p-2.5 border border-border">
+            <div className="rounded-xl bg-background p-2.5 border border-border min-w-0">
               <div className="flex items-center gap-1.5 text-muted text-[11px]">
-                <CalendarDays className="h-3.5 w-3.5 text-primary" />
-                {ui.giftDay}
+                <CalendarDays className="h-3.5 w-3.5 text-primary shrink-0" />
+                <span className="truncate">{ui.giftDay}</span>
               </div>
-              <div className="font-semibold text-foreground mt-0.5">
+              <div className="font-semibold text-foreground mt-0.5 truncate">
                 {formatDateTR(eventDate)}
               </div>
             </div>

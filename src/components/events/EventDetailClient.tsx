@@ -9,15 +9,19 @@ import {
   Bell,
   CheckCircle2,
   Clock,
+  CreditCard,
   Gift,
   Heart,
   Lock,
   Mail,
+  MessageCircle,
+  MessageSquare,
   Shuffle,
   Sparkles,
   Trash2,
   Tv,
   Users,
+  XCircle,
 } from "lucide-react";
 import { CountdownBadge } from "@/components/ui/CountdownBadge";
 import { Avatar } from "@/components/ui/avatar";
@@ -458,10 +462,10 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
       : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Header Spotlight Card */}
-      <Card className="p-6 sm:p-8 space-y-6 border-gold/40">
-        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
+      <Card className="p-4 sm:p-7 space-y-5 border-gold/40">
+        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 sm:gap-5">
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
               <Badge
@@ -485,7 +489,7 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
               />
             </div>
 
-            <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-primary-deep">
+            <h1 className="font-[family-name:var(--font-display)] text-xl sm:text-3xl font-bold text-primary-deep leading-snug">
               {event.title}
             </h1>
             {event.description && (
@@ -495,24 +499,31 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
             )}
           </div>
 
-          <div className="rounded-2xl bg-background p-4 border border-border text-xs space-y-2 min-w-[240px]">
-            <div className="flex justify-between gap-4">
-              <span className="text-muted">{c.budget}</span>
-              <strong className="text-foreground tabular-nums">
+          {/* Key Info Grid: 2x2 symmetrical tiles on mobile, clean table on desktop */}
+          <div className="grid grid-cols-2 gap-2 lg:block lg:space-y-2 lg:rounded-2xl lg:bg-background lg:p-4 lg:border lg:border-border text-xs lg:min-w-[250px]">
+            <div className="rounded-xl bg-background p-2.5 border border-border lg:border-0 lg:bg-transparent lg:p-0 lg:flex lg:justify-between lg:gap-4">
+              <span className="block text-[11px] lg:text-xs text-muted">{c.budget.replace(/:$/, "")}</span>
+              <strong className="block mt-0.5 lg:mt-0 text-xs text-foreground tabular-nums truncate">
                 {fmtBudget(event.minBudget, event.maxBudget, event.currency)}
               </strong>
             </div>
-            <div className="flex justify-between gap-4">
-              <span className="text-muted">{c.joinDeadline}</span>
-              <strong className="text-foreground">{fmtDate(event.joinDeadline)}</strong>
+            <div className="rounded-xl bg-background p-2.5 border border-border lg:border-0 lg:bg-transparent lg:p-0 lg:flex lg:justify-between lg:gap-4">
+              <span className="block text-[11px] lg:text-xs text-muted">{c.joinDeadline.replace(/:$/, "")}</span>
+              <strong className="block mt-0.5 lg:mt-0 text-xs text-foreground truncate">
+                {fmtDate(event.joinDeadline)}
+              </strong>
             </div>
-            <div className="flex justify-between gap-4">
-              <span className="text-muted">{c.drawDate}</span>
-              <strong className="text-foreground">{fmtDate(event.drawDate)}</strong>
+            <div className="rounded-xl bg-background p-2.5 border border-border lg:border-0 lg:bg-transparent lg:p-0 lg:flex lg:justify-between lg:gap-4">
+              <span className="block text-[11px] lg:text-xs text-muted">{c.drawDate.replace(/:$/, "")}</span>
+              <strong className="block mt-0.5 lg:mt-0 text-xs text-foreground truncate">
+                {fmtDate(event.drawDate)}
+              </strong>
             </div>
-            <div className="flex justify-between gap-4">
-              <span className="text-muted">{c.eventDate}</span>
-              <strong className="text-foreground">{fmtDate(event.eventDate)}</strong>
+            <div className="rounded-xl bg-background p-2.5 border border-border lg:border-0 lg:bg-transparent lg:p-0 lg:flex lg:justify-between lg:gap-4">
+              <span className="block text-[11px] lg:text-xs text-muted">{c.eventDate.replace(/:$/, "")}</span>
+              <strong className="block mt-0.5 lg:mt-0 text-xs text-foreground truncate">
+                {fmtDate(event.eventDate)}
+              </strong>
             </div>
           </div>
         </div>
@@ -524,140 +535,171 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
           tone={isDrawn ? "success" : "primary"}
         />
 
-        {/* Action Buttons */}
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 pt-2 border-t border-border">
-          {isOpen && (
-            <>
-              {myStatus.participation === "JOINED" ? (
-                <Button
-                  variant="outline"
-                  loading={actionLoading === "DECLINED"}
-                  onClick={() => handleParticipate("DECLINED")}
-                  className="w-full sm:w-auto min-h-11 justify-center"
-                >
-                  {c.decline}
-                </Button>
-              ) : (
-                <Button
-                  variant="primary"
-                  loading={actionLoading === "JOINED"}
-                  onClick={() => handleParticipate("JOINED")}
-                  className="w-full sm:w-auto min-h-11 justify-center"
-                >
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  {c.join}
-                </Button>
-              )}
+        {/* Native-App Action Hierarchy */}
+        <div className="space-y-2.5 pt-3 border-t border-border">
+          {/* Primary Full-Width CTA */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            {isOpen && myStatus.participation !== "JOINED" && (
+              <Button
+                variant="primary"
+                loading={actionLoading === "JOINED"}
+                onClick={() => handleParticipate("JOINED")}
+                className="w-full sm:w-auto h-12 sm:h-11 justify-center text-sm font-bold shadow-sm"
+              >
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                {c.join}
+              </Button>
+            )}
 
+            {isOpen && myStatus.participation === "JOINED" && (
               <Link
                 href={`/etkinlikler/${event.id}/tercihler`}
-                className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-gold/60 bg-gold-soft px-3.5 py-2.5 text-center text-sm font-semibold text-primary-deep hover:bg-gold/30 transition-colors"
+                className="inline-flex w-full sm:w-auto h-12 sm:h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-primary-deep px-5 text-sm font-bold text-white shadow-sm hover:opacity-95 transition-opacity"
               >
-                <Heart className="h-4 w-4 shrink-0 text-accent" />
+                <Heart className="h-4 w-4 shrink-0 text-gold" />
                 {myStatus.hasWishlist ? c.editWishlist : c.addWishlist}
               </Link>
+            )}
 
-              <Link
-                href={`/etkinlikler/${event.id}/bekleme`}
-                className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
-              >
-                <Clock className="h-4 w-4 shrink-0 text-primary" />
-                {c.waiting}
-              </Link>
-            </>
-          )}
-
-          {isDrawn && myStatus.hasAssignment && (
-            <>
+            {isDrawn && myStatus.hasAssignment && (
               <Link
                 href={`/etkinlikler/${event.id}/zarf`}
-                className="col-span-2 sm:col-span-1 inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-center text-sm font-bold text-white shadow-sm hover:bg-primary-deep transition-colors"
+                className="inline-flex w-full sm:w-auto h-12 sm:h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-primary-deep px-5 text-sm font-bold text-white shadow-sm hover:opacity-95 transition-opacity"
               >
                 <Mail className="h-4 w-4 shrink-0 text-gold" />
                 {myStatus.revealedAt ? c.reopenEnvelope : c.openEnvelope}
               </Link>
-              <Link
-                href={`/etkinlikler/${event.id}/sonuc`}
-                className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
+            )}
+
+            {isOpen && myStatus.participation === "JOINED" && (
+              <Button
+                variant="outline"
+                loading={actionLoading === "DECLINED"}
+                onClick={() => handleParticipate("DECLINED")}
+                className="hidden sm:inline-flex h-11 justify-center text-xs font-semibold text-muted hover:text-error hover:border-error/30"
               >
-                <Gift className="h-4 w-4 shrink-0 text-primary" />
-                {c.myResult}
-              </Link>
-              <Link
-                href={`/etkinlikler/${event.id}/mesajlar`}
-                className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
-              >
-                {c.secretMessages}
-              </Link>
-              <Link
-                href={`/etkinlikler/${event.id}/kart`}
-                className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-gold/60 bg-gold-soft px-3.5 py-2.5 text-center text-sm font-semibold text-primary-deep hover:bg-gold/30 transition-colors"
-              >
-                {c.digitalCard}
-              </Link>
+                <XCircle className="h-3.5 w-3.5 shrink-0" />
+                {c.decline}
+              </Button>
+            )}
+          </div>
+
+          {/* Symmetrical 2-Column Native Action Tiles (auto full-width if odd count) */}
+          <div className="grid grid-cols-2 items-stretch gap-2.5 sm:flex sm:flex-wrap [&>*:last-child:nth-child(odd)]:col-span-2 sm:[&>*:last-child:nth-child(odd)]:col-span-1">
+            {isOpen && myStatus.participation !== "JOINED" && (
               <Link
                 href={`/etkinlikler/${event.id}/tercihler`}
-                className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-3.5 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
+                className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 min-h-[68px] sm:min-h-10 rounded-2xl sm:rounded-xl border border-gold/60 bg-gold-soft px-3 py-2.5 text-center text-xs sm:text-sm font-semibold text-primary-deep hover:bg-gold/30 transition-colors"
               >
                 <Heart className="h-4 w-4 shrink-0 text-accent" />
-                {c.myWishlist}
+                <span className="leading-tight">{myStatus.hasWishlist ? c.editWishlist : c.addWishlist}</span>
               </Link>
-            </>
+            )}
+
+            {isOpen && (
+              <Link
+                href={`/etkinlikler/${event.id}/bekleme`}
+                className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 min-h-[68px] sm:min-h-10 rounded-2xl sm:rounded-xl border border-border bg-background px-3 py-2.5 text-center text-xs sm:text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
+              >
+                <Clock className="h-4 w-4 shrink-0 text-primary" />
+                <span className="leading-tight">{c.waiting}</span>
+              </Link>
+            )}
+
+            {isDrawn && myStatus.hasAssignment && (
+              <>
+                <Link
+                  href={`/etkinlikler/${event.id}/sonuc`}
+                  className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 min-h-[68px] sm:min-h-10 rounded-2xl sm:rounded-xl border border-border bg-background px-3 py-2.5 text-center text-xs sm:text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
+                >
+                  <Gift className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="leading-tight">{c.myResult}</span>
+                </Link>
+                <Link
+                  href={`/etkinlikler/${event.id}/mesajlar`}
+                  className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 min-h-[68px] sm:min-h-10 rounded-2xl sm:rounded-xl border border-border bg-background px-3 py-2.5 text-center text-xs sm:text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
+                >
+                  <MessageCircle className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="leading-tight">{c.secretMessages}</span>
+                </Link>
+                <Link
+                  href={`/etkinlikler/${event.id}/kart`}
+                  className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 min-h-[68px] sm:min-h-10 rounded-2xl sm:rounded-xl border border-gold/60 bg-gold-soft px-3 py-2.5 text-center text-xs sm:text-sm font-semibold text-primary-deep hover:bg-gold/30 transition-colors"
+                >
+                  <CreditCard className="h-4 w-4 shrink-0 text-gold-dark" />
+                  <span className="leading-tight">{c.digitalCard}</span>
+                </Link>
+                <Link
+                  href={`/etkinlikler/${event.id}/tercihler`}
+                  className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 min-h-[68px] sm:min-h-10 rounded-2xl sm:rounded-xl border border-border bg-background px-3 py-2.5 text-center text-xs sm:text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
+                >
+                  <Heart className="h-4 w-4 shrink-0 text-accent" />
+                  <span className="leading-tight">{c.myWishlist}</span>
+                </Link>
+              </>
+            )}
+
+            <Link
+              href={`/etkinlikler/${event.id}/topluluk`}
+              className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 min-h-[68px] sm:min-h-10 rounded-2xl sm:rounded-xl border border-border bg-background px-3 py-2.5 text-center text-xs sm:text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
+            >
+              <MessageSquare className="h-4 w-4 shrink-0 text-gold-dark" />
+              <span className="leading-tight">{c.community}</span>
+            </Link>
+
+            <Link
+              href={`/etkinlikler/${event.id}/tv`}
+              className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 min-h-[68px] sm:min-h-10 rounded-2xl sm:rounded-xl border border-primary/30 bg-primary/8 px-3 py-2.5 text-center text-xs sm:text-sm font-semibold text-primary-deep hover:bg-primary/15 transition-colors"
+            >
+              <Tv className="h-4 w-4 shrink-0 text-primary" />
+              <span className="leading-tight">
+                {locale === "tr" ? "TV / Ekran Modu" : locale === "de" ? "TV-Modus" : "TV Screen Mode"}
+              </span>
+            </Link>
+          </div>
+
+          {/* Mobile-only calm secondary cancel button below the symmetrical grid */}
+          {isOpen && myStatus.participation === "JOINED" && (
+            <Button
+              variant="ghost"
+              loading={actionLoading === "DECLINED"}
+              onClick={() => handleParticipate("DECLINED")}
+              className="sm:hidden w-full h-10 justify-center text-xs font-medium text-muted hover:text-error hover:bg-error-soft/60"
+            >
+              <XCircle className="h-3.5 w-3.5 shrink-0" />
+              {c.decline}
+            </Button>
           )}
-
-          <Link
-            href={`/etkinlikler/${event.id}/topluluk`}
-            className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-3.5 py-2.5 text-center text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
-          >
-            {c.community}
-          </Link>
-
-          <Link
-            href={`/etkinlikler/${event.id}/tv`}
-            className="inline-flex w-full sm:w-auto min-h-11 items-center justify-center gap-2 rounded-xl border border-primary/35 bg-primary/8 px-3.5 py-2.5 text-center text-sm font-semibold text-primary-deep hover:bg-primary/15 transition-colors"
-          >
-            <Tv className="h-4 w-4 shrink-0 text-primary" />
-            {locale === "tr" ? "TV / Ekran Modu" : locale === "de" ? "TV-Modus" : "TV Screen Mode"}
-          </Link>
         </div>
       </Card>
 
       {/* Admin Controls */}
       {isAdmin && (
         <Card className="border-primary/20">
-          <CardHeader>
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <CardHeader className="p-4 sm:p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
               <div>
-                <CardTitle className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-gold-dark" />
+                <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                  <Sparkles className="h-4 w-4 text-gold-dark shrink-0" />
                   {c.adminTitle}
                 </CardTitle>
-                <CardDescription className="flex items-center gap-1 mt-1">
-                  <Lock className="h-3.5 w-3.5 text-success" />
-                  {c.adminPrivacy}
+                <CardDescription className="flex items-start gap-1.5 mt-1 text-xs leading-relaxed">
+                  <Lock className="h-3.5 w-3.5 text-success shrink-0 mt-0.5" />
+                  <span>{c.adminPrivacy}</span>
                 </CardDescription>
               </div>
 
-              <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto">
+              <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch gap-2 w-full sm:w-auto">
                 {isOpen && (
                   <>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      loading={actionLoading === "JOIN_REMINDER"}
-                      onClick={() => handleSendReminder("JOIN_REMINDER")}
-                    >
-                      <Bell className="h-3.5 w-3.5" />
-                      {c.remindJoin}
-                    </Button>
-
                     <Dialog open={drawDialogOpen} onOpenChange={setDrawDialogOpen}>
                       <DialogTrigger asChild>
                         <Button
                           variant="accent"
                           disabled={stats.joinedCount < 2}
+                          className="w-full sm:w-auto h-11 justify-center sm:order-2"
                         >
-                          <Shuffle className="h-4 w-4" />
+                          <Shuffle className="h-4 w-4 shrink-0" />
                           {c.startDraw(stats.joinedCount)}
                         </Button>
                       </DialogTrigger>
@@ -689,6 +731,17 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                         </DialogFooter>
                       </DialogContent>
                     </Dialog>
+
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      loading={actionLoading === "JOIN_REMINDER"}
+                      onClick={() => handleSendReminder("JOIN_REMINDER")}
+                      className="w-full sm:w-auto h-11 justify-center sm:order-1"
+                    >
+                      <Bell className="h-3.5 w-3.5 shrink-0" />
+                      {c.remindJoin}
+                    </Button>
                   </>
                 )}
 
@@ -696,21 +749,23 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                   <>
                     <Button
                       size="sm"
-                      variant="outline"
-                      loading={actionLoading === "GIFT_DELIVERY_REMINDER"}
-                      onClick={() => handleSendReminder("GIFT_DELIVERY_REMINDER")}
-                    >
-                      <Bell className="h-3.5 w-3.5" />
-                      {c.remindDelivery}
-                    </Button>
-                    <Button
-                      size="sm"
                       variant="primary"
                       loading={actionLoading === "COMPLETE"}
                       onClick={handleCompleteEvent}
+                      className="w-full sm:w-auto h-11 justify-center sm:order-2"
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                       {c.completeEvent}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      loading={actionLoading === "GIFT_DELIVERY_REMINDER"}
+                      onClick={() => handleSendReminder("GIFT_DELIVERY_REMINDER")}
+                      className="w-full sm:w-auto h-11 justify-center sm:order-1"
+                    >
+                      <Bell className="h-3.5 w-3.5 shrink-0" />
+                      {c.remindDelivery}
                     </Button>
                   </>
                 )}

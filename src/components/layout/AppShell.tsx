@@ -492,7 +492,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-3 py-4 sm:px-6 lg:px-8 sm:py-8 pb-24 lg:pb-8 overflow-x-clip">
+        <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-3 py-4 sm:px-6 lg:px-8 sm:py-8 pb-28 lg:pb-8 overflow-x-clip">
           <motion.div
             key={pathname}
             initial={{ opacity: 0, y: 6 }}
