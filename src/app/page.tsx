@@ -20,6 +20,7 @@ import { CorporatePlanner } from "@/components/landing/CorporatePlanner";
 import { BentoShowcase } from "@/components/landing/BentoShowcase";
 import { PricingSection } from "@/components/landing/PricingSection";
 import { FaqSection } from "@/components/landing/FaqSection";
+import { ScrollReveal } from "@/components/landing/ScrollReveal";
 import {
   MobileLandingBottomBar,
   MobileLandingMenuButton,
@@ -123,8 +124,10 @@ export default async function HomePage() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="https://images.unsplash.com/photo-1758691737584-a8f17fb34475?auto=format&fit=crop&w=1600&q=80"
+            src="https://images.unsplash.com/photo-1758691737584-a8f17fb34475?auto=format&fit=crop&w=1400&q=78"
             alt=""
+            fetchPriority="high"
+            decoding="async"
             className="h-full w-full object-cover opacity-[0.13] scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#FFFDF9]/95 via-[#FDF4E9]/82 to-[#F7E6D8]/70" />
@@ -325,12 +328,16 @@ export default async function HomePage() {
 
       {/* EDITORIAL CULTURE PHOTO GALLERY */}
       <section className="mx-auto max-w-6xl w-full px-4 pt-18 pb-4 sm:px-6 sm:pt-22">
-        <CultureGallery />
+        <ScrollReveal>
+          <CultureGallery />
+        </ScrollReveal>
       </section>
 
       {/* YEAR-ROUND OCCASIONS + INTERACTIVE 4-TAB PRODUCT TOUR */}
       <section className="mx-auto max-w-6xl w-full px-4 py-18 sm:px-6 sm:py-22">
-        <PlatformShowcase />
+        <ScrollReveal>
+          <PlatformShowcase />
+        </ScrollReveal>
       </section>
 
       {/* 4 STEPS */}
@@ -402,18 +409,24 @@ export default async function HomePage() {
 
       {/* WHY COMPANIES SWITCH TO SURPRILLO — COMPARISON MATRIX */}
       <section className="mx-auto max-w-6xl w-full px-4 py-18 sm:px-6 sm:py-22">
-        <ComparisonSection />
+        <ScrollReveal>
+          <ComparisonSection />
+        </ScrollReveal>
       </section>
 
       {/* INTERACTIVE CORPORATE PLANNER */}
       <section id="planlayici" className="mx-auto max-w-6xl w-full px-4 py-18 sm:px-6 sm:py-22">
-        <CorporatePlanner ctaHref={user ? dashboardHref : "/kayit"} />
+        <ScrollReveal>
+          <CorporatePlanner ctaHref={user ? dashboardHref : "/kayit"} />
+        </ScrollReveal>
       </section>
 
       {/* PRICING WITH MONTHLY/ANNUAL TOGGLE, SINGLE EVENT PASS & EFT QUOTE */}
       <section id="paketler" className="border-y border-border bg-surface py-18 sm:py-22">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <PricingSection ctaHref={user ? dashboardHref : "/kayit"} />
+          <ScrollReveal>
+            <PricingSection ctaHref={user ? dashboardHref : "/kayit"} />
+          </ScrollReveal>
         </div>
       </section>
 
@@ -491,9 +504,11 @@ export default async function HomePage() {
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#7B1738] via-[#9E2448] to-[#C88E45] p-8 sm:p-12 text-white border border-gold/50 shadow-2xl">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="https://images.unsplash.com/photo-1512909481869-0eaa1e9817ba?auto=format&fit=crop&w=1400&q=80"
+            src="https://images.unsplash.com/photo-1512909481869-0eaa1e9817ba?auto=format&fit=crop&w=1400&q=78"
             alt=""
             aria-hidden="true"
+            loading="lazy"
+            decoding="async"
             className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-luminosity"
           />
           <div
@@ -540,46 +555,117 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* WARM LIGHT FOOTER */}
-      <footer className="mt-auto bg-gradient-to-b from-[#FAF3EA] to-[#F3E6D8] text-foreground border-t border-gold/30 pb-20 md:pb-0">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-8 border-b border-border-strong/60">
-            <div className="space-y-2">
+      {/* 4-COLUMN CORPORATE SAAS FOOTER */}
+      <footer className="mt-auto bg-gradient-to-b from-[#FAF3EA] to-[#F3E6D8] text-foreground border-t border-gold/30 pb-24 md:pb-0">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-10">
+          <div className="grid gap-10 md:grid-cols-12 pb-10 border-b border-border-strong/60">
+            {/* Col 1: Brand + Slogan + Language Switcher */}
+            <div className="md:col-span-5 space-y-4">
               <Logo size="md" showSlogan slogan={t.brand.slogan} />
-              <p className="text-xs text-muted max-w-md">{t.landing.footer.desc}</p>
+              <p className="text-xs sm:text-sm text-muted max-w-sm leading-relaxed">
+                {t.landing.footer.desc}
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <LanguageSwitcher variant="light" />
+                <Link
+                  href={user ? dashboardHref : "/kayit"}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary-deep transition-colors shadow-xs"
+                >
+                  {user ? t.landing.footer.ctaAuthed : t.landing.footer.ctaGuest}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
-            <Link
-              href={user ? dashboardHref : "/kayit"}
-              className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-accent px-6 py-3.5 text-sm font-bold text-white hover:brightness-105 transition-all shadow-md"
-            >
-              {user ? t.landing.footer.ctaAuthed : t.landing.footer.ctaGuest}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+
+            {/* Col 2: Platform */}
+            <div className="md:col-span-2 space-y-3">
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary-deep">
+                Platform
+              </h3>
+              <ul className="space-y-2 text-xs text-muted">
+                <li>
+                  <a href="#nasil-calisir" className="hover:text-primary transition-colors">
+                    {t.landing.nav.howItWorks}
+                  </a>
+                </li>
+                <li>
+                  <a href="#ozellikler" className="hover:text-primary transition-colors">
+                    {t.landing.nav.features}
+                  </a>
+                </li>
+                <li>
+                  <a href="#paketler" className="hover:text-primary transition-colors">
+                    {t.landing.nav.pricing}
+                  </a>
+                </li>
+                <li>
+                  <a href="#sss" className="hover:text-primary transition-colors">
+                    {t.landing.nav.faq}
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            {/* Col 3: Tools & Access */}
+            <div className="md:col-span-2 space-y-3">
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary-deep">
+                {locale === "tr" ? "Çözümler" : locale === "de" ? "Lösungen" : "Solutions"}
+              </h3>
+              <ul className="space-y-2 text-xs text-muted">
+                <li>
+                  <Link href="/ucretsiz-cekilis" className="hover:text-primary transition-colors">
+                    {t.landing.footer.quickDraw}
+                  </Link>
+                </li>
+                <li>
+                  <a href="#planlayici" className="hover:text-primary transition-colors">
+                    {t.landing.hero.ctaPlanner}
+                  </a>
+                </li>
+                <li>
+                  <Link href="/giris" className="hover:text-primary transition-colors">
+                    {t.landing.nav.login}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/kayit" className="hover:text-primary transition-colors">
+                    {t.landing.nav.startFree}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Col 4: Legal & Security */}
+            <div className="md:col-span-3 space-y-3">
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary-deep">
+                {locale === "tr" ? "Güven & Yasal" : locale === "de" ? "Rechtliches" : "Trust & Legal"}
+              </h3>
+              <ul className="space-y-2 text-xs text-muted">
+                <li>
+                  <Link href="/kvkk" className="hover:text-primary transition-colors">
+                    {t.landing.footer.kvkk}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/gizlilik" className="hover:text-primary transition-colors">
+                    {t.landing.footer.privacy}
+                  </Link>
+                </li>
+                <li className="flex items-center gap-1.5 text-foreground/80 font-medium pt-1">
+                  <ShieldCheck className="h-3.5 w-3.5 text-success shrink-0" />
+                  <span>Zero-Knowledge · GDPR / KVKK</span>
+                </li>
+              </ul>
+            </div>
           </div>
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted text-center sm:text-left">
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted text-center sm:text-left">
             <span>
               © {new Date().getFullYear()} Surprillo. {t.landing.footer.rights}
             </span>
-            <div className="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-5 w-full sm:w-auto">
-              <Link
-                href="/ucretsiz-cekilis"
-                className="inline-flex items-center justify-center rounded-lg py-1.5 hover:text-primary font-medium"
-              >
-                {t.landing.footer.quickDraw}
-              </Link>
-              <Link
-                href="/kvkk"
-                className="inline-flex items-center justify-center rounded-lg py-1.5 hover:text-primary font-medium"
-              >
-                {t.landing.footer.kvkk}
-              </Link>
-              <Link
-                href="/gizlilik"
-                className="inline-flex items-center justify-center rounded-lg py-1.5 hover:text-primary font-medium"
-              >
-                {t.landing.footer.privacy}
-              </Link>
-            </div>
+            <span className="text-[11px] font-medium text-foreground/70">
+              surprillo.com · {t.brand.slogan}
+            </span>
           </div>
         </div>
       </footer>

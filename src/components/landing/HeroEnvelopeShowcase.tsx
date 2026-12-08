@@ -67,6 +67,33 @@ export function HeroEnvelopeShowcase() {
         className="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-[radial-gradient(circle_at_60%_20%,rgba(215,182,109,0.28),transparent_58%),radial-gradient(circle_at_20%_85%,rgba(197,45,73,0.28),transparent_55%)] blur-xl"
       />
 
+      {/* Floating Glass Micro-Badge (Desktop 3D depth accent) */}
+      <motion.div
+        animate={{ y: [0, -6, 0] }}
+        transition={{ repeat: Infinity, duration: 4.4, ease: "easeInOut" }}
+        className="hidden sm:flex absolute -top-4 -right-3 z-20 items-center gap-2 rounded-2xl border border-gold/50 bg-white/95 px-3.5 py-2 shadow-[0_12px_28px_rgba(84,19,41,0.14)] backdrop-blur-md"
+      >
+        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-success-soft text-success">
+          <Sparkles className="h-3.5 w-3.5" />
+        </span>
+        <div className="leading-tight">
+          <p className="text-[10px] font-bold text-primary-deep">
+            {locale === "tr"
+              ? "Ofis TV & Kargo Hazır"
+              : locale === "de"
+                ? "TV-Modus & Remote"
+                : "TV Mode & Remote Ready"}
+          </p>
+          <p className="text-[9px] font-medium text-muted">
+            {locale === "tr"
+              ? "3 dakikada kurulum"
+              : locale === "de"
+                ? "Startklar in 3 Min."
+                : "3-min HR setup"}
+          </p>
+        </div>
+      </motion.div>
+
       <div className="relative rounded-[28px] border border-gold/45 bg-white/90 backdrop-blur-xl p-5 sm:p-7 shadow-[0_24px_70px_rgba(123,23,56,0.14)]">
         <div className="flex items-center justify-between pb-4 mb-5 border-b border-border">
           <div className="flex items-center gap-2">
