@@ -379,13 +379,13 @@ const tr: Dictionary = {
       eyebrow: "Şeffaf Kurumsal Planlar",
       heading: "Her ölçekte ofis ve şirket için hazır",
       subheading:
-        "25 çalışana kadar tamamen ücretsiz başlayın; ekibiniz büyüdükçe kurumsal özelliklerle ölçeklenin.",
+        "10 çalışana kadar tamamen ücretsiz başlayın; piyasadaki en uygun kurumsal fiyatlarla ekibiniz büyüdükçe ölçeklenin.",
       popularBadge: "En Çok Tercih Edilen",
       upToMembers: "çalışana kadar",
       unlimitedMembers: "Sınırsız çalışan",
       customOffer: "Özel teklif",
       freePrice: "Ücretsiz",
-      ctaEnterprise: "Kurumsal Hesap Aç",
+      ctaEnterprise: "Kurumsal Teklif Al",
       ctaFree: "Ücretsiz Başla",
       ctaPaid: "Hemen Başla",
       plans: {
@@ -393,7 +393,7 @@ const tr: Dictionary = {
           name: "Ücretsiz",
           tagline: "Küçük ekipler için tam teşekküllü gizli hediyeleşme.",
           highlights: [
-            "25 çalışana kadar ücretsiz",
+            "10 çalışana kadar ücretsiz",
             "Akıllı çekiliş & Gizemli Zarf 2.0",
             "Hediye tercih formu ve teslim takibi",
             "Anonim soru-cevap mesajlaşma",
@@ -401,22 +401,22 @@ const tr: Dictionary = {
         },
         STARTER: {
           name: "Başlangıç",
-          tagline: "Büyüyen ofisler için toplu davet ve departman yönetimi.",
+          tagline: "Büyüyen ofisler için çoklu etkinlik ve toplu davet.",
           highlights: [
-            "100 çalışana kadar",
-            "Departman bazlı etkinlikler",
+            "30 çalışana kadar (~23 TL/kişi)",
+            "5 aktif etkinlik & tekrarlayan takvim",
             "Toplu Excel / CSV çalışan aktarımı",
             "Dijital hediye kartları & PDF",
           ],
         },
         PRO: {
-          name: "Pro",
-          tagline: "Yıl boyu çalışan mutluluğu ve akıllı otomasyon.",
+          name: "Profesyonel",
+          tagline: "Departman yönetimi, hediye asistanı ve yıl boyu kültür.",
           highlights: [
-            "500 çalışana kadar",
+            "150 çalışana kadar (~11 TL/kişi)",
+            "Departman bazlı kurallar & sınırsız etkinlik",
             "Akıllı hediye öneri asistanı",
-            "Tekrarlayan etkinlikler & hatırlatmalar",
-            "Surprillo Community & analitik",
+            "Surprillo Community & e-Fatura desteği",
           ],
         },
         ENTERPRISE: {
@@ -731,13 +731,13 @@ const en: Dictionary = {
       eyebrow: "Transparent Corporate Plans",
       heading: "Ready for offices and companies of every size",
       subheading:
-        "Start completely free for up to 25 employees; scale seamlessly with corporate features as your team grows.",
+        "Start free for up to 10 employees; scale affordably with transparent annual and single-event options.",
       popularBadge: "Most Popular",
       upToMembers: "employees max",
       unlimitedMembers: "Unlimited employees",
       customOffer: "Custom quote",
       freePrice: "Free",
-      ctaEnterprise: "Open Enterprise Account",
+      ctaEnterprise: "Request Quote",
       ctaFree: "Start Free",
       ctaPaid: "Get Started",
       plans: {
@@ -745,7 +745,7 @@ const en: Dictionary = {
           name: "Free",
           tagline: "Full-featured secret gift exchange for small teams.",
           highlights: [
-            "Free up to 25 employees",
+            "Free up to 10 employees",
             "Smart matching & Mystery Envelope 2.0",
             "Wishlists & gift delivery tracking",
             "Anonymous Q&A messaging",
@@ -753,22 +753,22 @@ const en: Dictionary = {
         },
         STARTER: {
           name: "Starter",
-          tagline: "Bulk invites and department management for growing offices.",
+          tagline: "Multi-event management and bulk invites for growing offices.",
           highlights: [
-            "Up to 100 employees",
-            "Department-scoped events",
+            "Up to 30 employees",
+            "5 active events & recurring schedule",
             "Bulk Excel / CSV employee import",
             "Digital gift cards & printable PDF",
           ],
         },
         PRO: {
-          name: "Pro",
-          tagline: "Year-round employee happiness and smart automation.",
+          name: "Professional",
+          tagline: "Department rules, gift assistant, and year-round culture.",
           highlights: [
-            "Up to 500 employees",
+            "Up to 150 employees",
+            "Department rules & unlimited events",
             "Smart gift suggestion assistant",
-            "Recurring events & automated reminders",
-            "Surprillo Community & analytics",
+            "Surprillo Community & priority invoicing",
           ],
         },
         ENTERPRISE: {
@@ -1083,13 +1083,13 @@ const de: Dictionary = {
       eyebrow: "Transparente Firmentarife",
       heading: "Bereit für Büros und Unternehmen jeder Größe",
       subheading:
-        "Bis zu 25 Mitarbeitende dauerhaft kostenlos starten; bei Wachstum flexibel erweitern.",
+        "Bis zu 10 Mitarbeitende dauerhaft kostenlos starten; bei Wachstum flexibel und fair erweitern.",
       popularBadge: "Am beliebtesten",
       upToMembers: "Mitarbeitende max.",
       unlimitedMembers: "Unbegrenzte Mitarbeitende",
       customOffer: "Individuelles Angebot",
       freePrice: "Kostenlos",
-      ctaEnterprise: "Enterprise-Konto erstellen",
+      ctaEnterprise: "Angebot anfordern",
       ctaFree: "Kostenlos starten",
       ctaPaid: "Jetzt starten",
       plans: {
@@ -1097,7 +1097,7 @@ const de: Dictionary = {
           name: "Kostenlos",
           tagline: "Vollständiges geheimes Wichteln für kleine Teams.",
           highlights: [
-            "Kostenlos bis 25 Mitarbeitende",
+            "Kostenlos bis 10 Mitarbeitende",
             "Smart-Matching & Umschlag 2.0",
             "Wunschlisten & Lieferstatus",
             "Anonyme Fragen & Antworten",
@@ -1105,22 +1105,22 @@ const de: Dictionary = {
         },
         STARTER: {
           name: "Starter",
-          tagline: "Masseneinladungen und Abteilungen für wachsende Büros.",
+          tagline: "Mehrere Events und Excel-Import für wachsende Büros.",
           highlights: [
-            "Bis zu 100 Mitarbeitende",
-            "Abteilungsbezogene Events",
+            "Bis zu 30 Mitarbeitende",
+            "5 aktive Events & Serien-Kalender",
             "Excel / CSV-Mitarbeiterimport",
             "Digitale Grußkarten & PDF",
           ],
         },
         PRO: {
-          name: "Pro",
-          tagline: "Ganzjährige Teamfreude und intelligente Automatisierung.",
+          name: "Professional",
+          tagline: "Abteilungsregeln, Geschenk-Assistent & Teamkultur.",
           highlights: [
-            "Bis zu 500 Mitarbeitende",
+            "Bis zu 150 Mitarbeitende",
+            "Abteilungsregeln & unbegrenzte Events",
             "Smarter Geschenk-Assistent",
-            "Wiederkehrende Events & Erinnerungen",
-            "Surprillo Community & Analysen",
+            "Surprillo Community & Firmenrechnung",
           ],
         },
         ENTERPRISE: {

@@ -1,7 +1,7 @@
 import { Resend } from "resend";
 
 const resendApiKey = process.env.RESEND_API_KEY;
-const emailFrom = process.env.EMAIL_FROM || "Hediye Ofis <bildirim@hediyeofis.com>";
+const emailFrom = process.env.EMAIL_FROM || "Surprillo <bildirim@surprillo.com>";
 
 let resendClient: Resend | null = null;
 

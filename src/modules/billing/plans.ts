@@ -18,10 +18,14 @@ export interface PlanDefinition {
   maxMembers: number | null; // null = unlimited
   maxActiveEvents: number | null;
   features: PlanFeature[];
-  /** Monthly price in kuruş (1/100 TL). null = contact sales. PLACEHOLDER values — business must confirm. */
+  /** Monthly price in kuruş (1/100 TL). null = contact sales. */
   priceMonthlyKurus: number | null;
+  /** Annual price in kuruş (10 months = 2 months free). null = contact sales. */
+  priceYearlyKurus: number | null;
   highlights: string[];
 }
+
+export const SINGLE_EVENT_PASS_KURUS = 249000; // 2.490 TL + KDV tek seferlik (200 çalışana kadar)
 
 const STARTER_FEATURES: PlanFeature[] = ["reports", "bulkImport", "recurring"];
 const PRO_FEATURES: PlanFeature[] = [
@@ -41,6 +45,7 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
     maxActiveEvents: 1,
     features: [],
     priceMonthlyKurus: 0,
+    priceYearlyKurus: 0,
     highlights: [
       "10 çalışana kadar",
       "1 aktif etkinlik",
@@ -53,12 +58,13 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
     tier: "STARTER",
     name: "Başlangıç",
     tagline: "Büyüyen ekipler için çoklu etkinlik ve raporlama.",
-    maxMembers: 25,
+    maxMembers: 30,
     maxActiveEvents: 5,
     features: STARTER_FEATURES,
-    priceMonthlyKurus: 99000,
+    priceMonthlyKurus: 69000,
+    priceYearlyKurus: 690000,
     highlights: [
-      "25 çalışana kadar",
+      "30 çalışana kadar",
       "5 aktif etkinlik",
       "Excel ile toplu davet",
       "Temel raporlama",
@@ -69,17 +75,18 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
     tier: "PRO",
     name: "Profesyonel",
     tagline: "Departman yönetimi, akıllı eşleştirme ve öneri asistanı.",
-    maxMembers: 100,
+    maxMembers: 150,
     maxActiveEvents: null,
     features: PRO_FEATURES,
-    priceMonthlyKurus: 249000,
+    priceMonthlyKurus: 169000,
+    priceYearlyKurus: 1690000,
     highlights: [
-      "100 çalışana kadar",
+      "150 çalışana kadar",
       "Sınırsız aktif etkinlik",
       "Departman yönetimi ve kuralları",
       "Hediye öneri asistanı",
       "Topluluk modülü",
-      "Öncelikli destek",
+      "Öncelikli e-Fatura & destek",
     ],
   },
   ENTERPRISE: {
@@ -90,12 +97,13 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
     maxActiveEvents: null,
     features: [...PRO_FEATURES, "branding"],
     priceMonthlyKurus: null,
+    priceYearlyKurus: null,
     highlights: [
       "Sınırsız çalışan",
       "Özel marka renkleri ve logo",
       "Gelişmiş yetkilendirme ve raporlama",
-      "Kurumsal destek",
-      "API entegrasyonu (yol haritasında)",
+      "Özel kurumsal destek & e-Fatura",
+      "Yıllık kurumsal sözleşme & SLA",
     ],
   },
 };
@@ -114,10 +122,11 @@ export function hasFeature(plan: PlanTier, feature: PlanFeature): boolean {
   return PLANS[plan].features.includes(feature);
 }
 
-export function formatPriceKurus(kurus: number | null): string {
+export function formatPriceKurus(kurus: number | null, cycle: "MONTHLY" | "ANNUAL" = "MONTHLY"): string {
   if (kurus === null) return "Özel teklif";
   if (kurus === 0) return "Ücretsiz";
-  return `${(kurus / 100).toLocaleString("tr-TR")} TL / ay`;
+  const suffix = cycle === "ANNUAL" ? "TL / yıl" : "TL / ay";
+  return `${(kurus / 100).toLocaleString("tr-TR")} ${suffix}`;
 }
 
 export interface CompanyPlanInfo {

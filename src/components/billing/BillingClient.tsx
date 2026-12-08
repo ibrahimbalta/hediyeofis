@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Check, CreditCard, Mail, Receipt, Sparkles } from "lucide-react";
+import { Check, CreditCard, Gift, Landmark, Receipt, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ui/progress";
 import { LoadingState } from "@/components/ui/states";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { QuoteRequestModal, type QuotePackageType } from "@/components/billing/QuoteRequestModal";
 import { formatDateTR } from "@/lib/format";
 import {
   formatPriceKurus,
@@ -47,6 +48,9 @@ export function BillingClient() {
   const [data, setData] = useState<BillingResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [upgrading, setUpgrading] = useState<string | null>(null);
+  const [cycle, setCycle] = useState<"MONTHLY" | "ANNUAL">("ANNUAL");
+  const [quoteOpen, setQuoteOpen] = useState(false);
+  const [quotePkg, setQuotePkg] = useState<QuotePackageType>("PRO_ANNUAL");
 
   const ui =
     locale === "tr"
@@ -58,15 +62,23 @@ export function BillingClient() {
           seatsLabel: "Çalışan + Bekleyen Davet",
           eventsLabel: "Aktif Etkinlik",
           unlimited: "Sınırsız",
-          infoBannerTitle: "Bilgi:",
+          monthly: "Aylık",
+          annual: "Yıllık",
+          saveBadge: "2 Ay Bedava",
+          infoBannerTitle: "Kurumsal Ödeme:",
           infoBannerBody:
-            "Online ödeme sağlayıcısı bu ortamda henüz yapılandırılmadı. Paket değişikliği için kurumsal satış ekibimizle iletişime geçebilir veya yönetici üzerinden manuel tanımlama yapabilirsiniz.",
+            "Kredi kartı veya Havale/EFT + Resmi e-Fatura ile paketinizi 10 dakikada aktif edebilirsiniz.",
           activeBadge: "Aktif",
           currentPlanBtn: "Mevcut Paketiniz",
-          contactBtn: "İletişime Geçin",
-          upgradeBtn: "Pakete Geç",
-          notConfiguredBtn: "Ödeme Yapılandırılmadı",
+          contactBtn: "Kurumsal Teklif Al",
+          upgradeBtn: "Kartla Pakete Geç",
+          eftBtn: "Havale / EFT & e-Fatura",
           basePlanBtn: "Temel Paket",
+          singleBadge: "Aboneliksiz · Tek Seferlik",
+          singleTitle: "Tek Etkinlik / Yılbaşı Paketi — 2.490 TL + KDV",
+          singleDesc:
+            "200 çalışana kadar tek büyük yılbaşı veya şirket etkinliği. Abonelik yok, tek e-Fatura ile anında aktivasyon.",
+          singleBtn: "Tek Etkinlik Talebi Oluştur",
           invoicesTitle: "Fatura Geçmişi",
           noInvoices: "Henüz oluşturulmuş fatura bulunmuyor.",
           planSuffix: "Paketi",
@@ -80,15 +92,23 @@ export function BillingClient() {
             seatsLabel: "Mitarbeitende + Einladungen",
             eventsLabel: "Aktive Events",
             unlimited: "Unbegrenzt",
-            infoBannerTitle: "Hinweis:",
+            monthly: "Monatlich",
+            annual: "Jährlich",
+            saveBadge: "2 Mon. gratis",
+            infoBannerTitle: "Firmenzahlung:",
             infoBannerBody:
-              "Online-Zahlungen sind in dieser Umgebung noch nicht aktiviert. Kontaktieren Sie unseren Vertrieb oder lassen Sie ein Upgrade manuell freischalten.",
+              "Aktivieren Sie Ihren Tarif per Überweisung & Firmenrechnung in 10 Minuten.",
             activeBadge: "Aktiv",
             currentPlanBtn: "Aktueller Tarif",
-            contactBtn: "Kontakt aufnehmen",
-            upgradeBtn: "Tarif wählen",
-            notConfiguredBtn: "Zahlung nicht aktiv",
+            contactBtn: "Angebot anfordern",
+            upgradeBtn: "Mit Karte upgraden",
+            eftBtn: "Per Rechnung / Überweisung",
             basePlanBtn: "Basistarif",
+            singleBadge: "Kein Abo · Einmalig",
+            singleTitle: "Einzel-Event-Pass — 69 € (bis 200 Pers.)",
+            singleDesc:
+              "Einmaliges Firmenevent ohne laufendes Abo — offizielle Rechnung & sofortige Freischaltung.",
+            singleBtn: "Einzel-Event anfragen",
             invoicesTitle: "Rechnungsverlauf",
             noInvoices: "Noch keine Rechnungen vorhanden.",
             planSuffix: "Tarif",
@@ -101,24 +121,43 @@ export function BillingClient() {
             seatsLabel: "Employees + Pending Invites",
             eventsLabel: "Active Events",
             unlimited: "Unlimited",
-            infoBannerTitle: "Note:",
+            monthly: "Monthly",
+            annual: "Annual",
+            saveBadge: "2 Months Free",
+            infoBannerTitle: "Corporate Billing:",
             infoBannerBody:
-              "Online payment gateway is not configured in this environment yet. Contact our enterprise sales team or request a manual upgrade.",
+              "Activate your plan in 10 minutes via corporate e-Invoice & Bank Transfer (EFT) or card checkout.",
             activeBadge: "Active",
             currentPlanBtn: "Current Plan",
-            contactBtn: "Contact Sales",
-            upgradeBtn: "Upgrade Plan",
-            notConfiguredBtn: "Checkout Not Active",
-            basePlanBtn: "Starter Tier",
+            contactBtn: "Request Quote",
+            upgradeBtn: "Upgrade with Card",
+            eftBtn: "Pay via EFT / Invoice",
+            basePlanBtn: "Free Tier",
+            singleBadge: "No Subscription · One-Time",
+            singleTitle: "Single Event / Holiday Pass — $69 one-time",
+            singleDesc:
+              "Run one company-wide event for up to 200 employees with a single corporate invoice and no recurring charges.",
+            singleBtn: "Request Single Event Pass",
             invoicesTitle: "Invoice History",
             noInvoices: "No invoices generated yet.",
             planSuffix: "Plan",
           };
 
-  const globalPrices: Record<string, { en: string; de: string }> = {
-    STARTER: { en: "$19/mo", de: "19 €/Monat" },
-    PRO: { en: "$49/mo", de: "49 €/Monat" },
+  const globalPrices: Record<string, { monthly: { en: string; de: string }; annual: { en: string; de: string } }> = {
+    STARTER: {
+      monthly: { en: "$15 / mo", de: "15 € / Mon." },
+      annual: { en: "$150 / yr", de: "150 € / Jahr" },
+    },
+    PRO: {
+      monthly: { en: "$39 / mo", de: "39 € / Mon." },
+      annual: { en: "$390 / yr", de: "390 € / Jahr" },
+    },
   };
+
+  function openQuote(pkg: QuotePackageType) {
+    setQuotePkg(pkg);
+    setQuoteOpen(true);
+  }
 
   useEffect(() => {
     fetch("/api/billing")
@@ -133,7 +172,7 @@ export function BillingClient() {
       const res = await fetch("/api/billing/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan }),
+        body: JSON.stringify({ plan, billingCycle: cycle }),
       });
       const json = await res.json();
       if (!res.ok) {
@@ -152,7 +191,7 @@ export function BillingClient() {
 
   if (loading || !data) return <LoadingState message={ui.loading} />;
 
-  const { plan, usage, invoices, paymentConfigured, salesEmail } = data;
+  const { plan, usage, invoices, paymentConfigured } = data;
   const localizedCurrentPlan = t.landing.pricing.plans[plan.tier];
   const totalSeatsUsed = usage.members + usage.pendingInvites;
   const memberPct = plan.plan.maxMembers
@@ -208,11 +247,34 @@ export function BillingClient() {
         </CardContent>
       </Card>
 
-      {!paymentConfigured && (
-        <div className="rounded-2xl border border-warning/40 bg-warning-soft px-4 py-3 text-xs text-foreground">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-gold/40 bg-gold-soft/50 px-4 py-3 text-xs text-foreground">
+        <div>
           <strong>{ui.infoBannerTitle}</strong> {ui.infoBannerBody}
         </div>
-      )}
+        <div className="inline-flex items-center self-start sm:self-auto rounded-full border border-border-strong bg-surface p-0.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setCycle("MONTHLY")}
+            className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+              cycle === "MONTHLY" ? "bg-primary text-white" : "text-muted hover:text-foreground"
+            }`}
+          >
+            {ui.monthly}
+          </button>
+          <button
+            type="button"
+            onClick={() => setCycle("ANNUAL")}
+            className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+              cycle === "ANNUAL" ? "bg-primary text-white" : "text-muted hover:text-foreground"
+            }`}
+          >
+            {ui.annual}
+            <span className="rounded-full bg-gold px-1.5 py-0.5 text-[10px] text-primary-deep">
+              {ui.saveBadge}
+            </span>
+          </button>
+        </div>
+      </div>
 
       {/* Plans Grid */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -221,14 +283,28 @@ export function BillingClient() {
           const lp = t.landing.pricing.plans[tier];
           const isCurrent = plan.tier === tier;
           const canPayOnline = tier === "STARTER" || tier === "PRO";
+          const kurus = cycle === "ANNUAL" ? def.priceYearlyKurus : def.priceMonthlyKurus;
           const displayPrice =
-            def.priceMonthlyKurus === null
+            kurus === null
               ? t.landing.pricing.customOffer
-              : def.priceMonthlyKurus === 0
+              : kurus === 0
                 ? t.landing.pricing.freePrice
                 : locale === "tr"
-                  ? formatPriceKurus(def.priceMonthlyKurus)
-                  : globalPrices[tier]?.[locale] ?? formatPriceKurus(def.priceMonthlyKurus);
+                  ? formatPriceKurus(kurus, cycle)
+                  : (cycle === "ANNUAL"
+                      ? globalPrices[tier]?.annual[locale]
+                      : globalPrices[tier]?.monthly[locale]) ?? formatPriceKurus(kurus, cycle);
+
+          const quoteTarget: QuotePackageType =
+            tier === "ENTERPRISE"
+              ? "ENTERPRISE"
+              : tier === "STARTER"
+                ? cycle === "ANNUAL"
+                  ? "STARTER_ANNUAL"
+                  : "STARTER_MONTHLY"
+                : cycle === "ANNUAL"
+                  ? "PRO_ANNUAL"
+                  : "PRO_MONTHLY";
 
           return (
             <Card
@@ -258,30 +334,42 @@ export function BillingClient() {
                 </ul>
               </div>
 
-              <div className="pt-5">
+              <div className="pt-5 space-y-2">
                 {isCurrent ? (
                   <Button variant="outline" disabled className="w-full">
                     {ui.currentPlanBtn}
                   </Button>
                 ) : tier === "ENTERPRISE" ? (
-                  <a
-                    href={salesEmail ? `mailto:${salesEmail}?subject=Surprillo Enterprise` : "#"}
-                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-white hover:bg-primary-deep"
-                  >
-                    <Mail className="h-3.5 w-3.5" />
-                    {ui.contactBtn}
-                  </a>
-                ) : canPayOnline ? (
                   <Button
-                    variant={tier === "PRO" ? "gold" : "primary"}
-                    disabled={!paymentConfigured}
-                    loading={upgrading === tier}
-                    onClick={() => handleCheckout(tier)}
+                    variant="primary"
+                    onClick={() => openQuote("ENTERPRISE")}
                     className="w-full"
                   >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    {paymentConfigured ? ui.upgradeBtn : ui.notConfiguredBtn}
+                    <Landmark className="h-3.5 w-3.5" />
+                    {ui.contactBtn}
                   </Button>
+                ) : canPayOnline ? (
+                  <>
+                    {paymentConfigured && (
+                      <Button
+                        variant={tier === "PRO" ? "gold" : "primary"}
+                        loading={upgrading === tier}
+                        onClick={() => handleCheckout(tier)}
+                        className="w-full"
+                      >
+                        <Sparkles className="h-3.5 w-3.5" />
+                        {ui.upgradeBtn}
+                      </Button>
+                    )}
+                    <Button
+                      variant={paymentConfigured ? "outline" : tier === "PRO" ? "gold" : "primary"}
+                      onClick={() => openQuote(quoteTarget)}
+                      className="w-full"
+                    >
+                      <Landmark className="h-3.5 w-3.5" />
+                      {ui.eftBtn}
+                    </Button>
+                  </>
                 ) : (
                   <Button variant="outline" disabled className="w-full">
                     {ui.basePlanBtn}
@@ -292,6 +380,36 @@ export function BillingClient() {
           );
         })}
       </div>
+
+      {/* Single Event / Holiday Pass Banner */}
+      <Card className="border-gold/50 bg-gradient-to-r from-[#FFFDF8] to-[#FAF2E4] p-5 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="space-y-1">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+              <Gift className="h-3.5 w-3.5" />
+              {ui.singleBadge}
+            </span>
+            <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-primary-deep">
+              {ui.singleTitle}
+            </h3>
+            <p className="text-xs text-muted max-w-xl">{ui.singleDesc}</p>
+          </div>
+          <Button
+            variant="primary"
+            onClick={() => openQuote("SINGLE_EVENT")}
+            className="w-full sm:w-auto shrink-0"
+          >
+            <Landmark className="h-4 w-4" />
+            {ui.singleBtn}
+          </Button>
+        </div>
+      </Card>
+
+      <QuoteRequestModal
+        open={quoteOpen}
+        onOpenChange={setQuoteOpen}
+        defaultPackage={quotePkg}
+      />
 
       {/* Invoices Table */}
       <Card>

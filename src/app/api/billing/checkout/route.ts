@@ -15,6 +15,7 @@ import { getActivePaymentProvider } from "@/modules/billing/providers/iyzico";
 
 const checkoutSchema = z.object({
   plan: z.enum(["STARTER", "PRO"]),
+  billingCycle: z.enum(["MONTHLY", "ANNUAL"]).default("MONTHLY"),
 });
 
 export async function POST(request: NextRequest) {
@@ -46,19 +47,25 @@ export async function POST(request: NextRequest) {
   }
 
   const planDef = PLANS[parsed.data.plan as PlanTier];
-  if (!planDef.priceMonthlyKurus) {
+  const isAnnual = parsed.data.billingCycle === "ANNUAL";
+  const amountKurus = isAnnual ? planDef.priceYearlyKurus : planDef.priceMonthlyKurus;
+  if (!amountKurus) {
     return NextResponse.json({ error: "Bu paket için kurumsal satışla iletişime geçin." }, { status: 400 });
   }
 
   const now = new Date();
   const periodEnd = new Date(now);
-  periodEnd.setMonth(periodEnd.getMonth() + 1);
+  if (isAnnual) {
+    periodEnd.setFullYear(periodEnd.getFullYear() + 1);
+  } else {
+    periodEnd.setMonth(periodEnd.getMonth() + 1);
+  }
 
   const invoice = await prisma.invoice.create({
     data: {
       companyId: membership.companyId,
       plan: planDef.tier,
-      amountKurus: planDef.priceMonthlyKurus,
+      amountKurus,
       currency: "TRY",
       status: InvoiceStatus.PENDING,
       periodStart: now,
@@ -81,7 +88,7 @@ export async function POST(request: NextRequest) {
       companyId: membership.companyId,
       companyName: membership.company.name,
       plan: planDef.tier,
-      amountKurus: planDef.priceMonthlyKurus,
+      amountKurus,
       buyer: {
         id: user.id,
         name: user.name,

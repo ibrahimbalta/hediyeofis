@@ -3,7 +3,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   Building2,
-  Check,
   Gift,
   Heart,
   Lock,
@@ -19,6 +18,7 @@ import { PlatformShowcase } from "@/components/landing/PlatformShowcase";
 import { ComparisonSection } from "@/components/landing/ComparisonSection";
 import { CorporatePlanner } from "@/components/landing/CorporatePlanner";
 import { BentoShowcase } from "@/components/landing/BentoShowcase";
+import { PricingSection } from "@/components/landing/PricingSection";
 import { FaqSection } from "@/components/landing/FaqSection";
 import {
   MobileLandingBottomBar,
@@ -28,7 +28,7 @@ import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { getSessionUser } from "@/lib/session";
 import { getServerI18n } from "@/lib/i18n/server";
 import { isManagerRole } from "@/modules/rbac/permissions";
-import { formatPriceKurus, PLAN_ORDER, PLANS } from "@/modules/billing/plans";
+import { PLAN_ORDER, PLANS } from "@/modules/billing/plans";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -64,41 +64,6 @@ export default async function HomePage() {
     image: STEP_IMAGES[idx] ?? STEP_IMAGES[0],
   }));
 
-  const globalPrices: Record<string, { en: string; de: string }> = {
-    STARTER: { en: "$19/mo", de: "19 €/Monat" },
-    PRO: { en: "$49/mo", de: "49 €/Monat" },
-  };
-
-  const plans = PLAN_ORDER.map((tier) => {
-    const p = PLANS[tier];
-    const lp = t.landing.pricing.plans[tier];
-    const price =
-      p.priceMonthlyKurus === null
-        ? t.landing.pricing.customOffer
-        : p.priceMonthlyKurus === 0
-          ? t.landing.pricing.freePrice
-          : locale === "tr"
-            ? formatPriceKurus(p.priceMonthlyKurus)
-            : globalPrices[tier]?.[locale] ?? formatPriceKurus(p.priceMonthlyKurus);
-    return {
-      tier,
-      name: lp.name,
-      price,
-      period: p.maxMembers
-        ? `${p.maxMembers} ${t.landing.pricing.upToMembers}`
-        : t.landing.pricing.unlimitedMembers,
-      desc: lp.tagline,
-      featured: tier === "PRO",
-      cta:
-        tier === "ENTERPRISE"
-          ? t.landing.pricing.ctaEnterprise
-          : tier === "FREE"
-            ? t.landing.pricing.ctaFree
-            : t.landing.pricing.ctaPaid,
-      features: lp.highlights,
-    };
-  });
-
   const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "");
   const jsonLd = [
     {
@@ -122,9 +87,9 @@ export default async function HomePage() {
           locale === "tr"
             ? ((PLANS[tier].priceMonthlyKurus ?? 0) / 100).toFixed(2)
             : tier === "STARTER"
-              ? "19.00"
+              ? "15.00"
               : tier === "PRO"
-                ? "49.00"
+                ? "39.00"
                 : "0.00",
         priceCurrency: locale === "tr" ? "TRY" : locale === "de" ? "EUR" : "USD",
       })),
@@ -445,94 +410,10 @@ export default async function HomePage() {
         <CorporatePlanner ctaHref={user ? dashboardHref : "/kayit"} />
       </section>
 
-      {/* PRICING */}
+      {/* PRICING WITH MONTHLY/ANNUAL TOGGLE, SINGLE EVENT PASS & EFT QUOTE */}
       <section id="paketler" className="border-y border-border bg-surface py-18 sm:py-22">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-12">
-          <div className="text-center max-w-2xl mx-auto space-y-3">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-              {t.landing.pricing.eyebrow}
-            </p>
-            <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-primary-deep">
-              {t.landing.pricing.heading}
-            </h2>
-            <p className="text-sm sm:text-base text-muted">{t.landing.pricing.subheading}</p>
-          </div>
-
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 lg:items-stretch">
-            {plans.map((plan) => (
-              <div
-                key={plan.tier}
-                className={`rounded-3xl p-7 flex flex-col justify-between gap-6 transition-all ${
-                  plan.featured
-                    ? "bg-gradient-to-b from-primary-deep to-primary text-white border-2 border-gold shadow-2xl lg:-translate-y-2"
-                    : "bg-background border border-border text-foreground"
-                }`}
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`text-sm font-bold ${
-                        plan.featured ? "text-gold" : "text-primary"
-                      }`}
-                    >
-                      {plan.name}
-                    </span>
-                    {plan.featured && (
-                      <span className="rounded-full bg-gold px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-deep">
-                        {t.landing.pricing.popularBadge}
-                      </span>
-                    )}
-                  </div>
-
-                  <div>
-                    <div className="font-[family-name:var(--font-display)] text-3xl font-bold">
-                      {plan.price}
-                    </div>
-                    <div
-                      className={`text-xs mt-1 ${
-                        plan.featured ? "text-white/75" : "text-muted"
-                      }`}
-                    >
-                      {plan.period}
-                    </div>
-                  </div>
-
-                  <p
-                    className={`text-xs leading-relaxed ${
-                      plan.featured ? "text-white/80" : "text-muted"
-                    }`}
-                  >
-                    {plan.desc}
-                  </p>
-
-                  <ul className="space-y-2.5 pt-2 border-t border-current/10 text-xs">
-                    {plan.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2">
-                        <Check
-                          className={`h-4 w-4 shrink-0 mt-0.5 ${
-                            plan.featured ? "text-gold" : "text-success"
-                          }`}
-                        />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <Link
-                  href={user ? dashboardHref : "/kayit"}
-                  className={`w-full inline-flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition-colors ${
-                    plan.featured
-                      ? "bg-gold text-primary-deep hover:bg-[#e5c983]"
-                      : "bg-primary text-white hover:bg-primary-deep"
-                  }`}
-                >
-                  {plan.cta}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            ))}
-          </div>
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <PricingSection ctaHref={user ? dashboardHref : "/kayit"} />
         </div>
       </section>
 
