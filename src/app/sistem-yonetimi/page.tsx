@@ -27,6 +27,7 @@ export default async function SystemAdminPage() {
     users,
     invoices,
     auditLogs,
+    quoteAuditLogs,
   ] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { deletedAt: { not: null } } }),
@@ -82,6 +83,11 @@ export default async function SystemAdminPage() {
       },
       orderBy: { createdAt: "desc" },
       take: 60,
+    }),
+    prisma.auditLog.findMany({
+      where: { action: "BILLING_QUOTE_REQUEST" },
+      orderBy: { createdAt: "desc" },
+      take: 100,
     }),
   ]);
 
@@ -160,6 +166,22 @@ export default async function SystemAdminPage() {
       actor: log.actor,
       company: log.company,
     })),
+    quoteRequests: quoteAuditLogs.map((q) => {
+      const m = (q.metadata ?? {}) as Record<string, unknown>;
+      return {
+        id: q.id,
+        companyId: q.companyId,
+        createdAt: q.createdAt.toISOString(),
+        companyName: String(m.companyName ?? "—"),
+        contactName: String(m.contactName ?? "—"),
+        email: String(m.email ?? "—"),
+        phone: String(m.phone ?? "—"),
+        employeeCount: String(m.employeeCount ?? "—"),
+        packageLabel: String(m.packageLabel ?? m.packageType ?? "—"),
+        taxNumber: m.taxNumber ? String(m.taxNumber) : null,
+        notes: m.notes ? String(m.notes) : null,
+      };
+    }),
   };
 
   return (

@@ -109,6 +109,20 @@ export interface SuperAdminAuditRow {
   company: { name: string } | null;
 }
 
+export interface SuperAdminQuoteRow {
+  id: string;
+  companyId: string | null;
+  createdAt: string;
+  companyName: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  employeeCount: string;
+  packageLabel: string;
+  taxNumber: string | null;
+  notes: string | null;
+}
+
 export interface SuperAdminInitialData {
   currentUserId: string;
   stats: SuperAdminStats;
@@ -116,6 +130,7 @@ export interface SuperAdminInitialData {
   users: SuperAdminUserRow[];
   invoices: SuperAdminInvoiceRow[];
   auditLogs: SuperAdminAuditRow[];
+  quoteRequests: SuperAdminQuoteRow[];
 }
 
 const PLAN_LABELS: Record<PlanTier, string> = {
@@ -187,13 +202,14 @@ function statusBadgeVariant(
 }
 
 export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const sa = t.superAdmin;
   const [stats, setStats] = useState(initial.stats);
   const [companies, setCompanies] = useState(initial.companies);
   const [users, setUsers] = useState(initial.users);
   const [invoices, setInvoices] = useState(initial.invoices);
   const [auditLogs, setAuditLogs] = useState(initial.auditLogs);
+  const [quoteRequests, setQuoteRequests] = useState(initial.quoteRequests);
   const [refreshing, setRefreshing] = useState(false);
 
   // Filters
@@ -236,6 +252,9 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
       setUsers(data.users);
       setInvoices(data.invoices);
       setAuditLogs(data.auditLogs);
+      if (Array.isArray(data.quoteRequests)) {
+        setQuoteRequests(data.quoteRequests);
+      }
     } finally {
       setRefreshing(false);
     }
@@ -506,6 +525,14 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
           </TabsTrigger>
           <TabsTrigger value="invoices">
             {sa.tabInvoices} ({invoices.length})
+          </TabsTrigger>
+          <TabsTrigger value="quotes">
+            {locale === "tr"
+              ? "Teklif & Havale Talepleri"
+              : locale === "de"
+                ? "Angebotsanfragen"
+                : "Quote & EFT Requests"}{" "}
+            ({quoteRequests.length})
           </TabsTrigger>
           <TabsTrigger value="audit">
             {sa.tabAudit} ({auditLogs.length})
@@ -943,6 +970,114 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
                 </tbody>
               </table>
             </div>
+          </div>
+        </TabsContent>
+
+        {/* TAB 5: CORPORATE QUOTE & EFT REQUESTS */}
+        <TabsContent value="quotes">
+          <div className="card-surface rounded-2xl p-5 space-y-4">
+            {quoteRequests.length === 0 ? (
+              <p className="text-sm text-muted py-6 text-center">
+                {locale === "tr"
+                  ? "Henüz kurumsal teklif veya Havale/EFT talebi bulunmuyor."
+                  : locale === "de"
+                    ? "Noch keine Angebots- oder Rechnungsanfragen vorhanden."
+                    : "No corporate quote or bank transfer requests yet."}
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-krem-border text-bordo-dark/65">
+                      <th className="py-2.5 pr-3">
+                        {locale === "tr" ? "Tarih" : locale === "de" ? "Datum" : "Date"}
+                      </th>
+                      <th className="py-2.5 pr-3">
+                        {locale === "tr" ? "Şirket & Yetkili" : locale === "de" ? "Firma & Kontakt" : "Company & Contact"}
+                      </th>
+                      <th className="py-2.5 pr-3">
+                        {locale === "tr" ? "İletişim" : locale === "de" ? "Erreichbarkeit" : "Contact Info"}
+                      </th>
+                      <th className="py-2.5 pr-3">
+                        {locale === "tr" ? "Paket & Ekip" : locale === "de" ? "Paket & Team" : "Package & Team"}
+                      </th>
+                      <th className="py-2.5 pr-3">
+                        {locale === "tr" ? "Vergi No / Not" : locale === "de" ? "USt-IdNr. / Notiz" : "Tax ID / Notes"}
+                      </th>
+                      <th className="py-2.5 text-right">
+                        {locale === "tr" ? "İşlem" : locale === "de" ? "Aktion" : "Action"}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-krem-border">
+                    {quoteRequests.map((q) => {
+                      const linkedCompany = q.companyId
+                        ? companies.find((co) => co.id === q.companyId)
+                        : null;
+                      return (
+                        <tr key={q.id} className="align-top">
+                          <td className="py-3 pr-3 whitespace-nowrap text-bordo-dark/70">
+                            {formatDateTimeTR(q.createdAt)}
+                          </td>
+                          <td className="py-3 pr-3">
+                            <p className="font-bold text-bordo-dark">{q.companyName}</p>
+                            <p className="text-bordo-dark/70">{q.contactName}</p>
+                          </td>
+                          <td className="py-3 pr-3 space-y-0.5">
+                            <a
+                              href={`mailto:${q.email}`}
+                              className="block font-semibold text-primary hover:underline"
+                            >
+                              {q.email}
+                            </a>
+                            <a
+                              href={`tel:${q.phone}`}
+                              className="block text-bordo-dark/75 hover:underline"
+                            >
+                              {q.phone}
+                            </a>
+                          </td>
+                          <td className="py-3 pr-3 space-y-1">
+                            <Badge variant="gold">{q.packageLabel}</Badge>
+                            <p className="text-[11px] text-muted">
+                              {q.employeeCount}{" "}
+                              {locale === "tr"
+                                ? "çalışan"
+                                : locale === "de"
+                                  ? "Mitarbeitende"
+                                  : "employees"}
+                            </p>
+                          </td>
+                          <td className="py-3 pr-3 max-w-xs space-y-0.5 text-bordo-dark/80">
+                            {q.taxNumber && <p className="font-semibold">{q.taxNumber}</p>}
+                            {q.notes && <p className="text-muted">{q.notes}</p>}
+                            {!q.taxNumber && !q.notes && <span className="text-muted">—</span>}
+                          </td>
+                          <td className="py-3 text-right whitespace-nowrap">
+                            {linkedCompany ? (
+                              <Button
+                                size="sm"
+                                variant="primary"
+                                onClick={() => openSubscriptionDialog(linkedCompany)}
+                              >
+                                {sa.manageSub}
+                              </Button>
+                            ) : (
+                              <a
+                                href={`mailto:${q.email}?subject=Surprillo Proforma`}
+                                className="inline-flex items-center rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-primary hover:bg-surface-muted"
+                              >
+                                {locale === "tr" ? "E-posta Gönder" : locale === "de" ? "E-Mail senden" : "Send Email"}
+                              </a>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </TabsContent>
       </Tabs>
