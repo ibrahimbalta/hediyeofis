@@ -13,6 +13,7 @@ const PRIVATE_PATHS = [
   "/sirket-ayarlari/:path*",
   "/abonelik/:path*",
   "/sistem-yonetimi/:path*",
+  "/super-admin/:path*",
 ];
 
 const nextConfig: NextConfig = {
@@ -29,7 +30,12 @@ const nextConfig: NextConfig = {
     const securityHeaders = [
       { key: "X-Frame-Options", value: "DENY" },
       { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-DNS-Prefetch-Control", value: "off" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      {
+        key: "Content-Security-Policy",
+        value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+      },
       {
         key: "Permissions-Policy",
         value: "camera=(), microphone=(), geolocation=()",

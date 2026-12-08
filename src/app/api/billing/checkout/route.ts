@@ -8,7 +8,13 @@ import {
   getSessionUser,
   unauthorizedResponse,
 } from "@/lib/session";
-import { csrfErrorResponse, getClientIp, verifyCsrfOrigin } from "@/lib/security";
+import {
+  checkRateLimit,
+  csrfErrorResponse,
+  getClientIp,
+  rateLimitResponse,
+  verifyCsrfOrigin,
+} from "@/lib/security";
 import { hasPermission } from "@/modules/rbac/permissions";
 import { PLANS } from "@/modules/billing/plans";
 import { getActivePaymentProvider } from "@/modules/billing/providers/iyzico";
@@ -28,6 +34,9 @@ export async function POST(request: NextRequest) {
   if (!membership || !hasPermission(membership.role, "billing.manage")) {
     return forbiddenResponse("Ödeme başlatma yetkiniz bulunmuyor.");
   }
+
+  const rl = checkRateLimit(`checkout:${membership.companyId}`, 10, 15 * 60_000);
+  if (!rl.allowed) return rateLimitResponse(rl.resetAt);
 
   const body = await request.json();
   const parsed = checkoutSchema.safeParse(body);

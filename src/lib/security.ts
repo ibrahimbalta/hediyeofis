@@ -63,6 +63,26 @@ interface RateBucket {
 }
 
 const rateLimitStore = new Map<string, RateBucket>();
+const MAX_RATE_LIMIT_ENTRIES = 5000;
+
+function pruneExpiredRateLimits(now: number) {
+  if (rateLimitStore.size < MAX_RATE_LIMIT_ENTRIES) return;
+  for (const [key, bucket] of rateLimitStore.entries()) {
+    if (now > bucket.resetAt) {
+      rateLimitStore.delete(key);
+    }
+  }
+  // Safety valve if map is still above cap under flood
+  if (rateLimitStore.size >= MAX_RATE_LIMIT_ENTRIES) {
+    const excess = rateLimitStore.size - Math.floor(MAX_RATE_LIMIT_ENTRIES / 2);
+    let removed = 0;
+    for (const key of rateLimitStore.keys()) {
+      rateLimitStore.delete(key);
+      removed += 1;
+      if (removed >= excess) break;
+    }
+  }
+}
 
 export function checkRateLimit(
   key: string,
@@ -70,6 +90,7 @@ export function checkRateLimit(
   windowMs = 60_000
 ): { allowed: boolean; remaining: number; resetAt: number } {
   const now = Date.now();
+  pruneExpiredRateLimits(now);
   const existing = rateLimitStore.get(key);
 
   if (!existing || now > existing.resetAt) {
@@ -107,6 +128,7 @@ export function rateLimitResponse(resetAt: number) {
 
 /**
  * CSRF / Origin check for state-changing requests (POST, PATCH, PUT, DELETE).
+ * Supports reverse proxies (Coolify/Traefik/Cloudflare) via x-forwarded-host.
  */
 export function verifyCsrfOrigin(request: NextRequest): boolean {
   const method = request.method.toUpperCase();
@@ -114,20 +136,34 @@ export function verifyCsrfOrigin(request: NextRequest): boolean {
     return true;
   }
 
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
-
-  // Same-origin server calls or non-browser tests without Origin header
-  if (!origin || !host) {
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = forwardedHost || request.headers.get("host")?.trim();
+  if (!host) {
     return true;
   }
 
-  try {
-    const originHost = new URL(origin).host;
-    return originHost === host;
-  } catch {
-    return false;
+  const origin = request.headers.get("origin");
+  if (origin) {
+    try {
+      const originHost = new URL(origin).host;
+      return originHost === host;
+    } catch {
+      return false;
+    }
   }
+
+  const referer = request.headers.get("referer");
+  if (referer) {
+    try {
+      const refererHost = new URL(referer).host;
+      return refererHost === host;
+    } catch {
+      return false;
+    }
+  }
+
+  // Non-browser API/test calls without Origin or Referer
+  return true;
 }
 
 export function csrfErrorResponse() {

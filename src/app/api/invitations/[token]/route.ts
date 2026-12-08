@@ -2,14 +2,23 @@ import { NextRequest, NextResponse } from "next/server";
 import { InvitationStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser, unauthorizedResponse } from "@/lib/session";
-import { csrfErrorResponse, getClientIp, verifyCsrfOrigin } from "@/lib/security";
+import {
+  checkRateLimit,
+  csrfErrorResponse,
+  getClientIp,
+  rateLimitResponse,
+  verifyCsrfOrigin,
+} from "@/lib/security";
 import { writeAuditLog } from "@/lib/audit";
 import { assertCanActivateMember, PlanLimitError } from "@/modules/billing/plans";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ token: string }> }
 ) {
+  const rl = checkRateLimit(`invite-get:${getClientIp(request)}`, 30, 15 * 60_000);
+  if (!rl.allowed) return rateLimitResponse(rl.resetAt);
+
   const { token } = await context.params;
 
   const invitation = await prisma.invitation.findUnique({
@@ -43,6 +52,9 @@ export async function POST(
   context: { params: Promise<{ token: string }> }
 ) {
   if (!verifyCsrfOrigin(request)) return csrfErrorResponse();
+
+  const rl = checkRateLimit(`invite-post:${getClientIp(request)}`, 20, 15 * 60_000);
+  if (!rl.allowed) return rateLimitResponse(rl.resetAt);
 
   const user = await getSessionUser();
   if (!user) return unauthorizedResponse("Daveti kabul etmek için giriş yapmalısınız.");

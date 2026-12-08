@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit, rateLimitResponse } from "@/lib/security";
 import { getSessionUser, unauthorizedResponse } from "@/lib/session";
 
 export async function GET() {
   const user = await getSessionUser();
   if (!user) return unauthorizedResponse();
+
+  const rl = checkRateLimit(`export:${user.id}`, 5, 15 * 60_000);
+  if (!rl.allowed) return rateLimitResponse(rl.resetAt);
 
   const [wishlists, posts, notifications] = await Promise.all([
     prisma.wishlist.findMany({
@@ -61,7 +65,8 @@ export async function GET() {
       status: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
-        "Content-Disposition": 'attachment; filename="hediye-ofis-verilerim.json"',
+        "Content-Disposition": 'attachment; filename="surprillo-my-data.json"',
+        "Cache-Control": "no-store",
       },
     }
   );

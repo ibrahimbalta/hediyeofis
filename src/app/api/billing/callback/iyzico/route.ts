@@ -54,8 +54,12 @@ export async function POST(request: NextRequest) {
 
   if (result.status === "SUCCESS") {
     const now = new Date();
-    const periodEnd = new Date(now);
-    periodEnd.setMonth(periodEnd.getMonth() + 1);
+    const fallbackEnd = new Date(now);
+    fallbackEnd.setMonth(fallbackEnd.getMonth() + 1);
+    const periodEnd =
+      invoice.periodEnd && invoice.periodEnd.getTime() > now.getTime()
+        ? invoice.periodEnd
+        : fallbackEnd;
 
     await prisma.$transaction([
       ...(latestPayment

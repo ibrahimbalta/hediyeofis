@@ -9,7 +9,13 @@ import {
   requireCompanyPermission,
   unauthorizedResponse,
 } from "@/lib/session";
-import { csrfErrorResponse, getClientIp, verifyCsrfOrigin } from "@/lib/security";
+import {
+  checkRateLimit,
+  csrfErrorResponse,
+  getClientIp,
+  rateLimitResponse,
+  verifyCsrfOrigin,
+} from "@/lib/security";
 import { canAssignRole } from "@/modules/rbac/permissions";
 import {
   assertFeature,
@@ -101,6 +107,9 @@ export async function POST(
   const { companyId } = await context.params;
   const actor = await requireCompanyPermission(user.id, companyId, "members.manage");
   if (!actor) return forbiddenResponse("Toplu çalışan aktarımı yetkiniz yok.");
+
+  const rl = checkRateLimit(`import:${companyId}:${user.id}`, 10, 15 * 60_000);
+  if (!rl.allowed) return rateLimitResponse(rl.resetAt);
 
   try {
     await assertFeature(companyId, "bulkImport", "Excel ile Toplu Davet");
