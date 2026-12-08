@@ -100,7 +100,6 @@ export function Logo({
         >
           Surpr
           <span className={inverted ? "text-gold" : "text-accent"}>illo</span>
-          <span className="inline-block ml-0.5 h-1.5 w-1.5 rounded-full bg-gold align-baseline" />
         </span>
         {showSlogan && (
           <span
