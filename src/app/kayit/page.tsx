@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 
 function RegisterForm() {
   const router = useRouter();
@@ -87,6 +88,8 @@ function RegisterForm() {
           {error}
         </div>
       )}
+
+      <GoogleAuthButton callbackUrl={inviteToken ? `/davet/${inviteToken}` : "/panel"} />
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">

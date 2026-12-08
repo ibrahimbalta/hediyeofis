@@ -1,9 +1,32 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import Google from "next-auth/providers/google";
+import { GlobalRole } from "@prisma/client";
 import { prisma } from "./prisma";
-import { checkRateLimit, verifyPassword } from "./security";
+import {
+  checkRateLimit,
+  generateSecureToken,
+  hashPassword,
+  verifyPassword,
+} from "./security";
 import { loginSchema } from "./validators";
 import { writeAuditLog } from "./audit";
+
+export function isGoogleAuthConfigured(): boolean {
+  return Boolean(
+    process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim()
+  );
+}
+
+function isConfiguredSuperAdminEmail(email: string): boolean {
+  const raw = process.env.SUPER_ADMIN_EMAILS || "";
+  if (!raw.trim()) return false;
+  return raw
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean)
+    .includes(email.trim().toLowerCase());
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: {
@@ -14,8 +37,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     signIn: "/giris",
   },
   providers: [
+    ...(isGoogleAuthConfigured()
+      ? [
+          Google({
+            clientId: process.env.GOOGLE_CLIENT_ID!.trim(),
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET!.trim(),
+          }),
+        ]
+      : []),
     Credentials({
-      name: "Hediye Ofis Hesabı",
+      name: "Surprillo Hesabı",
       credentials: {
         email: { label: "E-posta", type: "email" },
         password: { label: "Parola", type: "password" },
@@ -76,6 +107,60 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
+    async signIn({ user, account, profile }) {
+      if (account?.provider !== "google") {
+        return true;
+      }
+
+      const rawEmail = user.email?.trim().toLowerCase();
+      const emailVerified = (profile as { email_verified?: boolean } | undefined)?.email_verified;
+      if (!rawEmail || emailVerified === false) {
+        return false;
+      }
+
+      let dbUser = await prisma.user.findUnique({ where: { email: rawEmail } });
+      if (dbUser) {
+        if (dbUser.deletedAt) {
+          return false;
+        }
+        if (!dbUser.avatarUrl && user.image) {
+          dbUser = await prisma.user.update({
+            where: { id: dbUser.id },
+            data: { avatarUrl: user.image },
+          });
+        }
+        await writeAuditLog({
+          actorId: dbUser.id,
+          action: "AUTH_GOOGLE_LOGIN",
+          entityType: "User",
+          entityId: dbUser.id,
+        });
+      } else {
+        const randomHash = await hashPassword(generateSecureToken(32));
+        dbUser = await prisma.user.create({
+          data: {
+            email: rawEmail,
+            name: user.name?.trim() || rawEmail.split("@")[0],
+            passwordHash: randomHash,
+            avatarUrl: user.image ?? null,
+            role: isConfiguredSuperAdminEmail(rawEmail)
+              ? GlobalRole.SYSTEM_ADMIN
+              : GlobalRole.USER,
+            kvkkConsentAt: new Date(),
+          },
+        });
+        await writeAuditLog({
+          actorId: dbUser.id,
+          action: "AUTH_GOOGLE_REGISTER",
+          entityType: "User",
+          entityId: dbUser.id,
+        });
+      }
+
+      user.id = dbUser.id;
+      (user as { role?: string }).role = dbUser.role;
+      return true;
+    },
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;

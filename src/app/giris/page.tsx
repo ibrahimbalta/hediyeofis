@@ -8,6 +8,7 @@ import { Loader2, Lock, Mail } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -78,6 +79,8 @@ export default function LoginPage() {
               {error}
             </div>
           )}
+
+          <GoogleAuthButton callbackUrl="/panel" />
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
