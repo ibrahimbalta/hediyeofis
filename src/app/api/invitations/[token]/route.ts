@@ -21,13 +21,16 @@ export async function GET(
 
   const { token } = await context.params;
 
-  const invitation = await prisma.invitation.findUnique({
-    where: { token },
-    include: {
-      company: { select: { id: true, name: true, industry: true } },
-      invitedBy: { select: { name: true } },
-    },
-  });
+  const [invitation, sessionUser] = await Promise.all([
+    prisma.invitation.findUnique({
+      where: { token },
+      include: {
+        company: { select: { id: true, name: true, industry: true } },
+        invitedBy: { select: { name: true } },
+      },
+    }),
+    getSessionUser(),
+  ]);
 
   if (!invitation) {
     return NextResponse.json({ error: "Davet bağlantısı geçersiz." }, { status: 404 });
@@ -44,6 +47,7 @@ export async function GET(
       company: invitation.company,
       invitedByName: invitation.invitedBy.name,
     },
+    currentUserEmail: sessionUser?.email ?? null,
   });
 }
 
