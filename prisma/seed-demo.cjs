@@ -146,12 +146,13 @@ const REMOTE_ADDRESSES = [
 
 function packNoteWithShipping(note, recipient, addr) {
   const payload = JSON.stringify({
+    mode: "REMOTE",
     recipientName: recipient,
     address: addr.address,
     city: addr.city,
     phone: addr.phone,
   });
-  return `${note}\n\n__SURPRILLO_SHIPPING__:${payload}`;
+  return `${note}\n\n[[SURPRILLO_SHIPPING]]${payload}`;
 }
 
 async function main() {
