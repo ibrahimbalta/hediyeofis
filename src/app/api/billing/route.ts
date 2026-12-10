@@ -9,6 +9,7 @@ import {
 import { hasPermission } from "@/modules/rbac/permissions";
 import { getCompanyPlan, getCompanyUsage, PLANS } from "@/modules/billing/plans";
 import { getActivePaymentProvider } from "@/modules/billing/providers/iyzico";
+import { isStripeConfigured } from "@/modules/billing/providers/stripe";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -30,6 +31,7 @@ export async function GET() {
   ]);
 
   const provider = getActivePaymentProvider();
+  const stripeReady = isStripeConfigured();
 
   return NextResponse.json({
     companyId: membership.companyId,
@@ -37,8 +39,9 @@ export async function GET() {
     usage,
     plans: PLANS,
     invoices,
-    paymentConfigured: provider.isConfigured(),
-    paymentProvider: provider.id,
+    paymentConfigured: provider.isConfigured() || stripeReady,
+    paymentProvider: provider.isConfigured() ? provider.id : stripeReady ? "stripe" : provider.id,
+    stripeConfigured: stripeReady,
     salesEmail: process.env.SALES_EMAIL || null,
   });
 }

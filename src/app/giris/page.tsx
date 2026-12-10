@@ -12,7 +12,7 @@ import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -103,9 +103,21 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="password" className="block text-sm font-semibold text-bordo-dark">
-                {t.auth.passwordLabel}
-              </label>
+              <div className="flex items-center justify-between">
+                <label htmlFor="password" className="block text-sm font-semibold text-bordo-dark">
+                  {t.auth.passwordLabel}
+                </label>
+                <Link
+                  href="/sifremi-unuttum"
+                  className="text-xs font-semibold text-bordo hover:underline"
+                >
+                  {locale === "tr"
+                    ? "Şifremi unuttum?"
+                    : locale === "de"
+                      ? "Passwort vergessen?"
+                      : "Forgot password?"}
+                </Link>
+              </div>
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-bordo/50" />
                 <input

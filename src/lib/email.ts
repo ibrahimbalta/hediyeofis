@@ -62,8 +62,8 @@ export function buildBrandedHtml(payload: SendEmailPayload): string {
     <body style="margin:0;padding:0;background:#FAF6EF;font-family:Arial,Helvetica,sans-serif;color:#30232A;">
       <div style="max-width:560px;margin:24px auto;background:#FFFFFF;border:1px solid #EDE5DC;border-radius:16px;overflow:hidden;">
         <div style="background:#541329;padding:24px 28px;border-bottom:3px solid #D7B66D;">
-          <div style="font-size:22px;font-weight:700;color:#FFFFFF;">Hediye <span style="color:#D7B66D;">Ofis</span></div>
-          <div style="font-size:12px;color:#F5EBDF;margin-top:4px;">Ofiste mutluluk paylaşılır!</div>
+          <div style="font-size:22px;font-weight:700;color:#FFFFFF;">Surpr<span style="color:#D7B66D;">illo</span></div>
+          <div style="font-size:12px;color:#F5EBDF;margin-top:4px;">Happiness is shared at the office!</div>
         </div>
         <div style="padding:28px;">
           <h1 style="margin:0 0 12px;font-size:20px;color:#541329;">${escapeHtml(payload.title)}</h1>
@@ -71,7 +71,7 @@ export function buildBrandedHtml(payload: SendEmailPayload): string {
           ${ctaBlock}
           <hr style="border:none;border-top:1px solid #EDE5DC;margin:28px 0 16px;" />
           <p style="margin:0;font-size:12px;color:#82747B;">
-            Bu e-posta <strong>Hediye Ofis</strong> ofis içi gizli hediyeleşme platformu tarafından gönderilmiştir.
+            Bu e-posta <strong>Surprillo</strong> kurumsal hediyeleşme platformu tarafından gönderilmiştir.
           </p>
         </div>
       </div>

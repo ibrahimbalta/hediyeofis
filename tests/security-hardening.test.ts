@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
 import {
@@ -7,9 +8,15 @@ import {
   verifyPassword,
 } from "@/lib/security";
 import {
+  createPasswordResetToken,
+  decodeResetTokenUserId,
+  verifyPasswordResetToken,
+} from "@/lib/password-reset";
+import {
   packGiftNoteWithShipping,
   unpackGiftNoteWithShipping,
 } from "@/lib/shipping";
+import { verifyStripeWebhookSignature } from "@/modules/billing/providers/stripe";
 import { loginSchema, wishlistSchema } from "@/lib/validators";
 
 function makeReq(method: string, headers: Record<string, string>) {
@@ -135,6 +142,31 @@ describe("Production Security Hardening Tests", () => {
     it("enforces wishlist length limits", () => {
       expect(wishlistSchema.safeParse({ giftNote: "a".repeat(2001) }).success).toBe(false);
       expect(wishlistSchema.safeParse({ giftNote: "a".repeat(1500) }).success).toBe(true);
+    });
+  });
+
+  describe("Password Reset Tokens & Stripe Webhook Signatures", () => {
+    it("creates single-use HMAC reset token invalidated when password hash changes", () => {
+      const token = createPasswordResetToken("user-123", "$2b$10$oldhash");
+      expect(decodeResetTokenUserId(token)).toBe("user-123");
+      expect(verifyPasswordResetToken(token, "user-123", "$2b$10$oldhash")).toBe(true);
+      // After password reset, passwordHash changes -> old token is immediately rejected
+      expect(verifyPasswordResetToken(token, "user-123", "$2b$10$newhash")).toBe(false);
+      expect(verifyPasswordResetToken(token, "other-user", "$2b$10$oldhash")).toBe(false);
+    });
+
+    it("verifies valid Stripe webhook signatures and rejects tampered payloads", () => {
+      const secret = "whsec_test_secret_123";
+      const payload = JSON.stringify({ id: "evt_1", type: "checkout.session.completed" });
+      const ts = Math.floor(Date.now() / 1000);
+      const sig = crypto
+        .createHmac("sha256", secret)
+        .update(`${ts}.${payload}`)
+        .digest("hex");
+
+      expect(verifyStripeWebhookSignature(payload, `t=${ts},v1=${sig}`, secret)).toBe(true);
+      expect(verifyStripeWebhookSignature(payload + " ", `t=${ts},v1=${sig}`, secret)).toBe(false);
+      expect(verifyStripeWebhookSignature(payload, `t=${ts - 600},v1=${sig}`, secret)).toBe(false);
     });
   });
 });
