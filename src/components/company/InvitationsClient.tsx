@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   flexRender,
   getCoreRowModel,
@@ -18,11 +19,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
+  Download,
+  FileSpreadsheet,
   Mail,
   MoreHorizontal,
   Search,
   Shield,
   Trash2,
+  Upload,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -36,7 +40,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input, Select } from "@/components/ui/input";
+import { Input, Select, Textarea } from "@/components/ui/input";
 import { EmptyState, LoadingState } from "@/components/ui/states";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/components/i18n/I18nProvider";
@@ -180,6 +184,136 @@ export function InvitationsClient({
   const [submitting, setSubmitting] = useState(false);
   const [lastInviteUrl, setLastInviteUrl] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  // Bulk import state
+  const [inviteMode, setInviteMode] = useState<"single" | "bulk">("single");
+  const [bulkEmailsText, setBulkEmailsText] = useState("");
+  const [bulkFile, setBulkFile] = useState<File | null>(null);
+  const [bulkSubmitting, setBulkSubmitting] = useState(false);
+  const [bulkResult, setBulkResult] = useState<{
+    created: number;
+    skipped: Array<{ row: number; email?: string; reason: string }>;
+    message: string;
+  } | null>(null);
+  const [bulkPlanError, setBulkPlanError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const bulkUi =
+    locale === "tr"
+      ? {
+          singleTab: "Tekli Davet",
+          bulkTab: "Toplu Davet (Excel / CSV)",
+          fileLabel: "Excel (.xlsx) veya CSV (.csv) Dosyası Yükle",
+          fileHint: "Sütunlar: email (zorunlu), ad soyad, departman, rol — en fazla 500 satır",
+          chooseFile: "Dosya Seç (.xlsx / .csv)",
+          downloadSample: "Örnek CSV Şablonu İndir",
+          orPaste: "veya e-posta adreslerini alt alta / virgülle yapıştırın",
+          pastePh: "ayse@sirket.com\nmehmet@sirket.com\nselin@sirket.com",
+          sendBulk: "Toplu Davet Gönder",
+          noInput: "Lütfen bir Excel/CSV dosyası seçin veya en az bir e-posta adresi yapıştırın.",
+          upgradeLink: "Planları İncele",
+          skippedTitle: "Atlanan satırlar:",
+          rowLabel: "Satır",
+        }
+      : locale === "de"
+        ? {
+            singleTab: "Einzel-Einladung",
+            bulkTab: "Sammel-Import (Excel / CSV)",
+            fileLabel: "Excel (.xlsx) oder CSV (.csv) hochladen",
+            fileHint: "Spalten: email (Pflicht), name, department, role — bis zu 500 Zeilen",
+            chooseFile: "Datei wählen (.xlsx / .csv)",
+            downloadSample: "Beispiel-CSV herunterladen",
+            orPaste: "oder E-Mail-Adressen zeilenweise / per Komma einfügen",
+            pastePh: "anna@firma.de\nmax@firma.de\nlisa@firma.de",
+            sendBulk: "Alle einladen",
+            noInput: "Bitte wählen Sie eine Datei oder fügen Sie mindestens eine E-Mail-Adresse ein.",
+            upgradeLink: "Pakete ansehen",
+            skippedTitle: "Übersprungene Zeilen:",
+            rowLabel: "Zeile",
+          }
+        : {
+            singleTab: "Single Invite",
+            bulkTab: "Bulk Import (Excel / CSV)",
+            fileLabel: "Upload Excel (.xlsx) or CSV (.csv) File",
+            fileHint: "Columns: email (required), name, department, role — up to 500 rows",
+            chooseFile: "Choose File (.xlsx / .csv)",
+            downloadSample: "Download Sample CSV",
+            orPaste: "or paste email addresses separated by new lines or commas",
+            pastePh: "alice@company.com\nbob@company.com\nclaire@company.com",
+            sendBulk: "Send Bulk Invites",
+            noInput: "Please choose an Excel/CSV file or paste at least one email address.",
+            upgradeLink: "View Plans",
+            skippedTitle: "Skipped rows:",
+            rowLabel: "Row",
+          };
+
+  function handleDownloadSampleCsv() {
+    const sample =
+      "email,ad soyad,departman,rol\n" +
+      "ayse.yilmaz@sirket.com,Ayşe Yılmaz,Ürün,EMPLOYEE\n" +
+      "mehmet.demir@sirket.com,Mehmet Demir,Yazılım,EMPLOYEE\n" +
+      "selin.kaya@sirket.com,Selin Kaya,İnsan Kaynakları,ADMIN\n";
+    const blob = new Blob(["\uFEFF" + sample], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "surprillo-calisan-sablonu.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function handleBulkImport(e: React.FormEvent) {
+    e.preventDefault();
+    setBulkResult(null);
+    setBulkPlanError(null);
+
+    let fileToUpload: File | null = bulkFile;
+    if (!fileToUpload) {
+      const emails = bulkEmailsText
+        .split(/[\s,;]+/)
+        .map((x) => x.trim())
+        .filter(Boolean);
+      if (emails.length === 0) {
+        toast.error(bulkUi.noInput);
+        return;
+      }
+      const csvContent = ["email", ...emails].join("\n");
+      fileToUpload = new File([csvContent], "pasted-emails.csv", { type: "text/csv" });
+    }
+
+    setBulkSubmitting(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", fileToUpload);
+      const res = await fetch(`/api/companies/${companyId}/invitations/import`, {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (res.status === 402) {
+        setBulkPlanError(data.error || "Bu özellik üst paketlerde aktiftir.");
+        return;
+      }
+      if (!res.ok) {
+        toast.error(data.error || "Toplu davet başarısız oldu.");
+        return;
+      }
+      setBulkResult({
+        created: data.created ?? 0,
+        skipped: Array.isArray(data.skipped) ? data.skipped : [],
+        message: data.message || `${data.created} davet gönderildi.`,
+      });
+      toast.success(data.message || `${data.created} davet gönderildi.`);
+      setBulkFile(null);
+      setBulkEmailsText("");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      await fetchData();
+    } catch {
+      toast.error("Bağlantı hatası oluştu.");
+    } finally {
+      setBulkSubmitting(false);
+    }
+  }
 
   // Table state
   const [searchQuery, setSearchQuery] = useState("");
@@ -419,67 +553,216 @@ export function InvitationsClient({
       {/* Invite Card */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <UserPlus className="h-4 w-4 text-primary" />
-            {ui.inviteTitle}
-          </CardTitle>
-          <CardDescription>{ui.inviteDesc}</CardDescription>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <UserPlus className="h-4 w-4 text-primary" />
+                {ui.inviteTitle}
+              </CardTitle>
+              <CardDescription className="mt-1">{ui.inviteDesc}</CardDescription>
+            </div>
+            <div className="grid grid-cols-2 sm:inline-flex rounded-xl border border-border bg-background p-1 gap-1 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => setInviteMode("single")}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  inviteMode === "single"
+                    ? "bg-primary text-white shadow-xs"
+                    : "text-muted hover:text-foreground"
+                }`}
+              >
+                {bulkUi.singleTab}
+              </button>
+              <button
+                type="button"
+                onClick={() => setInviteMode("bulk")}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  inviteMode === "bulk"
+                    ? "bg-primary text-white shadow-xs"
+                    : "text-muted hover:text-foreground"
+                }`}
+              >
+                <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{bulkUi.bulkTab}</span>
+              </button>
+            </div>
+          </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          {lastInviteUrl && (
-            <div className="rounded-xl border border-success/30 bg-success-soft p-4 space-y-2">
-              <p className="text-xs font-semibold text-success">{ui.inviteReady}</p>
-              <div className="flex items-center gap-2">
-                <code className="flex-1 truncate rounded-lg bg-surface px-3 py-1.5 text-xs text-foreground border border-border">
-                  {lastInviteUrl}
-                </code>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="primary"
-                  onClick={() => copyText(lastInviteUrl, "latest")}
-                >
-                  {copiedId === "latest" ? (
-                    <Check className="h-3.5 w-3.5" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5" />
+          {inviteMode === "single" ? (
+            <>
+              {lastInviteUrl && (
+                <div className="rounded-xl border border-success/30 bg-success-soft p-4 space-y-2">
+                  <p className="text-xs font-semibold text-success">{ui.inviteReady}</p>
+                  <div className="flex items-center gap-2">
+                    <code className="flex-1 truncate rounded-lg bg-surface px-3 py-1.5 text-xs text-foreground border border-border">
+                      {lastInviteUrl}
+                    </code>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="primary"
+                      onClick={() => copyText(lastInviteUrl, "latest")}
+                    >
+                      {copiedId === "latest" ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      {copiedId === "latest" ? ui.copied : ui.copy}
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              <form onSubmit={handleInvite} className="grid gap-3 sm:grid-cols-12">
+                <div className="sm:col-span-6">
+                  <Input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder={ui.emailPh}
+                  />
+                </div>
+                <div className="sm:col-span-3">
+                  <Select
+                    value={role}
+                    onChange={(e) => setRole(e.target.value as "EMPLOYEE" | "ADMIN")}
+                  >
+                    <option value="EMPLOYEE">{ui.roleEmployee}</option>
+                    <option value="ADMIN">{ui.roleAdmin}</option>
+                  </Select>
+                </div>
+                <div className="sm:col-span-3">
+                  <Button
+                    type="submit"
+                    loading={submitting}
+                    className="w-full h-[42px]"
+                  >
+                    <Mail className="h-4 w-4" />
+                    {ui.sendInvite}
+                  </Button>
+                </div>
+              </form>
+            </>
+          ) : (
+            <form onSubmit={handleBulkImport} className="space-y-4">
+              {bulkPlanError && (
+                <div className="rounded-xl border border-gold/60 bg-gold-soft p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <p className="text-xs font-semibold text-primary-deep">{bulkPlanError}</p>
+                  <Link
+                    href="/abonelik"
+                    className="inline-flex items-center justify-center rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-white hover:bg-primary-deep transition-colors shrink-0"
+                  >
+                    {bulkUi.upgradeLink}
+                  </Link>
+                </div>
+              )}
+
+              {bulkResult && (
+                <div className="rounded-xl border border-success/30 bg-success-soft p-4 space-y-2">
+                  <p className="text-xs font-bold text-success">{bulkResult.message}</p>
+                  {bulkResult.skipped.length > 0 && (
+                    <div className="space-y-1 pt-1 border-t border-success/20">
+                      <p className="text-[11px] font-semibold text-foreground">
+                        {bulkUi.skippedTitle}
+                      </p>
+                      <ul className="text-[11px] text-muted space-y-0.5 max-h-28 overflow-y-auto">
+                        {bulkResult.skipped.slice(0, 15).map((s, idx) => (
+                          <li key={idx}>
+                            {bulkUi.rowLabel} {s.row}
+                            {s.email ? ` (${s.email})` : ""}: {s.reason}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
-                  {copiedId === "latest" ? ui.copied : ui.copy}
+                </div>
+              )}
+
+              {/* File Upload Box */}
+              <div className="rounded-2xl border border-dashed border-border-strong bg-background/70 p-4 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-bold text-foreground">{bulkUi.fileLabel}</p>
+                    <p className="text-[11px] text-muted mt-0.5">{bulkUi.fileHint}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleDownloadSampleCsv}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer shrink-0"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    {bulkUi.downloadSample}
+                  </button>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".xlsx,.csv"
+                    onChange={(e) => {
+                      setBulkFile(e.target.files?.[0] ?? null);
+                      if (e.target.files?.[0]) setBulkEmailsText("");
+                    }}
+                    className="hidden"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="w-full sm:w-auto justify-center"
+                  >
+                    <Upload className="h-4 w-4" />
+                    {bulkFile ? bulkFile.name : bulkUi.chooseFile}
+                  </Button>
+                  {bulkFile && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBulkFile(null);
+                        if (fileInputRef.current) fileInputRef.current.value = "";
+                      }}
+                      className="text-xs text-error hover:underline cursor-pointer"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Paste Email List */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-muted">{bulkUi.orPaste}</label>
+                <Textarea
+                  rows={4}
+                  value={bulkEmailsText}
+                  onChange={(e) => {
+                    setBulkEmailsText(e.target.value);
+                    if (e.target.value.trim()) {
+                      setBulkFile(null);
+                      if (fileInputRef.current) fileInputRef.current.value = "";
+                    }
+                  }}
+                  placeholder={bulkUi.pastePh}
+                />
+              </div>
+
+              <div className="flex justify-end">
+                <Button
+                  type="submit"
+                  variant="primary"
+                  loading={bulkSubmitting}
+                  className="w-full sm:w-auto h-11 justify-center"
+                >
+                  <Users className="h-4 w-4" />
+                  {bulkUi.sendBulk}
                 </Button>
               </div>
-            </div>
+            </form>
           )}
-
-          <form onSubmit={handleInvite} className="grid gap-3 sm:grid-cols-12">
-            <div className="sm:col-span-6">
-              <Input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={ui.emailPh}
-              />
-            </div>
-            <div className="sm:col-span-3">
-              <Select
-                value={role}
-                onChange={(e) => setRole(e.target.value as "EMPLOYEE" | "ADMIN")}
-              >
-                <option value="EMPLOYEE">{ui.roleEmployee}</option>
-                <option value="ADMIN">{ui.roleAdmin}</option>
-              </Select>
-            </div>
-            <div className="sm:col-span-3">
-              <Button
-                type="submit"
-                loading={submitting}
-                className="w-full h-[42px]"
-              >
-                <Mail className="h-4 w-4" />
-                {ui.sendInvite}
-              </Button>
-            </div>
-          </form>
         </CardContent>
       </Card>
 
