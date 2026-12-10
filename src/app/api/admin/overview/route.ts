@@ -113,7 +113,26 @@ export async function GET() {
     }
   }
 
+  const appUrl = (
+    process.env.NEXT_PUBLIC_APP_URL ||
+    process.env.NEXTAUTH_URL ||
+    "https://surprillo.com"
+  ).replace(/\/$/, "");
+
   return NextResponse.json({
+    integrations: {
+      appUrl,
+      stripe: Boolean(process.env.STRIPE_SECRET_KEY?.trim()),
+      stripeWebhook: Boolean(process.env.STRIPE_WEBHOOK_SECRET?.trim()),
+      iyzico: Boolean(
+        process.env.IYZICO_API_KEY?.trim() && process.env.IYZICO_SECRET_KEY?.trim()
+      ),
+      googleOAuth: Boolean(
+        process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim()
+      ),
+      resend: Boolean(process.env.RESEND_API_KEY?.trim()),
+      cron: Boolean(process.env.CRON_SECRET?.trim()),
+    },
     stats: {
       totalUsers,
       activeUsers: totalUsers - suspendedUsers,

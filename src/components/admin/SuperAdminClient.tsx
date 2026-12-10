@@ -12,9 +12,11 @@ import type {
 import {
   Building2,
   CalendarDays,
+  Copy,
   CreditCard,
   KeyRound,
   Lock,
+  Plug,
   Receipt,
   RefreshCw,
   Search,
@@ -124,8 +126,19 @@ export interface SuperAdminQuoteRow {
   notes: string | null;
 }
 
+export interface SuperAdminIntegrations {
+  appUrl: string;
+  stripe: boolean;
+  stripeWebhook: boolean;
+  iyzico: boolean;
+  googleOAuth: boolean;
+  resend: boolean;
+  cron: boolean;
+}
+
 export interface SuperAdminInitialData {
   currentUserId: string;
+  integrations?: SuperAdminIntegrations;
   stats: SuperAdminStats;
   companies: SuperAdminCompanyRow[];
   users: SuperAdminUserRow[];
@@ -211,6 +224,17 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
   const [invoices, setInvoices] = useState(initial.invoices);
   const [auditLogs, setAuditLogs] = useState(initial.auditLogs);
   const [quoteRequests, setQuoteRequests] = useState(initial.quoteRequests);
+  const [integrations, setIntegrations] = useState<SuperAdminIntegrations>(
+    initial.integrations ?? {
+      appUrl: "https://surprillo.com",
+      stripe: false,
+      stripeWebhook: false,
+      iyzico: false,
+      googleOAuth: false,
+      resend: false,
+      cron: false,
+    }
+  );
   const [refreshing, setRefreshing] = useState(false);
 
   // Filters
@@ -263,6 +287,9 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
       setAuditLogs(data.auditLogs);
       if (Array.isArray(data.quoteRequests)) {
         setQuoteRequests(data.quoteRequests);
+      }
+      if (data.integrations) {
+        setIntegrations(data.integrations);
       }
     } finally {
       setRefreshing(false);
@@ -558,6 +585,13 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
           </TabsTrigger>
           <TabsTrigger value="audit">
             {sa.tabAudit} ({auditLogs.length})
+          </TabsTrigger>
+          <TabsTrigger value="integrations">
+            {locale === "tr"
+              ? "Entegrasyonlar & Sistem"
+              : locale === "de"
+                ? "Integrationen & System"
+                : "Integrations & System"}
           </TabsTrigger>
         </TabsList>
 
@@ -1100,6 +1134,162 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
                 </table>
               </div>
             )}
+          </div>
+        </TabsContent>
+
+        {/* TAB 6: INTEGRATIONS & SYSTEM STATUS */}
+        <TabsContent value="integrations">
+          <div className="card-surface rounded-2xl p-5 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h2 className="text-base font-bold text-bordo-dark flex items-center gap-2">
+                  <Plug className="h-4 w-4 text-altin-dark" />
+                  {locale === "tr"
+                    ? "Ödeme, Kimlik Doğrulama & Sistem Entegrasyonları"
+                    : locale === "de"
+                      ? "Zahlungs-, Auth- & Systemintegrationen"
+                      : "Payment, Auth & System Integrations"}
+                </h2>
+                <p className="text-xs text-bordo-dark/70 mt-0.5">
+                  {locale === "tr"
+                    ? "Güvenlik gereği gizli API anahtarları yalnızca Coolify → Environment Variables alanında tutulur; burada anlık aktiflik durumlarını ve webhook adreslerini görebilirsiniz."
+                    : "For security, secret API keys are stored strictly in Coolify Environment Variables. View live status and copy webhook URLs below."}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              {/* Stripe Global */}
+              <div className="rounded-xl border border-krem-border bg-surface p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-bold text-sm text-bordo-dark">
+                    Stripe (Global EUR / USD Ödeme)
+                  </div>
+                  <Badge variant={integrations.stripe ? "success" : "outline"}>
+                    {integrations.stripe ? "Aktif" : "Yapılandırılmadı"}
+                  </Badge>
+                </div>
+                <p className="text-xs text-bordo-dark/70">
+                  Coolify Env: <code className="font-mono text-[11px]">STRIPE_SECRET_KEY</code>,{" "}
+                  <code className="font-mono text-[11px]">STRIPE_WEBHOOK_SECRET</code>{" "}
+                  ({integrations.stripeWebhook ? "Webhook hazır" : "Webhook eksik"})
+                </p>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 truncate rounded-lg bg-background border border-border px-2.5 py-1.5 text-[11px]">
+                    {integrations.appUrl}/api/billing/webhook/stripe
+                  </code>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(`${integrations.appUrl}/api/billing/webhook/stripe`);
+                      toast.success("Stripe Webhook URL kopyalandı.");
+                    }}
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* iyzico TR */}
+              <div className="rounded-xl border border-krem-border bg-surface p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-bold text-sm text-bordo-dark">
+                    iyzico (Türkiye TL Kart Ödemesi)
+                  </div>
+                  <Badge variant={integrations.iyzico ? "success" : "outline"}>
+                    {integrations.iyzico ? "Aktif" : "Yapılandırılmadı"}
+                  </Badge>
+                </div>
+                <p className="text-xs text-bordo-dark/70">
+                  Coolify Env: <code className="font-mono text-[11px]">IYZICO_API_KEY</code>,{" "}
+                  <code className="font-mono text-[11px]">IYZICO_SECRET_KEY</code>
+                </p>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 truncate rounded-lg bg-background border border-border px-2.5 py-1.5 text-[11px]">
+                    {integrations.appUrl}/api/billing/callback/iyzico
+                  </code>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(`${integrations.appUrl}/api/billing/callback/iyzico`);
+                      toast.success("iyzico Callback URL kopyalandı.");
+                    }}
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* Google OAuth */}
+              <div className="rounded-xl border border-krem-border bg-surface p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-bold text-sm text-bordo-dark">
+                    Google OAuth (Tek Tıkla Giriş / Kayıt)
+                  </div>
+                  <Badge variant={integrations.googleOAuth ? "success" : "outline"}>
+                    {integrations.googleOAuth ? "Aktif" : "Yapılandırılmadı"}
+                  </Badge>
+                </div>
+                <p className="text-xs text-bordo-dark/70">
+                  Coolify Env: <code className="font-mono text-[11px]">GOOGLE_CLIENT_ID</code>,{" "}
+                  <code className="font-mono text-[11px]">GOOGLE_CLIENT_SECRET</code>
+                </p>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 truncate rounded-lg bg-background border border-border px-2.5 py-1.5 text-[11px]">
+                    {integrations.appUrl}/api/auth/callback/google
+                  </code>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(`${integrations.appUrl}/api/auth/callback/google`);
+                      toast.success("Google Callback URL kopyalandı.");
+                    }}
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* Resend Email */}
+              <div className="rounded-xl border border-krem-border bg-surface p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-bold text-sm text-bordo-dark">
+                    Resend (Kurumsal E-posta &amp; Şifre Sıfırlama)
+                  </div>
+                  <Badge variant={integrations.resend ? "success" : "outline"}>
+                    {integrations.resend ? "Aktif" : "Yapılandırılmadı"}
+                  </Badge>
+                </div>
+                <p className="text-xs text-bordo-dark/70">
+                  Coolify Env: <code className="font-mono text-[11px]">RESEND_API_KEY</code>,{" "}
+                  <code className="font-mono text-[11px]">EMAIL_FROM</code>
+                </p>
+                <p className="text-[11px] text-muted">
+                  Davet, gizemli zarf, şifre sıfırlama ve hatırlatma e-postalarını gönderir.
+                </p>
+              </div>
+
+              {/* Cron Automation */}
+              <div className="rounded-xl border border-krem-border bg-surface p-4 space-y-2.5 md:col-span-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-bold text-sm text-bordo-dark">
+                    Otomatik Hatırlatma &amp; Tekrarlayan Etkinlik Cron
+                  </div>
+                  <Badge variant={integrations.cron ? "success" : "outline"}>
+                    {integrations.cron ? "Aktif" : "CRON_SECRET Eksik"}
+                  </Badge>
+                </div>
+                <p className="text-xs text-bordo-dark/70">
+                  Coolify → Scheduled Tasks (`0 6 * * *`) ile her sabah otomatik katılım/teslimat hatırlatmalarını ve tekrarlayan etkinlikleri tetikler.
+                </p>
+              </div>
+            </div>
           </div>
         </TabsContent>
       </Tabs>
