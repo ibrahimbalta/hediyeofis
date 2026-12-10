@@ -53,9 +53,9 @@ export default async function HomePage() {
         : "/panel";
 
   const STEP_IMAGES = [
-    "https://images.unsplash.com/photo-1542744094-3a31243264d0?auto=format&fit=crop&w=700&q=80",
+    "/images/step-workspace.jpg",
     "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=700&q=80",
-    "https://images.unsplash.com/photo-1512909481869-0eaa1e9817ba?auto=format&fit=crop&w=700&q=80",
+    "https://images.unsplash.com/photo-1513980297158-ac7902b06406?auto=format&fit=crop&w=700&q=80",
     "https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=700&q=80",
   ];
 
