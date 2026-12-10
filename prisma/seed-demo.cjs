@@ -10,7 +10,6 @@
  */
 
 const crypto = require("node:crypto");
-const bcrypt = require("bcryptjs");
 const { PrismaClient } = require("@prisma/client");
 
 const prisma = new PrismaClient();
@@ -18,6 +17,8 @@ const prisma = new PrismaClient();
 const DEMO_SLUG = "novatech-demo";
 const DEMO_DOMAIN = "novatech.com.tr";
 const DEMO_PASSWORD = process.env.DEMO_PASSWORD || "Demo2026!";
+// Pre-computed bcrypt hash for "Demo2026!" so script runs inside minimal standalone Docker images without bcryptjs
+const DEFAULT_DEMO_HASH = "$2b$10$yXe2Qrr0gspT19DLRRFNNerflWISUKYmP1qRDEmU99q8GzRzsiFQa";
 
 const DEPARTMENTS = [
   "Yazılım Mühendisliği",
@@ -166,8 +167,12 @@ async function main() {
     where: { email: { endsWith: `@${DEMO_DOMAIN}` } },
   });
 
-  // 2. Hash demo password once
-  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+  // 2. Password hash (zero-dependency for default Demo2026!)
+  let passwordHash = DEFAULT_DEMO_HASH;
+  if (DEMO_PASSWORD !== "Demo2026!") {
+    const bcrypt = require("bcryptjs");
+    passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10);
+  }
   const now = new Date();
   const dayMs = 24 * 60 * 60 * 1000;
 
