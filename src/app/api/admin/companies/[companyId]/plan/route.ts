@@ -27,7 +27,11 @@ export async function PATCH(
 
   const user = await getSessionUser();
   if (!user) return unauthorizedResponse();
-  if (!isSystemAdmin(user.role)) return forbiddenResponse();
+  if (!isSystemAdmin(user.role)) {
+    return forbiddenResponse(
+      "Süper Admin yetkisi gerekli. Başka bir sekmede farklı bir hesapla giriş yaptıysanız lütfen Süper Admin hesabıyla tekrar giriş yapın."
+    );
+  }
 
   const { companyId } = await context.params;
   const company = await prisma.company.findUnique({ where: { id: companyId } });

@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input, Select } from "@/components/ui/input";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { PLANS, SINGLE_EVENT_PASS_KURUS } from "@/modules/billing/plans";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
@@ -228,9 +229,17 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
   const [subPlan, setSubPlan] = useState<PlanTier>("PRO");
   const [subStatus, setSubStatus] = useState<SubscriptionStatus>("ACTIVE");
   const [subPeriodEnd, setSubPeriodEnd] = useState<string>("");
+  const [billingCycle, setBillingCycle] = useState<"MONTHLY" | "ANNUAL" | "SINGLE">("ANNUAL");
   const [recordInvoice, setRecordInvoice] = useState(false);
-  const [invoiceAmountTL, setInvoiceAmountTL] = useState("1990");
+  const [invoiceAmountTL, setInvoiceAmountTL] = useState("16900");
   const [savingSub, setSavingSub] = useState(false);
+
+  function computeDefaultTL(plan: PlanTier, cycle: "MONTHLY" | "ANNUAL" | "SINGLE"): string {
+    if (cycle === "SINGLE") return String(Math.round(SINGLE_EVENT_PASS_KURUS / 100));
+    const def = PLANS[plan];
+    const kurus = cycle === "ANNUAL" ? def.priceYearlyKurus : def.priceMonthlyKurus;
+    return kurus != null ? String(Math.round(kurus / 100)) : "0";
+  }
 
   // Password reset dialog
   const [resetUser, setResetUser] = useState<SuperAdminUserRow | null>(null);
@@ -261,25 +270,38 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
   }
 
   function openSubscriptionDialog(company: SuperAdminCompanyRow) {
+    const initialPlan = company.subscription?.plan ?? "FREE";
     setEditingCompany(company);
-    setSubPlan(company.subscription?.plan ?? "FREE");
+    setSubPlan(initialPlan);
     setSubStatus(company.subscription?.status ?? "NONE");
     setSubPeriodEnd(
       company.subscription?.currentPeriodEnd
         ? company.subscription.currentPeriodEnd.slice(0, 10)
         : ""
     );
+    setBillingCycle("ANNUAL");
     setRecordInvoice(false);
-    setInvoiceAmountTL("1990");
+    setInvoiceAmountTL(computeDefaultTL(initialPlan === "FREE" ? "PRO" : initialPlan, "ANNUAL"));
   }
 
-  function setQuickDuration(days: number | null) {
+  function setQuickDuration(days: number | null, cycle?: "MONTHLY" | "ANNUAL" | "SINGLE") {
     if (days === null) {
       setSubPeriodEnd("");
       return;
     }
     const d = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
     setSubPeriodEnd(d.toISOString().slice(0, 10));
+    if (cycle) {
+      setBillingCycle(cycle);
+      if (cycle === "SINGLE") {
+        setSubPlan("PRO");
+        setSubStatus("ACTIVE");
+        setRecordInvoice(true);
+        setInvoiceAmountTL(computeDefaultTL("PRO", "SINGLE"));
+      } else {
+        setInvoiceAmountTL(computeDefaultTL(subPlan, cycle));
+      }
+    }
   }
 
   async function handleSaveSubscription() {
@@ -1106,6 +1128,9 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
                 onChange={(e) => {
                   const nextPlan = e.target.value as PlanTier;
                   setSubPlan(nextPlan);
+                  const nextCycle = billingCycle === "SINGLE" ? "ANNUAL" : billingCycle;
+                  setBillingCycle(nextCycle);
+                  setInvoiceAmountTL(computeDefaultTL(nextPlan, nextCycle));
                   if (nextPlan === "FREE") {
                     setSubStatus("NONE");
                   } else if (subStatus === "NONE") {
@@ -1113,10 +1138,18 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
                   }
                 }}
               >
-                <option value="FREE">FREE — Ücretsiz</option>
-                <option value="STARTER">STARTER — Başlangıç</option>
-                <option value="PRO">PRO — Profesyonel</option>
-                <option value="ENTERPRISE">ENTERPRISE — Kurumsal</option>
+                <option value="FREE">
+                  FREE — Ücretsiz (0 TL · {PLANS.FREE.maxMembers} çalışan)
+                </option>
+                <option value="STARTER">
+                  STARTER — Başlangıç (690 TL/ay · 6.900 TL/yıl · $15/mo · {PLANS.STARTER.maxMembers} çalışan)
+                </option>
+                <option value="PRO">
+                  PRO — Profesyonel (1.690 TL/ay · 16.900 TL/yıl · $39/mo · {PLANS.PRO.maxMembers} çalışan)
+                </option>
+                <option value="ENTERPRISE">
+                  ENTERPRISE — Kurumsal (Özel Teklif · Sınırsız çalışan)
+                </option>
               </Select>
             </div>
 
@@ -1150,25 +1183,37 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
                   type="button"
                   size="sm"
                   variant="outline"
-                  onClick={() => setQuickDuration(14)}
+                  onClick={() => {
+                    setSubStatus("TRIALING");
+                    setQuickDuration(14);
+                    setInvoiceAmountTL("0");
+                  }}
                 >
                   +14 Gün Deneme
                 </Button>
                 <Button
                   type="button"
                   size="sm"
-                  variant="outline"
-                  onClick={() => setQuickDuration(30)}
+                  variant={billingCycle === "MONTHLY" ? "primary" : "outline"}
+                  onClick={() => setQuickDuration(30, "MONTHLY")}
                 >
-                  +1 Ay
+                  +1 Ay ({subPlan === "STARTER" ? "690 TL" : subPlan === "PRO" ? "1.690 TL" : "Aylık"})
                 </Button>
                 <Button
                   type="button"
                   size="sm"
-                  variant="outline"
-                  onClick={() => setQuickDuration(365)}
+                  variant={billingCycle === "ANNUAL" ? "primary" : "outline"}
+                  onClick={() => setQuickDuration(365, "ANNUAL")}
                 >
-                  +1 Yıl
+                  +1 Yıl ({subPlan === "STARTER" ? "6.900 TL" : subPlan === "PRO" ? "16.900 TL" : "Yıllık"})
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={billingCycle === "SINGLE" ? "accent" : "outline"}
+                  onClick={() => setQuickDuration(30, "SINGLE")}
+                >
+                  Tek Etkinlik (2.490 TL)
                 </Button>
                 <Button
                   type="button"
