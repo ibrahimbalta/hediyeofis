@@ -9,6 +9,7 @@ import type { MembershipRole } from "@prisma/client";
 import {
   ArrowRight,
   Bell,
+  BookOpen,
   Building2,
   CalendarDays,
   ChevronDown,
@@ -159,6 +160,13 @@ export function AppShell({
     },
   ];
 
+  const guideLabel =
+    locale === "tr"
+      ? "Kullanım Kılavuzu"
+      : locale === "de"
+        ? "Benutzerhandbuch"
+        : "User Guide";
+
   const secondaryNav = [
     ...(perms.has("company.manage") || perms.has("departments.manage")
       ? [{ href: "/sirket-ayarlari", label: t.nav.companySettings, icon: Settings }]
@@ -167,6 +175,7 @@ export function AppShell({
       ? [{ href: "/abonelik", label: t.nav.subscription, icon: CreditCard }]
       : []),
     { href: "/profil", label: t.nav.profile, icon: User },
+    { href: "/kilavuz", label: guideLabel, icon: BookOpen },
   ];
 
   const allNavItems = useMemo(
