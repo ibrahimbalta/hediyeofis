@@ -17,6 +17,7 @@ import { CultureGallery } from "@/components/landing/CultureGallery";
 import { PlatformShowcase } from "@/components/landing/PlatformShowcase";
 import { ComparisonSection } from "@/components/landing/ComparisonSection";
 import { CorporatePlanner } from "@/components/landing/CorporatePlanner";
+import { EnterpriseTrustStrip } from "@/components/landing/EnterpriseTrustStrip";
 import { BentoShowcase } from "@/components/landing/BentoShowcase";
 import { PricingSection } from "@/components/landing/PricingSection";
 import { FaqSection } from "@/components/landing/FaqSection";
@@ -418,6 +419,13 @@ export default async function HomePage() {
       <section id="planlayici" className="mx-auto max-w-6xl w-full px-4 py-18 sm:px-6 sm:py-22">
         <ScrollReveal>
           <CorporatePlanner ctaHref={user ? dashboardHref : "/kayit"} />
+        </ScrollReveal>
+      </section>
+
+      {/* ENTERPRISE SECURITY, COMPLIANCE & 1-CLICK LIVE DEMO */}
+      <section className="mx-auto max-w-6xl w-full px-4 pb-18 sm:px-6 sm:pb-22">
+        <ScrollReveal>
+          <EnterpriseTrustStrip />
         </ScrollReveal>
       </section>
 

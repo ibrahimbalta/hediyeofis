@@ -22,13 +22,20 @@ export function CorporatePlanner({ ctaHref }: { ctaHref: string }) {
   const intl = LOCALE_META[locale].intl;
 
   const recommendedPlanName =
-    employees <= 25
+    employees <= 10
       ? t.landing.pricing.plans.FREE.name
-      : employees <= 100
+      : employees <= 30
         ? t.landing.pricing.plans.STARTER.name
-        : employees <= 500
+        : employees <= 150
           ? t.landing.pricing.plans.PRO.name
           : t.landing.pricing.plans.ENTERPRISE.name;
+
+  const roiLabel =
+    locale === "tr"
+      ? `Excel / manuel süreçte ~${manualHours} saat → Surprillo'da 3 dk`
+      : locale === "de"
+        ? `Manuell in Excel ~${manualHours} Std. → Mit Surprillo 3 Min.`
+        : `Manual spreadsheets ~${manualHours} hrs → 3 min with Surprillo`;
 
   return (
     <div className="rounded-3xl border border-gold/40 bg-surface p-6 sm:p-10 shadow-[0_16px_50px_rgba(84,19,41,0.08)]">
@@ -155,6 +162,9 @@ export function CorporatePlanner({ ctaHref }: { ctaHref: string }) {
                 <strong className="text-white tabular-nums">
                   {employees} {p.employeesUnit}
                 </strong>
+              </div>
+              <div className="pt-2 mt-1 border-t border-white/10 text-[11px] font-semibold text-gold-light">
+                ⚡ {roiLabel}
               </div>
             </div>
 

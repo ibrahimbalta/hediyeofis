@@ -18,9 +18,9 @@ export function CultureGallery() {
     locale === "tr"
       ? {
           eyebrow: "Ofiste Gerçek Mutluluk",
-          heading: "Ekibinizin yüzündeki gülümsemeyi büyüten sürprizler",
+          heading: "Ekibinizin aidiyetini ve gülümsemesini büyüten kültür",
           subheading:
-            "Yılbaşı çekilişinden aylık doğum günlerine, hibrit ekiplerden yüz yüze ofis kutlamalarına kadar her anı özel kılın.",
+            "Hibrit, uzaktan veya aynı ofiste — çalışanlarınız arasında samimi bağlar kuran, İK'ya operasyon yükü çıkarmayan modern kutlama deneyimi.",
           card1Badge: "Ekip Ruhu & Kutlama",
           card1Title: "Birlikte gülen, birbirini tanıyan daha güçlü takımlar",
           card1Sub: "Departmanlar arası kaynaşma ve yıl boyu sıcak ofis kültürü.",
@@ -51,9 +51,9 @@ export function CultureGallery() {
           }
         : {
             eyebrow: "Real Joy at Work",
-            heading: "Moments of genuine delight that bring your team closer",
+            heading: "Culture moments that build lasting team belonging",
             subheading:
-              "From holiday Secret Santa to monthly birthdays and hybrid office celebrations — turn everyday milestones into lasting memories.",
+              "Whether hybrid, remote, or in-office — create genuine human connection across departments without adding manual work for HR.",
             card1Badge: "Team Culture",
             card1Title: "Happier teams that connect, celebrate, and stay",
             card1Sub: "Cross-department bonding built for both in-office and distributed teams.",

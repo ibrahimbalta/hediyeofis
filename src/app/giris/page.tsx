@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { Loader2, Lock, Mail } from "lucide-react";
+import { Loader2, Lock, Mail, PlayCircle } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { useI18n } from "@/components/i18n/I18nProvider";
@@ -17,6 +17,37 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
+
+  async function handleDemoLogin() {
+    setError(null);
+    setDemoLoading(true);
+    try {
+      const res = await signIn("credentials", {
+        email: "demo@novatech.com.tr",
+        password: "Demo2026!",
+        redirect: false,
+      });
+      if (res?.error) {
+        setError(
+          locale === "tr"
+            ? "Demo hesabı şu an aktif değil."
+            : "Demo workspace is currently unavailable."
+        );
+        setDemoLoading(false);
+        return;
+      }
+      router.push("/yonetici");
+      router.refresh();
+    } catch {
+      setError(
+        locale === "tr"
+          ? "Demo girişi sırasında hata oluştu."
+          : "Could not sign into demo workspace."
+      );
+      setDemoLoading(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -149,6 +180,41 @@ export default function LoginPage() {
               {t.auth.createAccountLink}
             </Link>
           </p>
+
+          {/* 1-Click 50-Employee Live Corporate Demo Box */}
+          <div className="rounded-xl border border-gold/55 bg-gold-soft/60 p-4 space-y-2.5 text-center">
+            <p className="text-xs font-bold text-primary-deep">
+              {locale === "tr"
+                ? "Kayıt olmadan 50 kişilik kurumsal demoyu inceleyin"
+                : locale === "de"
+                  ? "50-Personen-Live-Demo ohne Registrierung testen"
+                  : "Explore our 50-employee corporate demo — no signup needed"}
+            </p>
+            <p className="text-[11px] text-primary-deep/75">
+              {locale === "tr"
+                ? "NovaTech Yazılım A.Ş. · 6 Departman · 3 Etkinlik · Canlı Zarf & TV Modu"
+                : locale === "de"
+                  ? "NovaTech GmbH · 6 Abteilungen · 3 Events · Umschlag & TV-Modus"
+                  : "NovaTech Inc. · 6 Departments · 3 Events · Live Envelope & TV Mode"}
+            </p>
+            <button
+              type="button"
+              disabled={demoLoading || loading}
+              onClick={handleDemoLogin}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gold py-2.5 px-4 text-xs font-bold text-primary-deep hover:bg-[#dfbf73] disabled:opacity-60 transition-colors cursor-pointer shadow-xs"
+            >
+              {demoLoading ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <PlayCircle className="h-4 w-4" />
+              )}
+              {locale === "tr"
+                ? "50 Kişilik Canlı Demoya Tek Tıkla Gir"
+                : locale === "de"
+                  ? "Mit 1 Klick zur Live-Demo"
+                  : "Enter 50-Person Live Demo (1 Click)"}
+            </button>
+          </div>
         </div>
       </div>
     </div>
