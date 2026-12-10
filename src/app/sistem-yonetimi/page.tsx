@@ -6,6 +6,7 @@ import {
   type SuperAdminInitialData,
 } from "@/components/admin/SuperAdminClient";
 import { prisma } from "@/lib/prisma";
+import { getBankSettings } from "@/lib/bank-settings";
 import { getSessionUser, isSystemAdmin } from "@/lib/session";
 
 export default async function SystemAdminPage() {
@@ -117,8 +118,11 @@ export default async function SystemAdminPage() {
     "https://surprillo.com"
   ).replace(/\/$/, "");
 
+  const bankInfo = await getBankSettings();
+
   const initial: SuperAdminInitialData = {
     currentUserId: user.id,
+    bankInfo,
     integrations: {
       appUrl,
       stripe: Boolean(process.env.STRIPE_SECRET_KEY?.trim()),

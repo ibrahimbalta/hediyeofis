@@ -15,10 +15,12 @@ import {
   Copy,
   CreditCard,
   KeyRound,
+  Landmark,
   Lock,
   Plug,
   Receipt,
   RefreshCw,
+  Save,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -28,7 +30,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input, Select } from "@/components/ui/input";
+import { Input, Select, Textarea } from "@/components/ui/input";
+import type { BankSettings } from "@/lib/bank-settings";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { PLANS, SINGLE_EVENT_PASS_KURUS } from "@/modules/billing/plans";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -138,6 +141,7 @@ export interface SuperAdminIntegrations {
 
 export interface SuperAdminInitialData {
   currentUserId: string;
+  bankInfo?: BankSettings;
   integrations?: SuperAdminIntegrations;
   stats: SuperAdminStats;
   companies: SuperAdminCompanyRow[];
@@ -235,6 +239,17 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
       cron: false,
     }
   );
+  const [bankForm, setBankForm] = useState<BankSettings>(
+    initial.bankInfo ?? {
+      bankName: "",
+      accountHolder: "",
+      ibanTry: "",
+      ibanEur: "",
+      branchOrSwift: "",
+      note: "Havale / EFT açıklamasına şirket adınızı ve e-posta adresinizi yazınız.",
+    }
+  );
+  const [savingBank, setSavingBank] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   // Filters
@@ -291,6 +306,9 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
       if (data.integrations) {
         setIntegrations(data.integrations);
       }
+      if (data.bankInfo) {
+        setBankForm(data.bankInfo);
+      }
     } finally {
       setRefreshing(false);
     }
@@ -328,6 +346,27 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
       } else {
         setInvoiceAmountTL(computeDefaultTL(subPlan, cycle));
       }
+    }
+  }
+
+  async function handleSaveBankInfo(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingBank(true);
+    try {
+      const res = await fetch("/api/admin/bank-info", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bankForm),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        toast.error(json.error || "Havale bilgileri güncellenemedi.");
+        return;
+      }
+      if (json.bankInfo) setBankForm(json.bankInfo);
+      toast.success(json.message || "Havale / EFT bilgileri güncellendi.");
+    } finally {
+      setSavingBank(false);
     }
   }
 
@@ -1139,7 +1178,83 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
 
         {/* TAB 6: INTEGRATIONS & SYSTEM STATUS */}
         <TabsContent value="integrations">
-          <div className="card-surface rounded-2xl p-5 space-y-5">
+          <div className="space-y-5">
+            {/* Editable Corporate Bank / IBAN Settings */}
+            <form
+              onSubmit={handleSaveBankInfo}
+              className="card-surface rounded-2xl p-5 space-y-4 border-altin/40"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-bold text-bordo-dark flex items-center gap-2">
+                    <Landmark className="h-4 w-4 text-altin-dark" />
+                    Kurumsal Havale / EFT (IBAN) Bilgileri
+                  </h2>
+                  <p className="text-xs text-bordo-dark/70 mt-0.5">
+                    Burada güncellediğiniz banka ve IBAN bilgileri, abonelerin ve anasayfa ziyaretçilerinin açtığı Havale / EFT penceresinde anında görünür.
+                  </p>
+                </div>
+                <Button type="submit" loading={savingBank} className="w-full sm:w-auto">
+                  <Save className="h-4 w-4" />
+                  IBAN Bilgilerini Kaydet
+                </Button>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-bordo-dark">Banka Adı</label>
+                  <Input
+                    value={bankForm.bankName}
+                    onChange={(e) => setBankForm({ ...bankForm, bankName: e.target.value })}
+                    placeholder="Örn: Garanti BBVA / İş Bankası / Enpara"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-bordo-dark">Alıcı Ünvanı / Ad Soyad</label>
+                  <Input
+                    value={bankForm.accountHolder}
+                    onChange={(e) => setBankForm({ ...bankForm, accountHolder: e.target.value })}
+                    placeholder="Örn: Surprillo Teknoloji A.Ş."
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-bordo-dark">TL IBAN Numarası</label>
+                  <Input
+                    value={bankForm.ibanTry}
+                    onChange={(e) => setBankForm({ ...bankForm, ibanTry: e.target.value })}
+                    placeholder="TR00 0000 0000 0000 0000 0000 00"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-bordo-dark">EUR / USD IBAN (Opsiyonel)</label>
+                  <Input
+                    value={bankForm.ibanEur}
+                    onChange={(e) => setBankForm({ ...bankForm, ibanEur: e.target.value })}
+                    placeholder="TR00 ... (Global müşteriler için)"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-bordo-dark">Şube / SWIFT Kodu (Opsiyonel)</label>
+                  <Input
+                    value={bankForm.branchOrSwift}
+                    onChange={(e) => setBankForm({ ...bankForm, branchOrSwift: e.target.value })}
+                    placeholder="Örn: Kadıköy Şb. · SWIFT: TGBATRIS"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-bordo-dark">Havale Açıklama Notu</label>
+                  <Textarea
+                    rows={2}
+                    value={bankForm.note}
+                    onChange={(e) => setBankForm({ ...bankForm, note: e.target.value })}
+                    placeholder="Örn: Açıklamaya şirket adınızı yazınız."
+                    className="min-h-[42px]"
+                  />
+                </div>
+              </div>
+            </form>
+
+            <div className="card-surface rounded-2xl p-5 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
                 <h2 className="text-base font-bold text-bordo-dark flex items-center gap-2">
@@ -1289,6 +1404,7 @@ export function SuperAdminClient({ initial }: { initial: SuperAdminInitialData }
                   Coolify → Scheduled Tasks (`0 6 * * *`) ile her sabah otomatik katılım/teslimat hatırlatmalarını ve tekrarlayan etkinlikleri tetikler.
                 </p>
               </div>
+            </div>
             </div>
           </div>
         </TabsContent>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { InvoiceStatus, PlanTier, SubscriptionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getBankSettings } from "@/lib/bank-settings";
 import {
   forbiddenResponse,
   getSessionUser,
@@ -119,7 +120,10 @@ export async function GET() {
     "https://surprillo.com"
   ).replace(/\/$/, "");
 
+  const bankInfo = await getBankSettings();
+
   return NextResponse.json({
+    bankInfo,
     integrations: {
       appUrl,
       stripe: Boolean(process.env.STRIPE_SECRET_KEY?.trim()),

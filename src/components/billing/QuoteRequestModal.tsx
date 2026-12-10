@@ -1,8 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Building2, CheckCircle2, FileText, Landmark, Send } from "lucide-react";
+import {
+  Building2,
+  Check,
+  CheckCircle2,
+  Copy,
+  FileText,
+  Landmark,
+  Send,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import type { BankSettings } from "@/lib/bank-settings";
 
 export type QuotePackageType =
   | "SINGLE_EVENT"
@@ -40,22 +49,48 @@ export function QuoteRequestModal({
   defaultEmail = "",
 }: QuoteRequestModalProps) {
   const { locale } = useI18n();
+  const [activeTab, setActiveTab] = useState<"EFT" | "INVOICE">("EFT");
+  const [bankInfo, setBankInfo] = useState<BankSettings | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
   const [companyName, setCompanyName] = useState(defaultCompanyName);
   const [contactName, setContactName] = useState(defaultContactName);
   const [email, setEmail] = useState(defaultEmail);
   const [phone, setPhone] = useState("");
-  const [employeeCount, setEmployeeCount] = useState("25-100");
+  const [employeeCount, setEmployeeCount] = useState("10-30");
   const [packageType, setPackageType] = useState<QuotePackageType>(defaultPackage);
   const [taxNumber, setTaxNumber] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  useEffect(() => {
+    if (!open) return;
+    fetch("/api/billing/bank-info")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.bankInfo) setBankInfo(d.bankInfo);
+      })
+      .catch(() => undefined);
+  }, [open]);
+
   const c =
     locale === "tr"
       ? {
-          title: "Kurumsal Teklif & Havale/EFT Talebi",
-          desc: "Proforma e-Fatura ve kurumsal IBAN bilgileri 1 iş saati içinde e-postanıza gönderilir. Dekont sonrası paketiniz 10 dakikada aktif edilir.",
+          title: "Kurumsal Teklif & Havale / EFT",
+          desc: "Aşağıdaki banka bilgilerine doğrudan Havale/EFT yapabilir veya Proforma e-Fatura talebi oluşturabilirsiniz. Dekont sonrası paketiniz 10 dakikada aktif edilir.",
+          tabEft: "Havale / EFT Bilgileri",
+          tabInvoice: "Resmi e-Fatura & Teklif",
+          bankCardTitle: "Kurumsal Banka Hesap Bilgileri",
+          bankNotSet:
+            "IBAN bilgileri proforma e-faturanız ile birlikte 1 iş saati içinde e-postanıza iletilecektir.",
+          bankNameLbl: "Banka",
+          holderLbl: "Alıcı Ünvanı",
+          ibanTryLbl: "TL IBAN",
+          ibanEurLbl: "EUR / USD IBAN",
+          swiftLbl: "Şube / SWIFT",
+          copiedToast: "Panoya kopyalandı.",
+          afterTransferHint: "Ödemenizi yaptıysanız veya proforma istiyorsanız aşağıdaki formu gönderin:",
           companyLabel: "Şirket Ünvanı *",
           companyPh: "Örn: Anadolu Teknoloji A.Ş.",
           contactLabel: "Yetkili Ad Soyad *",
@@ -65,33 +100,44 @@ export function QuoteRequestModal({
           phoneLabel: "Telefon / WhatsApp *",
           phonePh: "05XX XXX XX XX",
           sizeLabel: "Çalışan Sayısı",
-          pkgLabel: "İlgilendiğiniz Paket",
-          taxLabel: "Vergi No / Vergi Dairesi (e-Fatura için opsiyonel)",
+          pkgLabel: "Seçilen Paket",
+          taxLabel: "Vergi No / Vergi Dairesi (e-Fatura için)",
           taxPh: "Örn: 1234567890 · Kadıköy VD",
-          notesLabel: "Ek Not (Opsiyonel)",
-          notesPh: "Etkinlik tarihiniz veya özel talebiniz...",
-          submit: "Teklif & Havale Bilgisi İste",
+          notesLabel: "Ek Not / Dekont Bilgisi (Opsiyonel)",
+          notesPh: "Etkinlik tarihiniz, havale dekont notu veya özel talebiniz...",
+          submitEft: "Ödeme Bildirimi & Aktivasyon İste",
+          submitInvoice: "Proforma e-Fatura & Teklif İste",
           successTitle: "Talebiniz Başarıyla Alındı!",
           successBody:
-            "Kurumsal satış ekibimiz Proforma e-Fatura ve Havale/EFT bilgilerini en kısa sürede e-posta adresinize iletecektir.",
+            "Ekibimiz talebinizi inceleyip Proforma e-Faturanızı ve paket aktivasyonunuzu en kısa sürede tamamlayacaktır.",
           closeBtn: "Kapat",
           errGeneric: "Talep gönderilemedi.",
           packages: [
-            { value: "SINGLE_EVENT", label: "Tek Etkinlik / Yılbaşı Paketi — 2.490 TL + KDV (Tek Seferlik)" },
-            { value: "STARTER_ANNUAL", label: "Başlangıç Yıllık (2 Ay Bedava) — 6.900 TL / yıl + KDV" },
-            { value: "PRO_ANNUAL", label: "Profesyonel Yıllık (2 Ay Bedava) — 16.900 TL / yıl + KDV" },
-            { value: "STARTER_MONTHLY", label: "Başlangıç Aylık — 690 TL / ay + KDV" },
-            { value: "PRO_MONTHLY", label: "Profesyonel Aylık — 1.690 TL / ay + KDV" },
+            { value: "SINGLE_EVENT", label: "Tek Etkinlik / Yılbaşı — 2.490 TL + KDV" },
+            { value: "STARTER_ANNUAL", label: "Başlangıç Yıllık (2 Ay Bedava) — 6.900 TL/yıl" },
+            { value: "PRO_ANNUAL", label: "Profesyonel Yıllık (2 Ay Bedava) — 16.900 TL/yıl" },
+            { value: "STARTER_MONTHLY", label: "Başlangıç Aylık — 690 TL/ay" },
+            { value: "PRO_MONTHLY", label: "Profesyonel Aylık — 1.690 TL/ay" },
             { value: "ENTERPRISE", label: "Kurumsal (150+ Çalışan) — Özel Teklif" },
           ],
-          trust1: "Resmi e-Fatura",
-          trust2: "Havale / EFT ile Ödeme",
           trust3: "10 Dk Aktivasyon",
         }
       : locale === "de"
         ? {
-            title: "Firmenangebot & Rechnungsanfrage",
-            desc: "Erhalten Sie innerhalb einer Geschäftsstunde eine Proforma-Rechnung per E-Mail. Aktivierung innerhalb von 10 Minuten nach Überweisung.",
+            title: "Firmenangebot & Banküberweisung",
+            desc: "Überweisen Sie direkt auf unser Firmenkonto oder fordern Sie eine offizielle Proforma-Rechnung an. Aktivierung in 10 Minuten.",
+            tabEft: "Banküberweisung (IBAN)",
+            tabInvoice: "Offizielle Rechnung / Angebot",
+            bankCardTitle: "Bankverbindung",
+            bankNotSet:
+              "Unsere IBAN-Daten werden Ihnen zusammen mit der Proforma-Rechnung innerhalb 1 Geschäftsstunde zugesendet.",
+            bankNameLbl: "Bank",
+            holderLbl: "Kontoinhaber",
+            ibanTryLbl: "TRY IBAN",
+            ibanEurLbl: "EUR / USD IBAN",
+            swiftLbl: "Filiale / SWIFT",
+            copiedToast: "In die Zwischenablage kopiert.",
+            afterTransferHint: "Bitte senden Sie das Formular für Rechnung & Freischaltung ab:",
             companyLabel: "Firmenname *",
             companyPh: "z. B. Acme GmbH",
             contactLabel: "Ansprechperson *",
@@ -101,32 +147,43 @@ export function QuoteRequestModal({
             phoneLabel: "Telefon *",
             phonePh: "+49 ...",
             sizeLabel: "Teamgröße",
-            pkgLabel: "Gewünschtes Paket",
-            taxLabel: "USt-IdNr. (Optional)",
+            pkgLabel: "Gewähltes Paket",
+            taxLabel: "USt-IdNr. (Für Firmenrechnung)",
             taxPh: "z. B. DE123456789",
-            notesLabel: "Notiz (Optional)",
+            notesLabel: "Notiz / Überweisungsreferenz (Optional)",
             notesPh: "Event-Datum oder besondere Wünsche...",
-            submit: "Angebot & Rechnung anfordern",
+            submitEft: "Überweisung melden & aktivieren",
+            submitInvoice: "Proforma-Rechnung anfordern",
             successTitle: "Anfrage erfolgreich gesendet!",
             successBody:
-              "Unser Vertriebsteam sendet Ihnen in Kürze Ihr Angebot und die Rechnungsinformationen per E-Mail.",
+              "Unser Team sendet Ihnen in Kürze Ihre Rechnung und aktiviert Ihren Workspace.",
             closeBtn: "Schließen",
             errGeneric: "Anfrage konnte nicht gesendet werden.",
             packages: [
-              { value: "SINGLE_EVENT", label: "Einzel-Event-Pass — 69 € (Einmalig, bis 200 Pers.)" },
-              { value: "STARTER_ANNUAL", label: "Starter Jährlich (2 Mon. gratis) — 150 € / Jahr" },
-              { value: "PRO_ANNUAL", label: "Professional Jährlich (2 Mon. gratis) — 390 € / Jahr" },
+              { value: "SINGLE_EVENT", label: "Einzel-Event-Pass — 69 € (Einmalig)" },
+              { value: "STARTER_ANNUAL", label: "Starter Jährlich — 150 € / Jahr" },
+              { value: "PRO_ANNUAL", label: "Professional Jährlich — 390 € / Jahr" },
               { value: "STARTER_MONTHLY", label: "Starter Monatlich — 15 € / Monat" },
               { value: "PRO_MONTHLY", label: "Professional Monatlich — 39 € / Monat" },
-              { value: "ENTERPRISE", label: "Enterprise (150+ Pers.) — Individuelles Angebot" },
+              { value: "ENTERPRISE", label: "Enterprise (150+ Pers.) — Individuell" },
             ],
-            trust1: "Offizielle Rechnung",
-            trust2: "Banküberweisung",
-            trust3: "Schnelle Aktivierung",
+            trust3: "10-Min. Aktivierung",
           }
         : {
-            title: "Corporate Quote & Invoice Request",
-            desc: "Receive a proforma invoice and bank transfer details within 1 business hour. Your workspace is activated in 10 minutes upon confirmation.",
+            title: "Corporate Quote & Bank Transfer",
+            desc: "Transfer directly using our corporate bank details or request an official proforma invoice. Activated within 10 minutes of confirmation.",
+            tabEft: "Bank Transfer / EFT",
+            tabInvoice: "Official e-Invoice & Quote",
+            bankCardTitle: "Corporate Bank Details",
+            bankNotSet:
+              "Bank transfer details will be emailed along with your proforma invoice within 1 business hour.",
+            bankNameLbl: "Bank",
+            holderLbl: "Account Holder",
+            ibanTryLbl: "TRY IBAN",
+            ibanEurLbl: "EUR / USD IBAN",
+            swiftLbl: "Branch / SWIFT",
+            copiedToast: "Copied to clipboard.",
+            afterTransferHint: "Submit your details below for invoicing & instant activation:",
             companyLabel: "Company Name *",
             companyPh: "e.g. Acme Corp",
             contactLabel: "Full Name *",
@@ -137,28 +194,38 @@ export function QuoteRequestModal({
             phonePh: "+1 / +90 ...",
             sizeLabel: "Team Size",
             pkgLabel: "Selected Package",
-            taxLabel: "Tax ID / VAT Number (Optional)",
+            taxLabel: "Tax ID / VAT Number (For e-Invoice)",
             taxPh: "For corporate invoicing",
-            notesLabel: "Additional Notes (Optional)",
-            notesPh: "Target event date or custom requirements...",
-            submit: "Request Invoice & Quote",
+            notesLabel: "Notes / Transfer Reference (Optional)",
+            notesPh: "Event date, transfer reference, or custom requirements...",
+            submitEft: "Confirm Transfer & Request Activation",
+            submitInvoice: "Request Proforma Invoice & Quote",
             successTitle: "Request Received!",
             successBody:
-              "Our corporate team will send your proforma invoice and bank transfer details to your email shortly.",
+              "Our corporate team will send your proforma invoice and activate your workspace shortly.",
             closeBtn: "Close",
             errGeneric: "Could not submit request.",
             packages: [
-              { value: "SINGLE_EVENT", label: "Single Event Pass — $69 one-time (up to 200 employees)" },
-              { value: "STARTER_ANNUAL", label: "Starter Annual (2 Months Free) — $150 / year" },
-              { value: "PRO_ANNUAL", label: "Professional Annual (2 Months Free) — $390 / year" },
-              { value: "STARTER_MONTHLY", label: "Starter Monthly — $15 / month" },
-              { value: "PRO_MONTHLY", label: "Professional Monthly — $39 / month" },
-              { value: "ENTERPRISE", label: "Enterprise (150+ Employees) — Custom Quote" },
+              { value: "SINGLE_EVENT", label: "Single Event Pass — $69 one-time" },
+              { value: "STARTER_ANNUAL", label: "Starter Annual (2 Mo. Free) — $150/yr" },
+              { value: "PRO_ANNUAL", label: "Professional Annual (2 Mo. Free) — $390/yr" },
+              { value: "STARTER_MONTHLY", label: "Starter Monthly — $15/mo" },
+              { value: "PRO_MONTHLY", label: "Professional Monthly — $39/mo" },
+              { value: "ENTERPRISE", label: "Enterprise (150+ Seats) — Custom Quote" },
             ],
-            trust1: "Official e-Invoice",
-            trust2: "Bank Transfer / EFT",
             trust3: "10-Min Activation",
           };
+
+  const hasBankDetails = Boolean(
+    bankInfo && (bankInfo.ibanTry || bankInfo.ibanEur || bankInfo.bankName)
+  );
+
+  function copyValue(key: string, val: string) {
+    navigator.clipboard?.writeText(val);
+    setCopiedKey(key);
+    toast.success(c.copiedToast);
+    setTimeout(() => setCopiedKey(null), 1800);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -174,7 +241,7 @@ export function QuoteRequestModal({
           phone,
           employeeCount,
           packageType,
-          paymentMethod: "EFT_INVOICE",
+          paymentMethod: activeTab === "EFT" ? "EFT_TRANSFER" : "PROFORMA_INVOICE",
           taxNumber,
           notes,
         }),
@@ -202,7 +269,7 @@ export function QuoteRequestModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto p-5 sm:p-6">
         {submitted ? (
           <div className="py-6 text-center space-y-4">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-success-soft text-success">
@@ -217,28 +284,151 @@ export function QuoteRequestModal({
             </Button>
           </div>
         ) : (
-          <>
+          <div className="space-y-4">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Landmark className="h-5 w-5 text-primary" />
-                {c.title}
-              </DialogTitle>
-              <DialogDescription>{c.desc}</DialogDescription>
+              <div className="flex items-center justify-between gap-2 pr-6">
+                <DialogTitle className="flex items-center gap-2 text-lg">
+                  <Landmark className="h-5 w-5 text-primary shrink-0" />
+                  {c.title}
+                </DialogTitle>
+                <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-success-soft text-success px-2.5 py-1 text-[11px] font-semibold shrink-0">
+                  <Building2 className="h-3 w-3" /> {c.trust3}
+                </span>
+              </div>
+              <DialogDescription className="text-xs leading-relaxed">
+                {c.desc}
+              </DialogDescription>
             </DialogHeader>
 
-            <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-primary-deep">
-              <span className="inline-flex items-center gap-1 rounded-full bg-gold-soft px-2.5 py-1 border border-gold/40">
-                <FileText className="h-3 w-3" /> {c.trust1}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-gold-soft px-2.5 py-1 border border-gold/40">
-                <Landmark className="h-3 w-3" /> {c.trust2}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-success-soft text-success px-2.5 py-1">
-                <Building2 className="h-3 w-3" /> {c.trust3}
-              </span>
+            {/* Interactive Mode Switcher: Bank Transfer (IBAN) vs Official e-Invoice */}
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-border bg-background p-1">
+              <button
+                type="button"
+                onClick={() => setActiveTab("EFT")}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                  activeTab === "EFT"
+                    ? "bg-primary text-white shadow-xs"
+                    : "text-muted hover:text-foreground"
+                }`}
+              >
+                <Landmark className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{c.tabEft}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("INVOICE")}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                  activeTab === "INVOICE"
+                    ? "bg-primary text-white shadow-xs"
+                    : "text-muted hover:text-foreground"
+                }`}
+              >
+                <FileText className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{c.tabInvoice}</span>
+              </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-3.5 pt-1">
+            {/* Live Admin-Editable Bank / IBAN Card when EFT tab is active */}
+            {activeTab === "EFT" && (
+              <div className="rounded-2xl border border-gold/55 bg-gold-soft/55 p-4 space-y-2.5">
+                <p className="text-xs font-bold text-primary-deep flex items-center gap-1.5">
+                  <Landmark className="h-3.5 w-3.5 text-gold-dark" />
+                  {c.bankCardTitle}
+                </p>
+
+                {hasBankDetails && bankInfo ? (
+                  <div className="space-y-2 text-xs">
+                    {bankInfo.bankName && (
+                      <div className="flex items-center justify-between gap-2 rounded-lg bg-surface/90 border border-border/80 px-3 py-2">
+                        <span className="text-muted">{c.bankNameLbl}</span>
+                        <strong className="text-foreground text-right">{bankInfo.bankName}</strong>
+                      </div>
+                    )}
+                    {bankInfo.accountHolder && (
+                      <div className="flex items-center justify-between gap-2 rounded-lg bg-surface/90 border border-border/80 px-3 py-2">
+                        <span className="text-muted">{c.holderLbl}</span>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <strong className="text-foreground truncate">{bankInfo.accountHolder}</strong>
+                          <button
+                            type="button"
+                            onClick={() => copyValue("holder", bankInfo.accountHolder)}
+                            className="text-primary hover:opacity-75 cursor-pointer shrink-0"
+                            aria-label="Copy"
+                          >
+                            {copiedKey === "holder" ? (
+                              <Check className="h-3.5 w-3.5 text-success" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {bankInfo.ibanTry && (
+                      <div className="flex items-center justify-between gap-2 rounded-lg bg-surface/90 border border-border/80 px-3 py-2">
+                        <span className="text-muted shrink-0">{c.ibanTryLbl}</span>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <code className="font-mono text-[11px] font-bold text-primary-deep truncate">
+                            {bankInfo.ibanTry}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={() => copyValue("ibanTry", bankInfo.ibanTry)}
+                            className="inline-flex items-center rounded-md bg-primary/10 p-1 text-primary hover:bg-primary/20 cursor-pointer shrink-0"
+                            aria-label="Copy IBAN"
+                          >
+                            {copiedKey === "ibanTry" ? (
+                              <Check className="h-3.5 w-3.5 text-success" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {bankInfo.ibanEur && (
+                      <div className="flex items-center justify-between gap-2 rounded-lg bg-surface/90 border border-border/80 px-3 py-2">
+                        <span className="text-muted shrink-0">{c.ibanEurLbl}</span>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <code className="font-mono text-[11px] font-bold text-primary-deep truncate">
+                            {bankInfo.ibanEur}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={() => copyValue("ibanEur", bankInfo.ibanEur)}
+                            className="inline-flex items-center rounded-md bg-primary/10 p-1 text-primary hover:bg-primary/20 cursor-pointer shrink-0"
+                            aria-label="Copy EUR IBAN"
+                          >
+                            {copiedKey === "ibanEur" ? (
+                              <Check className="h-3.5 w-3.5 text-success" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {bankInfo.branchOrSwift && (
+                      <div className="flex items-center justify-between gap-2 px-1 text-[11px] text-muted">
+                        <span>{c.swiftLbl}:</span>
+                        <span className="font-medium text-foreground">{bankInfo.branchOrSwift}</span>
+                      </div>
+                    )}
+                    {bankInfo.note && (
+                      <p className="text-[11px] text-primary-deep/80 pt-0.5 leading-relaxed">
+                        💡 {bankInfo.note}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-xs text-primary-deep/80 leading-relaxed">{c.bankNotSet}</p>
+                )}
+              </div>
+            )}
+
+            <p className="text-[11px] font-medium text-muted">{c.afterTransferHint}</p>
+
+            <form onSubmit={handleSubmit} className="space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
                   <label className="block text-xs font-semibold text-foreground">{c.companyLabel}</label>
@@ -283,8 +473,8 @@ export function QuoteRequestModal({
                 </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="sm:col-span-2 space-y-1">
+              <div className="grid gap-3 sm:grid-cols-12">
+                <div className="sm:col-span-8 space-y-1">
                   <label className="block text-xs font-semibold text-foreground">{c.pkgLabel}</label>
                   <Select
                     value={packageType}
@@ -297,7 +487,7 @@ export function QuoteRequestModal({
                     ))}
                   </Select>
                 </div>
-                <div className="space-y-1">
+                <div className="sm:col-span-4 space-y-1">
                   <label className="block text-xs font-semibold text-foreground">{c.sizeLabel}</label>
                   <Select
                     value={employeeCount}
@@ -315,6 +505,7 @@ export function QuoteRequestModal({
               <div className="space-y-1">
                 <label className="block text-xs font-semibold text-foreground">{c.taxLabel}</label>
                 <Input
+                  required={activeTab === "INVOICE"}
                   value={taxNumber}
                   onChange={(e) => setTaxNumber(e.target.value)}
                   placeholder={c.taxPh}
@@ -327,16 +518,16 @@ export function QuoteRequestModal({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder={c.notesPh}
-                  className="min-h-[64px]"
+                  className="min-h-[60px]"
                 />
               </div>
 
-              <Button type="submit" loading={submitting} size="lg" className="w-full">
+              <Button type="submit" loading={submitting} size="lg" className="w-full h-11">
                 <Send className="h-4 w-4" />
-                {c.submit}
+                {activeTab === "EFT" ? c.submitEft : c.submitInvoice}
               </Button>
             </form>
-          </>
+          </div>
         )}
       </DialogContent>
     </Dialog>
