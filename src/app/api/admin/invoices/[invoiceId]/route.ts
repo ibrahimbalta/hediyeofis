@@ -31,7 +31,7 @@ export async function PATCH(
     return NextResponse.json({ error: "Fatura bulunamadı." }, { status: 404 });
   }
 
-  const body = await request.json();
+  const body = await request.json().catch(() => null);
   const parsed = updateInvoiceSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Geçersiz fatura durumu." }, { status: 400 });

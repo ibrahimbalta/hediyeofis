@@ -3,13 +3,18 @@ import crypto from "node:crypto";
 const TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
 
 function getSigningSecret(passwordHash: string): string {
-  const base =
-    process.env.AUTH_SECRET ||
-    process.env.NEXTAUTH_SECRET ||
-    "surprillo-dev-secret-change-in-production";
+  const configured = (process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "").trim();
+  if (!configured) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "AUTH_SECRET is required in production to sign password reset tokens."
+      );
+    }
+    return `surprillo-dev-only-secret:${passwordHash}`;
+  }
   // Mixing the user's current passwordHash makes the token single-use automatically:
   // as soon as the password is updated, any previously issued token becomes invalid.
-  return `${base}:${passwordHash}`;
+  return `${configured}:${passwordHash}`;
 }
 
 export function createPasswordResetToken(userId: string, passwordHash: string): string {

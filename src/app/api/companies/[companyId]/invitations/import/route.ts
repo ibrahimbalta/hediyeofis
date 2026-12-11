@@ -30,6 +30,23 @@ const MAX_BYTES = 2 * 1024 * 1024; // 2 MB
 const MAX_ROWS = 500;
 const emailCheck = z.string().trim().toLowerCase().email();
 
+/** Strips leading spreadsheet formula-injection characters (=, +, -, @, tab, CR). */
+function sanitizeImportedCell(raw: string, maxLen: number): string {
+  const stripped = raw.trim().replace(/^[=+\-@\t\r]+/, "").trim();
+  return stripped.slice(0, maxLen);
+}
+
+/** Verifies ZIP/OOXML magic header (PK\x03\x04) for .xlsx uploads. */
+function hasXlsxMagicBytes(buf: Buffer): boolean {
+  return (
+    buf.length >= 4 &&
+    buf[0] === 0x50 &&
+    buf[1] === 0x4b &&
+    buf[2] === 0x03 &&
+    buf[3] === 0x04
+  );
+}
+
 /** Small RFC-4180 quoted CSV parser supporting comma or semicolon delimiters. */
 function parseCsv(text: string): string[][] {
   const cleaned = text.replace(/^\uFEFF/, "").trim();
@@ -128,11 +145,23 @@ export async function POST(
 
     let rows: string[][] = [];
     if (fileName.endsWith(".xlsx")) {
+      if (!hasXlsxMagicBytes(buffer)) {
+        return NextResponse.json(
+          { error: "Geçersiz .xlsx dosyası (dosya imzası doğrulanamadı)." },
+          { status: 400 }
+        );
+      }
       const xlsxRows = (await readXlsxFile(buffer)) as unknown as unknown[][];
       rows = xlsxRows.map((r) =>
         (Array.isArray(r) ? r : []).map((c) => (c == null ? "" : String(c).trim()))
       );
     } else if (fileName.endsWith(".csv")) {
+      if (buffer.includes(0x00)) {
+        return NextResponse.json(
+          { error: "Geçersiz .csv dosyası (ikili veri tespit edildi)." },
+          { status: 400 }
+        );
+      }
       rows = parseCsv(buffer.toString("utf8"));
     } else {
       return NextResponse.json(
@@ -196,8 +225,9 @@ export async function POST(
       validCandidates.push({
         rowNum,
         email,
-        name: nameIdx >= 0 && r[nameIdx] ? r[nameIdx].slice(0, 80) : undefined,
-        departmentName: deptIdx >= 0 && r[deptIdx] ? r[deptIdx].slice(0, 60) : undefined,
+        name: nameIdx >= 0 && r[nameIdx] ? sanitizeImportedCell(r[nameIdx], 80) || undefined : undefined,
+        departmentName:
+          deptIdx >= 0 && r[deptIdx] ? sanitizeImportedCell(r[deptIdx], 60) || undefined : undefined,
         role,
       });
     }

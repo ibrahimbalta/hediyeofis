@@ -61,23 +61,23 @@ export async function POST(request: NextRequest) {
         ? invoice.periodEnd
         : fallbackEnd;
 
-    await prisma.$transaction([
-      ...(latestPayment
-        ? [
-            prisma.payment.update({
-              where: { id: latestPayment.id },
-              data: {
-                status: PaymentStatus.SUCCEEDED,
-                providerPaymentId: result.providerPaymentId ?? null,
-              },
-            }),
-          ]
-        : []),
-      prisma.invoice.update({
-        where: { id: invoice.id },
+    const activated = await prisma.$transaction(async (tx) => {
+      const locked = await tx.invoice.updateMany({
+        where: { id: invoice.id, status: { not: InvoiceStatus.PAID } },
         data: { status: InvoiceStatus.PAID, paidAt: now },
-      }),
-      prisma.subscription.upsert({
+      });
+      if (locked.count === 0) return false;
+
+      if (latestPayment) {
+        await tx.payment.update({
+          where: { id: latestPayment.id },
+          data: {
+            status: PaymentStatus.SUCCEEDED,
+            providerPaymentId: result.providerPaymentId ?? null,
+          },
+        });
+      }
+      await tx.subscription.upsert({
         where: { companyId: invoice.companyId },
         create: {
           companyId: invoice.companyId,
@@ -94,8 +94,13 @@ export async function POST(request: NextRequest) {
           providerRef: result.providerPaymentId ?? token,
           currentPeriodEnd: periodEnd,
         },
-      }),
-    ]);
+      });
+      return true;
+    });
+
+    if (!activated) {
+      return NextResponse.redirect(`${baseUrl}/abonelik?durum=basarili`, 303);
+    }
 
     await writeAuditLog({
       companyId: invoice.companyId,

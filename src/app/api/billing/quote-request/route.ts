@@ -12,6 +12,7 @@ import {
   verifyCsrfOrigin,
 } from "@/lib/security";
 import { PLANS, SINGLE_EVENT_PASS_KURUS } from "@/modules/billing/plans";
+import { hasPermission } from "@/modules/rbac/permissions";
 
 const quoteSchema = z.object({
   companyName: z.string().trim().min(2, "Şirket adı en az 2 karakter olmalıdır.").max(120),
@@ -87,9 +88,9 @@ export async function POST(request: NextRequest) {
     const sessionUser = await getSessionUser();
     const membership = sessionUser ? await getPrimaryMembership(sessionUser.id) : null;
 
-    // If requester is logged in with a company and chose a fixed-price package, create a PENDING invoice
+    // Only users with explicit billing.manage permission may create a PENDING invoice on the company ledger
     let invoiceId: string | null = null;
-    if (membership && pkg.amountKurus) {
+    if (membership && hasPermission(membership.role, "billing.manage") && pkg.amountKurus) {
       const now = new Date();
       const periodEnd = new Date(now);
       if (input.packageType.endsWith("_ANNUAL")) {

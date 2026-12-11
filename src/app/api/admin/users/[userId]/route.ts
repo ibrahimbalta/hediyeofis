@@ -9,9 +9,11 @@ import {
   unauthorizedResponse,
 } from "@/lib/session";
 import {
+  checkRateLimit,
   csrfErrorResponse,
   getClientIp,
   hashPassword,
+  rateLimitResponse,
   verifyCsrfOrigin,
 } from "@/lib/security";
 import { writeAuditLog } from "@/lib/audit";
@@ -32,6 +34,9 @@ export async function PATCH(
   if (!actor) return unauthorizedResponse();
   if (!isSystemAdmin(actor.role)) return forbiddenResponse();
 
+  const rl = checkRateLimit(`admin:user:${actor.id}`, 30, 60_000);
+  if (!rl.allowed) return rateLimitResponse(rl.resetAt);
+
   const { userId } = await context.params;
   const target = await prisma.user.findUnique({
     where: { id: userId },
@@ -42,7 +47,7 @@ export async function PATCH(
     return NextResponse.json({ error: "Kullanıcı bulunamadı." }, { status: 404 });
   }
 
-  const body = await request.json();
+  const body = await request.json().catch(() => null);
   const parsed = updateUserSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(

@@ -31,10 +31,15 @@ const nextConfig: NextConfig = {
       { key: "X-Frame-Options", value: "DENY" },
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "X-DNS-Prefetch-Control", value: "off" },
+      { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       {
         key: "Content-Security-Policy",
-        value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+        value:
+          process.env.NODE_ENV === "production"
+            ? "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
+            : "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
       },
       {
         key: "Permissions-Policy",

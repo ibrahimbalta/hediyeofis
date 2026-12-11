@@ -45,21 +45,27 @@ export async function POST(request: NextRequest) {
     const invoiceId = obj?.metadata?.invoiceId || obj?.client_reference_id;
     if (invoiceId && obj?.payment_status === "paid") {
       const invoice = await prisma.invoice.findUnique({ where: { id: invoiceId } });
-      if (invoice && invoice.status !== InvoiceStatus.PAID) {
+      if (
+        invoice &&
+        (!obj.metadata?.companyId || obj.metadata.companyId === invoice.companyId)
+      ) {
         const now = new Date();
-        await prisma.$transaction([
-          prisma.invoice.update({
-            where: { id: invoice.id },
+        const activated = await prisma.$transaction(async (tx) => {
+          // Atomic idempotency guard against concurrent Stripe webhook retries
+          const locked = await tx.invoice.updateMany({
+            where: { id: invoice.id, status: { not: InvoiceStatus.PAID } },
             data: { status: InvoiceStatus.PAID, paidAt: now },
-          }),
-          prisma.payment.updateMany({
+          });
+          if (locked.count === 0) return false;
+
+          await tx.payment.updateMany({
             where: { invoiceId: invoice.id },
             data: {
               status: PaymentStatus.SUCCEEDED,
               providerPaymentId: obj.id ?? null,
             },
-          }),
-          prisma.subscription.upsert({
+          });
+          await tx.subscription.upsert({
             where: { companyId: invoice.companyId },
             create: {
               companyId: invoice.companyId,
@@ -76,16 +82,19 @@ export async function POST(request: NextRequest) {
               providerRef: obj.id ?? invoice.providerRef,
               currentPeriodEnd: invoice.periodEnd,
             },
-          }),
-        ]);
-
-        await writeAuditLog({
-          companyId: invoice.companyId,
-          action: "SUBSCRIPTION_ACTIVATED_STRIPE",
-          entityType: "Invoice",
-          entityId: invoice.id,
-          metadata: { plan: invoice.plan, stripeSessionId: obj.id ?? null },
+          });
+          return true;
         });
+
+        if (activated) {
+          await writeAuditLog({
+            companyId: invoice.companyId,
+            action: "SUBSCRIPTION_ACTIVATED_STRIPE",
+            entityType: "Invoice",
+            entityId: invoice.id,
+            metadata: { plan: invoice.plan, stripeSessionId: obj.id ?? null },
+          });
+        }
       }
     }
   }
