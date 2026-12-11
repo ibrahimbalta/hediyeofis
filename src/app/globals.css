@@ -337,3 +337,17 @@ textarea {
     scroll-behavior: auto !important;
   }
 }
+
+/* Clean Print / PDF Keepsake Card Styling */
+@media print {
+  [data-sonner-toaster],
+  .sonner-toaster,
+  [role="region"][aria-label*="Notifications"] {
+    display: none !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

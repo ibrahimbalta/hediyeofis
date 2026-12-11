@@ -16,6 +16,8 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
+import { Avatar } from "@/components/ui/avatar";
+import { LogoMark } from "@/components/brand/Logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -284,15 +286,27 @@ export function CommunityClient({ eventId }: { eventId: string }) {
       </div>
 
       {/* Print-ready Celebratory Group Card Header */}
-      <div className="rounded-2xl border border-gold/50 bg-gradient-to-r from-[#FFFDF8] via-gold-soft/50 to-[#FAF2E4] p-5 sm:p-6">
-        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-gold-dark">
-          <Sparkles className="h-3.5 w-3.5" />
-          {c.eyebrow}
-        </p>
-        <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-primary-deep mt-1">
-          {c.title}
-        </h1>
-        <p className="text-sm text-muted mt-1">{c.subtitle}</p>
+      <div className="rounded-3xl border border-gold/55 bg-gradient-to-br from-primary-deep via-primary to-[#99224A] p-6 sm:p-7 text-white shadow-md">
+        <div className="flex items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-gold/40 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-gold">
+              <Sparkles className="h-3 w-3" />
+              {c.eyebrow}
+            </p>
+            <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-white">
+              {c.title}
+            </h1>
+            <p className="text-xs sm:text-sm text-white/80 print:hidden">{c.subtitle}</p>
+            <p className="hidden print:block text-xs text-gold/90 font-medium">
+              {locale === "tr"
+                ? "Ekibimizin birlikte hazırladığı özel hatıra ve teşekkür panosu"
+                : locale === "de"
+                  ? "Gemeinsame Dankeschön- und Erinnerungskarte unseres Teams"
+                  : "A keepsake celebration card signed together by our team"}
+            </p>
+          </div>
+          <LogoMark size={48} className="hidden sm:block print:block" />
+        </div>
       </div>
 
       {!enabled ? (
@@ -375,7 +389,7 @@ export function CommunityClient({ eventId }: { eventId: string }) {
 
           {/* Manager Feedback Summary */}
           {feedbackSummary && feedbackSummary.count > 0 && (
-            <Card className="border-gold/40">
+            <Card className="border-gold/40 print:hidden">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center gap-2">
@@ -426,24 +440,29 @@ export function CommunityClient({ eventId }: { eventId: string }) {
                   key={p.id}
                   className={`${p.status === "HIDDEN" ? "opacity-55 border-dashed print:hidden" : ""} ${
                     viewMode === "board"
-                      ? "break-inside-avoid border-gold/35 bg-gradient-to-b from-surface to-background/40"
+                      ? "break-inside-avoid border-gold/45 bg-gradient-to-b from-[#FFFDF9] to-gold-soft/30"
                       : ""
                   }`}
                 >
-                  <CardContent className="pt-5 space-y-2.5">
+                  <CardContent className="pt-5 space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Avatar
+                          name={p.authorName}
+                          size="sm"
+                          variant={p.type === "THANK_YOU" ? "gold" : "burgundy"}
+                        />
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-foreground truncate">
+                            {p.authorName}
+                          </p>
+                          <p className="text-[10px] text-muted">{fmtDateTime(p.createdAt)}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
                         <Badge variant={p.type === "THANK_YOU" ? "gold" : "default"}>
                           {p.type === "THANK_YOU" ? c.badgeThank : c.badgeMem}
                         </Badge>
-                        <span className="text-xs font-semibold text-foreground">
-                          {p.authorName}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] text-muted">
-                          {fmtDateTime(p.createdAt)}
-                        </span>
                         {canModerate && (
                           <button
                             type="button"
@@ -460,7 +479,7 @@ export function CommunityClient({ eventId }: { eventId: string }) {
                         )}
                       </div>
                     </div>
-                    <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
+                    <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap border-l-2 border-gold/60 pl-3 italic">
                       {p.body}
                     </p>
                   </CardContent>
@@ -468,6 +487,21 @@ export function CommunityClient({ eventId }: { eventId: string }) {
               ))
             )}
           </div>
+
+          {/* Print-only Keepsake Footer */}
+          {posts.length > 0 && (
+            <div className="hidden print:flex items-center justify-between border-t border-gold/40 pt-4 text-[11px] text-muted">
+              <span className="font-semibold text-primary-deep">
+                Surprillo ·{" "}
+                {locale === "tr"
+                  ? "Mutluluk ofiste paylaşılır!"
+                  : locale === "de"
+                    ? "Freude wird im Büro geteilt!"
+                    : "Happiness is shared at the office!"}
+              </span>
+              <span>surprillo.com</span>
+            </div>
+          )}
         </>
       )}
     </div>
