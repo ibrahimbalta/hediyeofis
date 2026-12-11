@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
+import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
 import { GlobalRole } from "@prisma/client";
 import { prisma } from "./prisma";
 import {
@@ -16,6 +17,15 @@ export function isGoogleAuthConfigured(): boolean {
   return Boolean(
     process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim()
   );
+}
+
+export function isMicrosoftAuthConfigured(): boolean {
+  const clientId =
+    process.env.MICROSOFT_CLIENT_ID?.trim() || process.env.AUTH_MICROSOFT_ENTRA_ID_ID?.trim();
+  const clientSecret =
+    process.env.MICROSOFT_CLIENT_SECRET?.trim() ||
+    process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET?.trim();
+  return Boolean(clientId && clientSecret);
 }
 
 function isConfiguredSuperAdminEmail(email: string): boolean {
@@ -42,6 +52,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           Google({
             clientId: process.env.GOOGLE_CLIENT_ID!.trim(),
             clientSecret: process.env.GOOGLE_CLIENT_SECRET!.trim(),
+          }),
+        ]
+      : []),
+    ...(isMicrosoftAuthConfigured()
+      ? [
+          MicrosoftEntraID({
+            clientId: (
+              process.env.MICROSOFT_CLIENT_ID ||
+              process.env.AUTH_MICROSOFT_ENTRA_ID_ID
+            )!.trim(),
+            clientSecret: (
+              process.env.MICROSOFT_CLIENT_SECRET ||
+              process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET
+            )!.trim(),
+            issuer:
+              process.env.AUTH_MICROSOFT_ENTRA_ID_ISSUER?.trim() ||
+              `https://login.microsoftonline.com/${(process.env.MICROSOFT_TENANT_ID || "common").trim()}/v2.0`,
           }),
         ]
       : []),
@@ -108,15 +135,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   callbacks: {
     async signIn({ user, account, profile }) {
-      if (account?.provider !== "google") {
+      const provider = account?.provider;
+      if (provider !== "google" && provider !== "microsoft-entra-id") {
         return true;
       }
 
       const rawEmail = user.email?.trim().toLowerCase();
       const emailVerified = (profile as { email_verified?: boolean } | undefined)?.email_verified;
-      if (!rawEmail || emailVerified === false) {
+      if (!rawEmail || (provider === "google" && emailVerified === false)) {
         return false;
       }
+
+      const providerTag = provider === "microsoft-entra-id" ? "MICROSOFT" : "GOOGLE";
 
       let dbUser = await prisma.user.findUnique({ where: { email: rawEmail } });
       if (dbUser) {
@@ -131,7 +161,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
         await writeAuditLog({
           actorId: dbUser.id,
-          action: "AUTH_GOOGLE_LOGIN",
+          action: `AUTH_${providerTag}_LOGIN`,
           entityType: "User",
           entityId: dbUser.id,
         });
@@ -151,7 +181,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
         await writeAuditLog({
           actorId: dbUser.id,
-          action: "AUTH_GOOGLE_REGISTER",
+          action: `AUTH_${providerTag}_REGISTER`,
           entityType: "User",
           entityId: dbUser.id,
         });

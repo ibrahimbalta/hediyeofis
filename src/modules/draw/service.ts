@@ -2,6 +2,7 @@ import { EventStatus, NotificationType, ParticipantStatus } from "@prisma/client
 import { prisma } from "@/lib/prisma";
 import { writeAuditLog } from "@/lib/audit";
 import { notifyManyUsers } from "@/lib/notifications";
+import { broadcastCompanyWebhook } from "@/lib/webhooks";
 import { canManageEvent } from "@/modules/rbac/permissions";
 import { DrawAlgorithmError, generateSecretDraw } from "./algorithm";
 
@@ -226,6 +227,18 @@ async function executeEventDrawInternal(params: {
         ctaLabel: "Gizemli Zarfı Aç",
       }))
     );
+
+    await broadcastCompanyWebhook(event.companyId, "draw", {
+      title: `${event.title} Çekilişi Tamamlandı!`,
+      message:
+        "Kriptografik gizli çekiliş tamamlandı! Eşleşmeler yalnızca kendi hesabınızda görünür — altın mühürlü Gizemli Zarfınızı açmak için tıklayın.",
+      ctaLabel: "Gizemli Zarfı Aç",
+      path: `/etkinlikler/${event.id}/zarf`,
+      meta: [
+        { label: "Katılımcı", value: `${participantIds.length} kişi` },
+        { label: "Gizlilik", value: "Zero-Knowledge" },
+      ],
+    });
   }
 
   return {

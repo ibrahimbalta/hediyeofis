@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Building2, Lock, Plus, Save, Trash2, Users } from "lucide-react";
+import { Building2, CheckCircle2, Lock, MessageSquare, Plus, Save, Send, Trash2, Users } from "lucide-react";
+import type { CompanyWebhookSettings } from "@/lib/webhooks";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,6 +30,7 @@ interface CompanySettingsProps {
     brandColor: string | null;
   };
   departments: DepartmentRow[];
+  webhookSettings: CompanyWebhookSettings;
   canManageCompany: boolean;
   canManageDepartments: boolean;
   hasDepartmentsFeature: boolean;
@@ -38,6 +40,7 @@ interface CompanySettingsProps {
 export function CompanySettingsClient({
   company,
   departments: initialDepartments,
+  webhookSettings,
   canManageCompany,
   canManageDepartments,
   hasDepartmentsFeature,
@@ -52,6 +55,14 @@ export function CompanySettingsClient({
   const [logoUrl, setLogoUrl] = useState(company.logoUrl ?? "");
   const [brandColor, setBrandColor] = useState(company.brandColor ?? "");
   const [saving, setSaving] = useState(false);
+
+  const [slackWebhookUrl, setSlackWebhookUrl] = useState(webhookSettings.slackWebhookUrl);
+  const [teamsWebhookUrl, setTeamsWebhookUrl] = useState(webhookSettings.teamsWebhookUrl);
+  const [notifyOnNewEvent, setNotifyOnNewEvent] = useState(webhookSettings.notifyOnNewEvent);
+  const [notifyOnDraw, setNotifyOnDraw] = useState(webhookSettings.notifyOnDraw);
+  const [notifyOnReminder, setNotifyOnReminder] = useState(webhookSettings.notifyOnReminder);
+  const [savingWebhooks, setSavingWebhooks] = useState(false);
+  const [testingWebhooks, setTestingWebhooks] = useState(false);
 
   const [departments, setDepartments] = useState<DepartmentRow[]>(initialDepartments);
   const [newDept, setNewDept] = useState("");
@@ -83,6 +94,22 @@ export function CompanySettingsClient({
           emptyDeptTitle: "Henüz departman oluşturulmadı",
           emptyDeptDesc: "Yazılım, Pazarlama, Finans gibi departmanları ekleyerek departman bazlı etkinlikler açabilirsiniz.",
           membersUnit: "çalışan",
+          tabIntegrations: "Slack & Teams",
+          intTitle: "Slack & Microsoft Teams Bildirimleri",
+          intDesc:
+            "Yeni etkinlik duyurularını ve gizli çekiliş tamamlanma bildirimlerini (eşleşmeleri ifşa etmeden) doğrudan şirketinizin Slack veya Teams kanalına gönderin.",
+          slackLabel: "Slack Incoming Webhook URL",
+          slackHint: "Slack App → Incoming Webhooks → https://hooks.slack.com/services/...",
+          teamsLabel: "Microsoft Teams Webhook / Workflow URL",
+          teamsHint: "Teams Kanalı → Workflows / Incoming Webhook → https://*.webhook.office.com/...",
+          connected: "Bağlı",
+          notConnected: "Bağlı Değil",
+          eventsHeading: "Hangi olaylarda kanala bildirim gitsin?",
+          evNew: "Yeni hediyeleşme etkinliği oluşturulduğunda",
+          evDraw: "Gizli çekiliş tamamlandığında (\"Gizemli Zarfını Aç!\" duyurusu)",
+          evReminder: "Etkinlik ve teslimat hatırlatmalarında",
+          testBtn: "Test Mesajı Gönder",
+          saveWebhooks: "Entegrasyonu Kaydet",
         }
       : locale === "de"
         ? {
@@ -109,6 +136,22 @@ export function CompanySettingsClient({
             emptyDeptTitle: "Noch keine Abteilungen angelegt",
             emptyDeptDesc: "Fügen Sie Abteilungen hinzu, um abteilungsspezifische Events zu starten.",
             membersUnit: "Mitarbeitende",
+            tabIntegrations: "Slack & Teams",
+            intTitle: "Slack & Microsoft Teams Benachrichtigungen",
+            intDesc:
+              "Senden Sie neue Event-Ankündigungen und Auslosungs-Benachrichtigungen (ohne Zuordnungen zu verraten) direkt in Ihren Team-Kanal.",
+            slackLabel: "Slack Incoming Webhook URL",
+            slackHint: "Slack App → Incoming Webhooks → https://hooks.slack.com/services/...",
+            teamsLabel: "Microsoft Teams Webhook / Workflow URL",
+            teamsHint: "Teams-Kanal → Workflows / Webhook → https://*.webhook.office.com/...",
+            connected: "Verbunden",
+            notConnected: "Nicht verbunden",
+            eventsHeading: "Benachrichtigungsauslöser",
+            evNew: "Wenn ein neues Event erstellt wird",
+            evDraw: "Wenn die geheime Auslosung abgeschlossen ist (\"Umschlag öffnen!\")",
+            evReminder: "Bei Event- und Liefer-Erinnerungen",
+            testBtn: "Testnachricht senden",
+            saveWebhooks: "Integration speichern",
           }
         : {
             eyebrow: "Corporate Configuration",
@@ -134,6 +177,22 @@ export function CompanySettingsClient({
             emptyDeptTitle: "No departments created yet",
             emptyDeptDesc: "Add departments like Engineering, Marketing, or Finance to run scoped events.",
             membersUnit: "employees",
+            tabIntegrations: "Slack & Teams",
+            intTitle: "Slack & Microsoft Teams Notifications",
+            intDesc:
+              "Automatically post new event announcements and secret draw alerts (with zero match spoilers) directly to your team's Slack or Microsoft Teams channel.",
+            slackLabel: "Slack Incoming Webhook URL",
+            slackHint: "Slack App → Incoming Webhooks → https://hooks.slack.com/services/...",
+            teamsLabel: "Microsoft Teams Webhook / Workflow URL",
+            teamsHint: "Teams Channel → Workflows / Webhook → https://*.webhook.office.com/...",
+            connected: "Connected",
+            notConnected: "Not Connected",
+            eventsHeading: "Notification Triggers",
+            evNew: "When a new gifting event is created",
+            evDraw: "When the secret draw completes (\"Open Your Mystery Envelope!\")",
+            evReminder: "For event participation & gift delivery reminders",
+            testBtn: "Send Test Message",
+            saveWebhooks: "Save Integration",
           };
 
   async function saveProfile(e: React.FormEvent) {
@@ -191,6 +250,55 @@ export function CompanySettingsClient({
     }
   }
 
+  async function handleSaveWebhooks(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingWebhooks(true);
+    try {
+      const res = await fetch(`/api/companies/${company.id}/webhooks`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slackWebhookUrl,
+          teamsWebhookUrl,
+          notifyOnNewEvent,
+          notifyOnDraw,
+          notifyOnReminder,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        toast.error(json.error || "Could not save webhook settings.");
+      } else {
+        toast.success(json.message);
+        router.refresh();
+      }
+    } finally {
+      setSavingWebhooks(false);
+    }
+  }
+
+  async function handleTestWebhooks() {
+    setTestingWebhooks(true);
+    try {
+      const res = await fetch(`/api/companies/${company.id}/webhooks`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slackWebhookUrl,
+          teamsWebhookUrl,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        toast.error(json.error || "Test message failed.");
+      } else {
+        toast.success(json.message);
+      }
+    } finally {
+      setTestingWebhooks(false);
+    }
+  }
+
   async function handleDeleteDepartment(id: string) {
     const res = await fetch(`/api/companies/${company.id}/departments/${id}`, {
       method: "DELETE",
@@ -221,6 +329,9 @@ export function CompanySettingsClient({
             <TabsTrigger value="departments">
               {ui.tabDepts} ({departments.length})
             </TabsTrigger>
+          )}
+          {canManageCompany && (
+            <TabsTrigger value="integrations">{ui.tabIntegrations}</TabsTrigger>
           )}
         </TabsList>
 
@@ -388,6 +499,127 @@ export function CompanySettingsClient({
                     ))}
                   </div>
                 )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        )}
+
+        {canManageCompany && (
+          <TabsContent value="integrations">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MessageSquare className="h-4 w-4 text-primary" />
+                  {ui.intTitle}
+                </CardTitle>
+                <CardDescription>{ui.intDesc}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleSaveWebhooks} className="space-y-5">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="slack-webhook"
+                        className="block text-xs font-semibold text-foreground"
+                      >
+                        {ui.slackLabel}
+                      </label>
+                      <Badge variant={slackWebhookUrl.trim() ? "success" : "default"}>
+                        {slackWebhookUrl.trim() ? (
+                          <>
+                            <CheckCircle2 className="h-3 w-3" /> {ui.connected}
+                          </>
+                        ) : (
+                          ui.notConnected
+                        )}
+                      </Badge>
+                    </div>
+                    <Input
+                      id="slack-webhook"
+                      type="url"
+                      value={slackWebhookUrl}
+                      onChange={(e) => setSlackWebhookUrl(e.target.value)}
+                      placeholder="https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXX"
+                    />
+                    <p className="text-[11px] text-muted">{ui.slackHint}</p>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="teams-webhook"
+                        className="block text-xs font-semibold text-foreground"
+                      >
+                        {ui.teamsLabel}
+                      </label>
+                      <Badge variant={teamsWebhookUrl.trim() ? "success" : "default"}>
+                        {teamsWebhookUrl.trim() ? (
+                          <>
+                            <CheckCircle2 className="h-3 w-3" /> {ui.connected}
+                          </>
+                        ) : (
+                          ui.notConnected
+                        )}
+                      </Badge>
+                    </div>
+                    <Input
+                      id="teams-webhook"
+                      type="url"
+                      value={teamsWebhookUrl}
+                      onChange={(e) => setTeamsWebhookUrl(e.target.value)}
+                      placeholder="https://company.webhook.office.com/webhookb2/..."
+                    />
+                    <p className="text-[11px] text-muted">{ui.teamsHint}</p>
+                  </div>
+
+                  <div className="rounded-xl border border-border bg-background/60 p-4 space-y-2.5">
+                    <p className="text-xs font-bold text-foreground">{ui.eventsHeading}</p>
+                    <label className="flex items-center gap-2.5 text-xs text-foreground/85 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={notifyOnNewEvent}
+                        onChange={(e) => setNotifyOnNewEvent(e.target.checked)}
+                        className="h-4 w-4 rounded border-border accent-primary"
+                      />
+                      <span>{ui.evNew}</span>
+                    </label>
+                    <label className="flex items-center gap-2.5 text-xs text-foreground/85 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={notifyOnDraw}
+                        onChange={(e) => setNotifyOnDraw(e.target.checked)}
+                        className="h-4 w-4 rounded border-border accent-primary"
+                      />
+                      <span>{ui.evDraw}</span>
+                    </label>
+                    <label className="flex items-center gap-2.5 text-xs text-foreground/85 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={notifyOnReminder}
+                        onChange={(e) => setNotifyOnReminder(e.target.checked)}
+                        className="h-4 w-4 rounded border-border accent-primary"
+                      />
+                      <span>{ui.evReminder}</span>
+                    </label>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <Button type="submit" loading={savingWebhooks}>
+                      <Save className="h-4 w-4" />
+                      {ui.saveWebhooks}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      loading={testingWebhooks}
+                      disabled={!slackWebhookUrl.trim() && !teamsWebhookUrl.trim()}
+                      onClick={handleTestWebhooks}
+                    >
+                      <Send className="h-4 w-4" />
+                      {ui.testBtn}
+                    </Button>
+                  </div>
+                </form>
               </CardContent>
             </Card>
           </TabsContent>

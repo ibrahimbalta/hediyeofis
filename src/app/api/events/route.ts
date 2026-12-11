@@ -24,6 +24,7 @@ import {
 import { createEventSchema } from "@/lib/validators";
 import { writeAuditLog } from "@/lib/audit";
 import { notifyManyUsers } from "@/lib/notifications";
+import { broadcastCompanyWebhook } from "@/lib/webhooks";
 import { canManageEvent } from "@/modules/rbac/permissions";
 import {
   assertFeature,
@@ -304,6 +305,17 @@ export async function POST(request: NextRequest) {
         ctaLabel: "Etkinliği İncele",
       }))
     );
+
+    await broadcastCompanyWebhook(membership.companyId, "new_event", {
+      title: `Yeni Etkinlik: ${event.title}`,
+      message: `${event.title} etkinliği başladı! Katılımınızı onaylayıp hediye tercihlerinizi ekleyebilirsiniz.`,
+      ctaLabel: "Etkinliği İncele",
+      path: `/etkinlikler/${event.id}`,
+      meta: [
+        { label: "Bütçe", value: `${event.minBudget} – ${event.maxBudget} ${event.currency}` },
+        { label: "Katılımcı", value: `${participantUserIds.length} kişi` },
+      ],
+    });
 
     return NextResponse.json(
       { event, message: "Etkinlik başarıyla oluşturuldu." },

@@ -4,6 +4,7 @@ import { CompanySettingsClient } from "@/components/company/CompanySettingsClien
 import { prisma } from "@/lib/prisma";
 import { requirePageUser } from "@/lib/page-auth";
 import { getServerI18n } from "@/lib/i18n/server";
+import { getCompanyWebhookSettings } from "@/lib/webhooks";
 import { getCompanyPlan, hasFeature } from "@/modules/billing/plans";
 
 export default async function CompanySettingsPage() {
@@ -20,7 +21,7 @@ export default async function CompanySettingsPage() {
     redirect("/panel");
   }
 
-  const [companyRow, departments, planInfo] = await Promise.all([
+  const [companyRow, departments, planInfo, webhookSettings] = await Promise.all([
     prisma.company.findUnique({ where: { id: company.id } }),
     prisma.department.findMany({
       where: { companyId: company.id },
@@ -28,6 +29,7 @@ export default async function CompanySettingsPage() {
       orderBy: { name: "asc" },
     }),
     getCompanyPlan(company.id),
+    getCompanyWebhookSettings(company.id),
   ]);
 
   if (!companyRow) redirect("/panel");
@@ -55,6 +57,7 @@ export default async function CompanySettingsPage() {
           name: d.name,
           memberCount: d._count.memberships,
         }))}
+        webhookSettings={webhookSettings}
         canManageCompany={company.permissions.includes("company.manage")}
         canManageDepartments={company.permissions.includes("departments.manage")}
         hasDepartmentsFeature={hasFeature(planInfo.tier, "departments")}
