@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   Check,
   Copy,
+  ExternalLink,
   Gift,
   Heart,
   Lightbulb,
@@ -554,15 +555,65 @@ export function GiftResultClient({ eventId }: { eventId: string }) {
                 {suggestions.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-xl border border-border bg-background p-3.5 space-y-1"
+                    className="rounded-xl border border-border bg-background p-3.5 flex flex-col justify-between gap-2.5"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs font-bold text-foreground">{item.title}</p>
-                      <span className="text-[11px] font-semibold text-primary whitespace-nowrap tabular-nums">
-                        {item.minPrice}–{item.maxPrice} {event.currency}
-                      </span>
+                    <div className="space-y-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-xs font-bold text-foreground">{item.title}</p>
+                        <span className="text-[11px] font-semibold text-primary whitespace-nowrap tabular-nums">
+                          {item.minPrice}–{item.maxPrice} {event.currency}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted leading-relaxed">{item.description}</p>
                     </div>
-                    <p className="text-xs text-muted leading-relaxed">{item.description}</p>
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-border/60">
+                      {(() => {
+                        const q = encodeURIComponent(item.title);
+                        const amzTag = process.env.NEXT_PUBLIC_AMAZON_AFFILIATE_TAG?.trim();
+                        const tagParam = amzTag ? `&tag=${encodeURIComponent(amzTag)}` : "";
+                        const links =
+                          locale === "tr"
+                            ? [
+                                {
+                                  label: "Trendyol",
+                                  href: `https://www.trendyol.com/sr?q=${q}`,
+                                },
+                                {
+                                  label: "Hepsiburada",
+                                  href: `https://www.hepsiburada.com/ara?q=${q}`,
+                                },
+                                {
+                                  label: "Amazon.tr",
+                                  href: `https://www.amazon.com.tr/s?k=${q}${tagParam}`,
+                                },
+                              ]
+                            : locale === "de"
+                              ? [
+                                  {
+                                    label: "Amazon.de",
+                                    href: `https://www.amazon.de/s?k=${q}${tagParam}`,
+                                  },
+                                ]
+                              : [
+                                  {
+                                    label: "Amazon",
+                                    href: `https://www.amazon.com/s?k=${q}${tagParam}`,
+                                  },
+                                ];
+                        return links.map((store) => (
+                          <a
+                            key={store.label}
+                            href={store.href}
+                            target="_blank"
+                            rel="noopener noreferrer sponsored"
+                            className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2 py-1 text-[10px] font-semibold text-primary hover:border-primary/40 hover:bg-gold-soft/50 transition-colors"
+                          >
+                            {store.label}
+                            <ExternalLink className="h-2.5 w-2.5" />
+                          </a>
+                        ));
+                      })()}
+                    </div>
                   </div>
                 ))}
               </div>

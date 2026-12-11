@@ -3,12 +3,26 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Building2, CheckCircle2, Lock, MessageSquare, Plus, Save, Send, Trash2, Users } from "lucide-react";
+import {
+  Award,
+  Building2,
+  Cake,
+  CheckCircle2,
+  Lock,
+  MessageSquare,
+  Plus,
+  Save,
+  Send,
+  Sparkles,
+  Trash2,
+  Users,
+} from "lucide-react";
 import type { CompanyWebhookSettings } from "@/lib/webhooks";
+import type { CelebrationEntry, CelebrationType } from "@/lib/celebrations";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input, Textarea } from "@/components/ui/input";
+import { Input, Select, Textarea } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/ui/states";
 import { useI18n } from "@/components/i18n/I18nProvider";
@@ -31,6 +45,7 @@ interface CompanySettingsProps {
   };
   departments: DepartmentRow[];
   webhookSettings: CompanyWebhookSettings;
+  celebrations: Array<CelebrationEntry & { daysUntil: number }>;
   canManageCompany: boolean;
   canManageDepartments: boolean;
   hasDepartmentsFeature: boolean;
@@ -41,6 +56,7 @@ export function CompanySettingsClient({
   company,
   departments: initialDepartments,
   webhookSettings,
+  celebrations: initialCelebrations,
   canManageCompany,
   canManageDepartments,
   hasDepartmentsFeature,
@@ -63,6 +79,16 @@ export function CompanySettingsClient({
   const [notifyOnReminder, setNotifyOnReminder] = useState(webhookSettings.notifyOnReminder);
   const [savingWebhooks, setSavingWebhooks] = useState(false);
   const [testingWebhooks, setTestingWebhooks] = useState(false);
+
+  const [celebrations, setCelebrations] =
+    useState<Array<CelebrationEntry & { daysUntil: number }>>(initialCelebrations);
+  const [celName, setCelName] = useState("");
+  const [celType, setCelType] = useState<CelebrationType>("BIRTHDAY");
+  const [celMonth, setCelMonth] = useState(1);
+  const [celDay, setCelDay] = useState(1);
+  const [celDept, setCelDept] = useState("");
+  const [savingCel, setSavingCel] = useState(false);
+  const [shoutingId, setShoutingId] = useState<string | null>(null);
 
   const [departments, setDepartments] = useState<DepartmentRow[]>(initialDepartments);
   const [newDept, setNewDept] = useState("");
@@ -299,6 +325,69 @@ export function CompanySettingsClient({
     }
   }
 
+  async function persistCelebrations(nextItems: CelebrationEntry[]) {
+    setSavingCel(true);
+    try {
+      const res = await fetch(`/api/companies/${company.id}/celebrations`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: nextItems }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        toast.error(json.error || "Could not save celebration calendar.");
+      } else {
+        setCelebrations(json.items ?? []);
+        toast.success(json.message);
+      }
+    } finally {
+      setSavingCel(false);
+    }
+  }
+
+  async function handleAddCelebration(e: React.FormEvent) {
+    e.preventDefault();
+    if (!celName.trim()) return;
+    const entry: CelebrationEntry = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      name: celName.trim(),
+      type: celType,
+      month: celMonth,
+      day: celDay,
+      ...(celDept.trim() ? { department: celDept.trim() } : {}),
+    };
+    const next = [...celebrations.map(({ daysUntil: _d, ...rest }) => rest), entry];
+    await persistCelebrations(next);
+    setCelName("");
+    setCelDept("");
+  }
+
+  async function handleDeleteCelebration(id: string) {
+    const next = celebrations
+      .filter((c) => c.id !== id)
+      .map(({ daysUntil: _d, ...rest }) => rest);
+    await persistCelebrations(next);
+  }
+
+  async function handleCelebrationShoutout(id: string) {
+    setShoutingId(id);
+    try {
+      const res = await fetch(`/api/companies/${company.id}/celebrations`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        toast.error(json.error || "Shoutout failed.");
+      } else {
+        toast.success(json.message);
+      }
+    } finally {
+      setShoutingId(null);
+    }
+  }
+
   async function handleDeleteDepartment(id: string) {
     const res = await fetch(`/api/companies/${company.id}/departments/${id}`, {
       method: "DELETE",
@@ -332,6 +421,15 @@ export function CompanySettingsClient({
           )}
           {canManageCompany && (
             <TabsTrigger value="integrations">{ui.tabIntegrations}</TabsTrigger>
+          )}
+          {canManageCompany && (
+            <TabsTrigger value="celebrations">
+              {locale === "tr"
+                ? `Kutlama Takvimi (${celebrations.length})`
+                : locale === "de"
+                  ? `Feier-Kalender (${celebrations.length})`
+                  : `Celebrations (${celebrations.length})`}
+            </TabsTrigger>
           )}
         </TabsList>
 
@@ -620,6 +718,181 @@ export function CompanySettingsClient({
                     </Button>
                   </div>
                 </form>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        )}
+
+        {canManageCompany && (
+          <TabsContent value="celebrations">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Cake className="h-4 w-4 text-primary" />
+                  {locale === "tr"
+                    ? "Yıllık Doğum Günü & İş Yıldönümü Takvimi"
+                    : locale === "de"
+                      ? "Geburtstags- & Jubiläums-Kalender"
+                      : "Annual Birthday & Work Anniversary Calendar"}
+                </CardTitle>
+                <CardDescription>
+                  {locale === "tr"
+                    ? "Ekibinizin önemli günlerini kaydedin; yaklaşan kutlamaları takip edin ve tek tıkla Slack/Teams kanalında kutlayın."
+                    : locale === "de"
+                      ? "Speichern Sie Team-Geburtstage und Jubiläen — feiern Sie anstehende Anlässe mit 1 Klick in Slack/Teams."
+                      : "Track team birthdays and work anniversaries year-round and send 1-click shoutouts to your Slack or Teams channel."}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-5">
+                <form
+                  onSubmit={handleAddCelebration}
+                  className="grid gap-3 sm:grid-cols-12 items-end rounded-2xl border border-border bg-background/60 p-4"
+                >
+                  <div className="sm:col-span-4 space-y-1">
+                    <label className="block text-[11px] font-semibold text-foreground">
+                      {locale === "tr" ? "Çalışan Adı" : locale === "de" ? "Name" : "Employee Name"}
+                    </label>
+                    <Input
+                      required
+                      value={celName}
+                      onChange={(e) => setCelName(e.target.value)}
+                      placeholder="Ayşe Yılmaz"
+                    />
+                  </div>
+                  <div className="sm:col-span-3 space-y-1">
+                    <label className="block text-[11px] font-semibold text-foreground">
+                      {locale === "tr" ? "Tür" : locale === "de" ? "Typ" : "Type"}
+                    </label>
+                    <Select
+                      value={celType}
+                      onChange={(e) => setCelType(e.target.value as CelebrationType)}
+                    >
+                      <option value="BIRTHDAY">
+                        {locale === "tr" ? "Doğum Günü" : locale === "de" ? "Geburtstag" : "Birthday"}
+                      </option>
+                      <option value="ANNIVERSARY">
+                        {locale === "tr"
+                          ? "İş Yıldönümü"
+                          : locale === "de"
+                            ? "Firmenjubiläum"
+                            : "Work Anniversary"}
+                      </option>
+                    </Select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 sm:col-span-3">
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-semibold text-foreground">
+                        {locale === "tr" ? "Gün" : locale === "de" ? "Tag" : "Day"}
+                      </label>
+                      <Input
+                        type="number"
+                        min={1}
+                        max={31}
+                        value={celDay}
+                        onChange={(e) => setCelDay(Number(e.target.value) || 1)}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-semibold text-foreground">
+                        {locale === "tr" ? "Ay" : locale === "de" ? "Monat" : "Month"}
+                      </label>
+                      <Input
+                        type="number"
+                        min={1}
+                        max={12}
+                        value={celMonth}
+                        onChange={(e) => setCelMonth(Number(e.target.value) || 1)}
+                      />
+                    </div>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <Button type="submit" loading={savingCel} className="w-full">
+                      <Plus className="h-4 w-4" />
+                      {ui.add}
+                    </Button>
+                  </div>
+                </form>
+
+                {celebrations.length === 0 ? (
+                  <EmptyState
+                    icon={<Sparkles className="h-5 w-5" />}
+                    title={
+                      locale === "tr"
+                        ? "Henüz kutlama tarihi eklenmedi"
+                        : locale === "de"
+                          ? "Noch keine Termine eingetragen"
+                          : "No celebrations added yet"
+                    }
+                    description={
+                      locale === "tr"
+                        ? "Doğum günleri ve iş yıldönümlerini ekleyerek yıl boyu canlı bir ofis kültürü oluşturun."
+                        : locale === "de"
+                          ? "Fügen Sie Geburtstage und Jubiläen hinzu, um das ganze Jahr über zu feiern."
+                          : "Add birthdays and work anniversaries to keep workplace culture alive all year."
+                    }
+                  />
+                ) : (
+                  <div className="divide-y divide-border">
+                    {celebrations.map((item) => (
+                      <div
+                        key={item.id}
+                        className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-primary-deep border border-gold/40">
+                            {item.type === "BIRTHDAY" ? (
+                              <Cake className="h-4 w-4 text-primary" />
+                            ) : (
+                              <Award className="h-4 w-4 text-gold-dark" />
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-foreground truncate">
+                              {item.name}
+                            </p>
+                            <p className="text-xs text-muted tabular-nums">
+                              {String(item.day).padStart(2, "0")}.{String(item.month).padStart(2, "0")} ·{" "}
+                              {item.daysUntil === 0
+                                ? locale === "tr"
+                                  ? "Bugün! 🎉"
+                                  : locale === "de"
+                                    ? "Heute! 🎉"
+                                    : "Today! 🎉"
+                                : locale === "tr"
+                                  ? `${item.daysUntil} gün kaldı`
+                                  : locale === "de"
+                                    ? `in ${item.daysUntil} Tagen`
+                                    : `in ${item.daysUntil} days`}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            loading={shoutingId === item.id}
+                            onClick={() => handleCelebrationShoutout(item.id)}
+                          >
+                            <Send className="h-3.5 w-3.5" />
+                            {locale === "tr"
+                              ? "Kanalda Kutla"
+                              : locale === "de"
+                                ? "Im Kanal feiern"
+                                : "Shoutout"}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleDeleteCelebration(item.id)}
+                            aria-label={item.name}
+                          >
+                            <Trash2 className="h-4 w-4 text-error" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>

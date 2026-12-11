@@ -3,7 +3,19 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { ArrowLeft, Eye, EyeOff, Heart, MessageSquareHeart, Send, Star } from "lucide-react";
+import {
+  ArrowLeft,
+  Eye,
+  EyeOff,
+  Heart,
+  LayoutGrid,
+  List,
+  MessageSquareHeart,
+  Printer,
+  Send,
+  Sparkles,
+  Star,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,6 +58,7 @@ export function CommunityClient({ eventId }: { eventId: string }) {
   const [rating, setRating] = useState(5);
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [viewMode, setViewMode] = useState<"board" | "list">("board");
 
   const dateLocale = locale === "tr" ? "tr-TR" : locale === "de" ? "de-DE" : "en-US";
   const fmtDateTime = (iso: string) =>
@@ -216,23 +229,70 @@ export function CommunityClient({ eventId }: { eventId: string }) {
   if (loading) return <LoadingState message={c.loading} />;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <Link
-        href={`/etkinlikler/${eventId}`}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        {c.back}
-      </Link>
+    <div className="max-w-4xl mx-auto space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <Link
+          href={`/etkinlikler/${eventId}`}
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          {c.back}
+        </Link>
 
-      <div>
-        <p className="text-xs font-bold uppercase tracking-widest text-gold-dark">
+        {enabled && posts.length > 0 && (
+          <div className="flex items-center gap-2">
+            <div className="inline-flex rounded-xl border border-border bg-surface-muted p-0.5">
+              <button
+                type="button"
+                onClick={() => setViewMode("board")}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  viewMode === "board"
+                    ? "bg-surface text-primary-deep shadow-2xs"
+                    : "text-muted hover:text-foreground"
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+                {locale === "tr" ? "Pano" : locale === "de" ? "Pinnwand" : "Board"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("list")}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  viewMode === "list"
+                    ? "bg-surface text-primary-deep shadow-2xs"
+                    : "text-muted hover:text-foreground"
+                }`}
+              >
+                <List className="h-3.5 w-3.5" />
+                {locale === "tr" ? "Liste" : locale === "de" ? "Liste" : "List"}
+              </button>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => window.print()}
+            >
+              <Printer className="h-3.5 w-3.5" />
+              {locale === "tr"
+                ? "Tebrik Kartı / PDF"
+                : locale === "de"
+                  ? "Karte drucken / PDF"
+                  : "Print / Save PDF"}
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {/* Print-ready Celebratory Group Card Header */}
+      <div className="rounded-2xl border border-gold/50 bg-gradient-to-r from-[#FFFDF8] via-gold-soft/50 to-[#FAF2E4] p-5 sm:p-6">
+        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-gold-dark">
+          <Sparkles className="h-3.5 w-3.5" />
           {c.eyebrow}
         </p>
-        <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-primary-deep">
+        <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-primary-deep mt-1">
           {c.title}
         </h1>
-        <p className="text-sm text-muted mt-0.5">{c.subtitle}</p>
+        <p className="text-sm text-muted mt-1">{c.subtitle}</p>
       </div>
 
       {!enabled ? (
@@ -243,7 +303,7 @@ export function CommunityClient({ eventId }: { eventId: string }) {
         />
       ) : (
         <>
-          <Card>
+          <Card className="print:hidden">
             <CardHeader>
               <CardTitle>{c.newPost}</CardTitle>
             </CardHeader>
@@ -346,8 +406,14 @@ export function CommunityClient({ eventId }: { eventId: string }) {
             </Card>
           )}
 
-          {/* Public Feed */}
-          <div className="space-y-3">
+          {/* Public Feed / Kudoboard Grid */}
+          <div
+            className={
+              viewMode === "board" && posts.length > 0
+                ? "grid gap-4 sm:grid-cols-2"
+                : "space-y-3"
+            }
+          >
             {posts.length === 0 ? (
               <EmptyState
                 icon={<Heart className="h-5 w-5" />}
@@ -358,7 +424,11 @@ export function CommunityClient({ eventId }: { eventId: string }) {
               posts.map((p) => (
                 <Card
                   key={p.id}
-                  className={p.status === "HIDDEN" ? "opacity-55 border-dashed" : ""}
+                  className={`${p.status === "HIDDEN" ? "opacity-55 border-dashed print:hidden" : ""} ${
+                    viewMode === "board"
+                      ? "break-inside-avoid border-gold/35 bg-gradient-to-b from-surface to-background/40"
+                      : ""
+                  }`}
                 >
                   <CardContent className="pt-5 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
@@ -378,7 +448,7 @@ export function CommunityClient({ eventId }: { eventId: string }) {
                           <button
                             type="button"
                             onClick={() => toggleModeration(p)}
-                            className="text-muted hover:text-primary cursor-pointer"
+                            className="text-muted hover:text-primary cursor-pointer print:hidden"
                             title={p.status === "VISIBLE" ? c.hideTitle : c.showTitle}
                           >
                             {p.status === "VISIBLE" ? (

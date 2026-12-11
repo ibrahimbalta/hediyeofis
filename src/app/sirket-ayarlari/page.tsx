@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requirePageUser } from "@/lib/page-auth";
 import { getServerI18n } from "@/lib/i18n/server";
 import { getCompanyWebhookSettings } from "@/lib/webhooks";
+import { getCompanyCelebrations, sortCelebrationsByUpcoming } from "@/lib/celebrations";
 import { getCompanyPlan, hasFeature } from "@/modules/billing/plans";
 
 export default async function CompanySettingsPage() {
@@ -21,7 +22,7 @@ export default async function CompanySettingsPage() {
     redirect("/panel");
   }
 
-  const [companyRow, departments, planInfo, webhookSettings] = await Promise.all([
+  const [companyRow, departments, planInfo, webhookSettings, rawCelebrations] = await Promise.all([
     prisma.company.findUnique({ where: { id: company.id } }),
     prisma.department.findMany({
       where: { companyId: company.id },
@@ -30,6 +31,7 @@ export default async function CompanySettingsPage() {
     }),
     getCompanyPlan(company.id),
     getCompanyWebhookSettings(company.id),
+    getCompanyCelebrations(company.id),
   ]);
 
   if (!companyRow) redirect("/panel");
@@ -58,6 +60,7 @@ export default async function CompanySettingsPage() {
           memberCount: d._count.memberships,
         }))}
         webhookSettings={webhookSettings}
+        celebrations={sortCelebrationsByUpcoming(rawCelebrations)}
         canManageCompany={company.permissions.includes("company.manage")}
         canManageDepartments={company.permissions.includes("departments.manage")}
         hasDepartmentsFeature={hasFeature(planInfo.tier, "departments")}

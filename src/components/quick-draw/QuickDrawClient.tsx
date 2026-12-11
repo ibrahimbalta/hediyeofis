@@ -7,7 +7,10 @@ import {
   ArrowRight,
   Check,
   Copy,
+  Mail,
+  MessageCircle,
   Plus,
+  RotateCcw,
   Shuffle,
   Sparkles,
   Trash2,
@@ -65,49 +68,94 @@ export function QuickDrawClient() {
     }
   }
 
+  function getFullUrl(url: string) {
+    return typeof window !== "undefined" ? `${window.location.origin}${url}` : url;
+  }
+
   function copyLink(url: string, idx: number) {
-    const full =
-      typeof window !== "undefined" ? `${window.location.origin}${url}` : url;
+    const full = getFullUrl(url);
     navigator.clipboard?.writeText(full);
     setCopiedIdx(idx);
     toast.success("Kişisel bağlantı kopyalandı.");
     setTimeout(() => setCopiedIdx(null), 2000);
   }
 
+  function getShareMessage(name: string, url: string) {
+    const full = getFullUrl(url);
+    return `Merhaba ${name}! 🎁 "${title}" gizli hediye çekilişinde kime hediye alacağını görmek için kişisel zarf bağlantın: ${full}`;
+  }
+
   if (links) {
     return (
       <Card className="border-gold/50">
         <CardHeader>
-          <CardTitle className="font-[family-name:var(--font-display)] text-2xl text-primary-deep">
-            Gizli Çekiliş Hazır!
-          </CardTitle>
-          <CardDescription>
-            Herkese yalnızca kendi adına ait bağlantıyı gönderin. Eşleşmeler gizlidir ve
-            30 gün boyunca geçerlidir.
-          </CardDescription>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1">
+              <CardTitle className="font-[family-name:var(--font-display)] text-2xl text-primary-deep">
+                Gizli Çekiliş Hazır!
+              </CardTitle>
+              <CardDescription>
+                Herkese yalnızca kendi adına ait bağlantıyı gönderin. Eşleşmeler gizlidir ve
+                30 gün boyunca geçerlidir.
+              </CardDescription>
+            </div>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setLinks(null);
+                setCopiedIdx(null);
+              }}
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Yeni Çekiliş
+            </Button>
+          </div>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="divide-y divide-border rounded-2xl border border-border bg-background/60 px-4">
-            {links.map((item, idx) => (
-              <div
-                key={item.url}
-                className="py-3 flex items-center justify-between gap-3"
-              >
-                <span className="text-sm font-semibold text-foreground">{item.name}</span>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => copyLink(item.url, idx)}
+            {links.map((item, idx) => {
+              const msg = encodeURIComponent(getShareMessage(item.name, item.url));
+              const subject = encodeURIComponent(`🎁 ${title} — Kişisel Zarfın Hazır!`);
+              return (
+                <div
+                  key={item.url}
+                  className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5"
                 >
-                  {copiedIdx === idx ? (
-                    <Check className="h-3.5 w-3.5 text-success" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5" />
-                  )}
-                  {copiedIdx === idx ? "Kopyalandı" : "Bağlantıyı Kopyala"}
-                </Button>
-              </div>
-            ))}
+                  <span className="text-sm font-semibold text-foreground">{item.name}</span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => copyLink(item.url, idx)}
+                    >
+                      {copiedIdx === idx ? (
+                        <Check className="h-3.5 w-3.5 text-success" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      {copiedIdx === idx ? "Kopyalandı" : "Kopyala"}
+                    </Button>
+                    <a
+                      href={`https://wa.me/?text=${msg}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-success/30 bg-success-soft px-3 text-xs font-semibold text-success hover:bg-success hover:text-white transition-colors"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      WhatsApp
+                    </a>
+                    <a
+                      href={`mailto:?subject=${subject}&body=${msg}`}
+                      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 text-xs font-semibold text-foreground hover:bg-surface-muted transition-colors"
+                    >
+                      <Mail className="h-3.5 w-3.5 text-primary" />
+                      E-posta
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           <div className="rounded-2xl bg-primary-deep text-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
