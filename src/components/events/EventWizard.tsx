@@ -615,7 +615,7 @@ export function EventWizard({
                 >
                   <div>
                     <div className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                      Hediye Ofis Topluluk (Teşekkür & Anı Panosu)
+                      Surprillo Topluluk (Teşekkür & Anı Panosu)
                       {!has("community") && <Badge variant="gold">PRO</Badge>}
                     </div>
                     <div className="text-[11px] text-muted">

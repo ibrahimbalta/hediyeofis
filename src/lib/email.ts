@@ -84,7 +84,7 @@ export async function sendBrandedEmail(payload: SendEmailPayload): Promise<boole
   if (!client) {
     if (process.env.NODE_ENV !== "test") {
       console.info(
-        `[Hediye Ofis Email Dev Log] To: ${payload.to} | Subject: ${payload.subject}`
+        `[Surprillo Email Dev Log] To: ${payload.to} | Subject: ${payload.subject}`
       );
     }
     return false;
@@ -99,7 +99,7 @@ export async function sendBrandedEmail(payload: SendEmailPayload): Promise<boole
     });
     return true;
   } catch (error) {
-    console.error("[Hediye Ofis Resend Error]", error);
+    console.error("[Surprillo Resend Error]", error);
     return false;
   }
 }

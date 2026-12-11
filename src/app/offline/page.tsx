@@ -19,7 +19,7 @@ export default function OfflinePage() {
           İnternet bağlantısı yok
         </h1>
         <p className="text-sm text-muted leading-relaxed">
-          Hediye Ofis şu anda sunucuya erişemiyor. Bağlantınız geri geldiğinde sayfayı
+          Surprillo şu anda sunucuya erişemiyor. Bağlantınız geri geldiğinde sayfayı
           yenileyerek devam edebilirsiniz.
         </p>
         <Link

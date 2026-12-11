@@ -14,7 +14,7 @@ export default function FreeQuickDrawPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    name: "Hediye Ofis — Ücretsiz Online Hediye Çekilişi",
+    name: "Surprillo — Ücretsiz Online Hediye Çekilişi",
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     inLanguage: "tr",

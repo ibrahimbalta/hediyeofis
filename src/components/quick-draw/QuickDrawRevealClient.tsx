@@ -65,7 +65,7 @@ export function QuickDrawRevealClient({ token }: { token: string }) {
             href="/kayit"
             className="text-xs font-semibold text-primary hover:underline"
           >
-            Şirketiniz için Hediye Ofis&apos;i keşfedin →
+            Şirketiniz için Surprillo&apos;yu keşfedin →
           </Link>
         </div>
       </div>

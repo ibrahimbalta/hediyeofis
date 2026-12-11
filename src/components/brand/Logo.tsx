@@ -9,7 +9,7 @@ interface LogoProps {
 }
 
 /**
- * Hediye Ofis — Bespoke Luxury Crest & Monogram Emblem
+ * Surprillo — Bespoke Luxury Crest & Monogram Emblem
  * Combines a faceted champagne-gold ribbon bow with an architectural
  * burgundy shield/gift prism and refined serif wordmark.
  */

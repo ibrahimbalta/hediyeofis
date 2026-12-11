@@ -175,7 +175,7 @@ function RegisterForm() {
             className="mt-0.5 h-4 w-4 rounded border-border accent-primary"
           />
           <span className="text-xs text-bordo-dark/80 leading-relaxed">
-            Kişisel verilerimin 6698 sayılı KVKK kapsamında yalnızca Hediye Ofis
+            Kişisel verilerimin 6698 sayılı KVKK kapsamında yalnızca Surprillo
             şirket içi hediyeleşme süreçleri için işlenmesini okudum ve onaylıyorum.
           </span>
         </label>

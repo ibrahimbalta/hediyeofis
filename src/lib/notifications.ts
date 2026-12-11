@@ -33,10 +33,10 @@ export async function notifyUser(input: CreateNotificationInput): Promise<void> 
     if (targetEmail) {
       emailSent = await sendBrandedEmail({
         to: targetEmail,
-        subject: `Hediye Ofis — ${input.title}`,
+        subject: `Surprillo — ${input.title}`,
         title: input.title,
         body: input.message,
-        ctaLabel: input.ctaLabel ?? "Hediye Ofis'te Görüntüle",
+        ctaLabel: input.ctaLabel ?? "Surprillo'da Görüntüle",
         ctaUrl: input.link ? `${baseUrl}${input.link}` : baseUrl,
       });
     }

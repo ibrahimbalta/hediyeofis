@@ -180,7 +180,7 @@ export async function POST(request: NextRequest) {
       await assertFeature(membership.companyId, "smartRules", "Akıllı Eşleştirme Kuralları");
     }
     if (data.communityEnabled) {
-      await assertFeature(membership.companyId, "community", "Hediye Ofis Topluluk");
+      await assertFeature(membership.companyId, "community", "Surprillo Topluluk");
     }
     if (data.recurrence !== "NONE") {
       await assertFeature(membership.companyId, "recurring", "Tekrarlayan Etkinlikler");

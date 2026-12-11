@@ -1,4 +1,4 @@
-// Hediye Ofis PWA Service Worker v2
+// Surprillo PWA Service Worker v2
 const CACHE_NAME = "hediye-ofis-v2";
 const PRECACHE_ASSETS = ["/offline", "/manifest.webmanifest", "/icon.svg"];
 
@@ -55,7 +55,7 @@ self.addEventListener("fetch", (event) => {
 // Web Push Notifications
 self.addEventListener("push", (event) => {
   if (!event.data) return;
-  let payload = { title: "Hediye Ofis", body: "Yeni bir bildiriminiz var.", url: "/bildirimler" };
+  let payload = { title: "Surprillo", body: "Yeni bir bildiriminiz var.", url: "/bildirimler" };
   try {
     payload = { ...payload, ...event.data.json() };
   } catch {

@@ -4,7 +4,7 @@ import { Logo } from "@/components/brand/Logo";
 
 export const metadata: Metadata = {
   title: "Gizlilik Politikası",
-  description: "Hediye Ofis gizlilik ve çok kiracılı veri izolasyonu politikası.",
+  description: "Surprillo gizlilik ve çok kiracılı veri izolasyonu politikası.",
   alternates: { canonical: "/gizlilik" },
 };
 
@@ -26,7 +26,7 @@ export default function PrivacyPage() {
           Gizlilik Politikası
         </h1>
         <p>
-          Hediye Ofis&apos;te her şirket kendi izole çalışma alanına sahiptir. Bir şirket
+          Surprillo&apos;da her şirket kendi izole çalışma alanına sahiptir. Bir şirket
           başka bir şirketin çalışanlarını, etkinliklerini veya verilerini göremez.
         </p>
         <p>

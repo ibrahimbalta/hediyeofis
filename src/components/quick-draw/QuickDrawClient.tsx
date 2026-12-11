@@ -116,7 +116,7 @@ export function QuickDrawClient() {
                 Şirketiniz için hediye tercihleri ve anonim mesajlaşma da ister misiniz?
               </p>
               <p className="text-xs text-white/80">
-                Ücretsiz Hediye Ofis şirket hesabı açın; her yıl tekrarlamayan akıllı çekiliş
+                Ücretsiz Surprillo şirket hesabı açın; her yıl tekrarlamayan akıllı çekiliş
                 ve tam İK paneli kullanın.
               </p>
             </div>

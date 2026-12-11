@@ -89,17 +89,17 @@ export async function createInvitation(params: CreateInvitationParams) {
       userEmail: existingUser.email,
       companyId,
       type: NotificationType.INVITATION,
-      title: `${company.name} sizi Hediye Ofis'e davet etti!`,
-      message: `${actor.name}, sizi ${company.name} şirketinin Hediye Ofis çalışma alanına davet etti.`,
+      title: `${company.name} sizi Surprillo'ya davet etti!`,
+      message: `${actor.name}, sizi ${company.name} şirketinin Surprillo çalışma alanına davet etti.`,
       link: `/davet/${token}`,
       ctaLabel: "Daveti Kabul Et",
     });
   } else {
     await sendBrandedEmail({
       to: email,
-      subject: `Hediye Ofis — ${company.name} sizi davet etti!`,
+      subject: `Surprillo — ${company.name} sizi davet etti!`,
       title: `${company.name} ofis içi hediyeleşmesine davetlisiniz`,
-      body: `${actor.name} sizi ${company.name} şirketinin Hediye Ofis hesabına davet etti. Hemen katılıp hediye tercihlerinizi paylaşabilirsiniz.`,
+      body: `${actor.name} sizi ${company.name} şirketinin Surprillo hesabına davet etti. Hemen katılıp hediye tercihlerinizi paylaşabilirsiniz.`,
       ctaLabel: "Daveti Kabul Et ve Katıl",
       ctaUrl: inviteUrl,
     });

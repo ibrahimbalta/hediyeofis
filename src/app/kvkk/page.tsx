@@ -4,7 +4,7 @@ import { Logo } from "@/components/brand/Logo";
 
 export const metadata: Metadata = {
   title: "KVKK Aydınlatma Metni",
-  description: "Hediye Ofis 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) Aydınlatma Metni.",
+  description: "Surprillo 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) Aydınlatma Metni.",
   alternates: { canonical: "/kvkk" },
 };
 
@@ -26,7 +26,7 @@ export default function KvkkPage() {
           KVKK Aydınlatma Metni
         </h1>
         <p>
-          <strong>Veri Sorumlusu:</strong> Hediye Ofis Platformu (kurumsal veri sorumlusu
+          <strong>Veri Sorumlusu:</strong> Surprillo Platformu (kurumsal veri sorumlusu
           ünvan ve iletişim bilgileri canlı ortamda güncellenmelidir).
         </p>
         <section className="space-y-2">

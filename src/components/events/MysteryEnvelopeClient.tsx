@@ -372,7 +372,7 @@ export function MysteryEnvelopeClient({
                   className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#f2e7d5] to-background border-b border-gold/60 [clip-path:polygon(0_0,100%_0,50%_100%)] z-20"
                 />
 
-                {/* Wax Champagne Gold Seal with Hediye Ofis Emblem */}
+                {/* Wax Champagne Gold Seal with Surprillo Emblem */}
                 <motion.div
                   animate={
                     stage === "opening"

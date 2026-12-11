@@ -26,6 +26,6 @@ export async function writeAuditLog(input: AuditLogInput): Promise<void> {
     });
   } catch (error) {
     // Audit log write failures should not crash the primary business action
-    console.error("[Hediye Ofis AuditLog Error]", error);
+    console.error("[Surprillo AuditLog Error]", error);
   }
 }

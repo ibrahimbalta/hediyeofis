@@ -83,7 +83,7 @@ export const iyzicoProvider: PaymentProvider = {
       basketItems: [
         {
           id: `PLAN_${args.plan}`,
-          name: `Hediye Ofis ${args.plan} Aylık Paket`,
+          name: `Surprillo ${args.plan} Aylık Paket`,
           category1: "SaaS",
           itemType: "VIRTUAL",
           price: priceStr,

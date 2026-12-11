@@ -13,7 +13,7 @@ export async function GET() {
   const user = await getSessionUser();
   if (!user) return unauthorizedResponse();
   if (!isSystemAdmin(user.role)) {
-    return forbiddenResponse("Bu panel yalnızca Hediye Ofis süper yöneticilerine açıktır.");
+    return forbiddenResponse("Bu panel yalnızca Surprillo süper yöneticilerine açıktır.");
   }
 
   const [
