@@ -324,6 +324,35 @@ export default async function HomePage() {
               </div>
             ))}
           </div>
+
+          {/* Enterprise Workplace Ecosystem Strip */}
+          <div className="mt-6 pt-5 border-t border-border/80 flex flex-col md:flex-row items-center justify-between gap-3">
+            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted text-center md:text-left shrink-0">
+              {locale === "tr"
+                ? "Kurumsal ekosisteminizle uyumlu"
+                : locale === "de"
+                  ? "Nahtlos in Ihren Arbeitsalltag integriert"
+                  : "Works with your enterprise stack"}
+            </span>
+            <div className="flex flex-wrap items-center justify-center md:justify-end gap-2">
+              {[
+                { name: "Slack", dot: "bg-[#4A154B]" },
+                { name: "Microsoft Teams", dot: "bg-[#5B5FC7]" },
+                { name: "Google Workspace", dot: "bg-[#4285F4]" },
+                { name: "Microsoft 365 SSO", dot: "bg-[#00A4EF]" },
+                { name: "Excel / CSV", dot: "bg-success" },
+                { name: "KVKK · GDPR", dot: "bg-gold-dark" },
+              ].map((item) => (
+                <span
+                  key={item.name}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/75 px-3 py-1 text-[11px] font-semibold text-foreground/85"
+                >
+                  <span className={`h-1.5 w-1.5 rounded-full ${item.dot}`} />
+                  {item.name}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 

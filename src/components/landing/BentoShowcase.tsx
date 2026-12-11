@@ -5,10 +5,13 @@ import {
   BarChart3,
   Bell,
   Building2,
+  Cake,
   Copy,
   Heart,
   Lock,
   MapPin,
+  MessageSquare,
+  Printer,
   ShieldCheck,
   Shuffle,
   Sparkles,
@@ -46,6 +49,21 @@ export function BentoShowcase() {
           shipSampleCity: "İstanbul / Kadıköy",
           shipSampleAddr: "Caferağa Mah. Moda Cad. No:42 D:5",
           shipCopy: "Adresi Kopyala",
+          slackBadge: "Kurumsal Entegrasyon · Slack & Teams",
+          slackTitle: "Slack & Microsoft Teams Kanal Bildirimleri",
+          slackDesc:
+            "Yeni etkinlik duyuruları, gizli çekiliş tamamlandı bildirimleri ve doğum günü kutlamaları (eşleşmeleri ifşa etmeden) şık kartlarla doğrudan ekip kanalına düşer.",
+          slackChannel: "#genel-duyurular · Surprillo Bot",
+          slackMsgTitle: "🎁 Yılbaşı Hediye Çekilişi Tamamlandı!",
+          slackMsgSub: "148 katılımcının gizli zarfı hazır — eşleşmeler yalnızca kendi hesabınızda görünür.",
+          slackCta: "Gizemli Zarfı Aç",
+          kudoBadge: "12 Ay Tutunma · Kudoboard & Takvim",
+          kudoTitle: "Grup Tebrik Kartı (PDF) & Kutlama Takvimi",
+          kudoDesc:
+            "Yıllık doğum günü ve iş yıldönümü takvimiyle özel günleri kaçırmayın; tüm ekibin imzaladığı teşekkür panosunu tek tıkla bordo-altın Hatıra PDF Kartı olarak kaydedin.",
+          kudoSample1: "Doğum Günü · 2 gün kaldı",
+          kudoSample2: "3. İş Yıldönümü · 5 gün kaldı",
+          kudoPdf: "Hatıra PDF Kartı",
         }
       : locale === "de"
         ? {
@@ -63,6 +81,21 @@ export function BentoShowcase() {
             shipSampleCity: "10115 Berlin",
             shipSampleAddr: "Torstraße 114, 3. OG",
             shipCopy: "Adresse kopieren",
+            slackBadge: "Enterprise-Integration · Slack & Teams",
+            slackTitle: "Slack & Microsoft Teams Benachrichtigungen",
+            slackDesc:
+              "Neue Events, Auslosungs-Alerts und Geburtstagsgrüße landen automatisch als strukturierte Karte direkt im Team-Kanal — komplett ohne Spoiler.",
+            slackChannel: "#team-allgemein · Surprillo Bot",
+            slackMsgTitle: "🎁 Firmen-Wichteln ausgelost!",
+            slackMsgSub: "148 geheime Umschläge sind bereit — Zuordnungen bleiben strikt privat.",
+            slackCta: "Umschlag öffnen",
+            kudoBadge: "Ganzjährig · Gruppengrußkarte & Kalender",
+            kudoTitle: "Gruppen-Grußkarte (PDF) & Feier-Kalender",
+            kudoDesc:
+              "Verpassen Sie keine Geburtstage oder Firmenjubiläen mehr und exportieren Sie gemeinsame Team-Dankeskarten mit 1 Klick als edles PDF.",
+            kudoSample1: "Geburtstag · in 2 Tagen",
+            kudoSample2: "3. Firmenjubiläum · in 5 Tagen",
+            kudoPdf: "PDF-Erinnerungskarte",
           }
         : {
             tvBadge: "New · Office TV & Zoom",
@@ -79,6 +112,21 @@ export function BentoShowcase() {
             shipSampleCity: "London / Shoreditch",
             shipSampleAddr: "42 Redchurch St, Apt 5B",
             shipCopy: "Copy Address",
+            slackBadge: "Enterprise Integration · Slack & Teams",
+            slackTitle: "Slack & Microsoft Teams Channel Alerts",
+            slackDesc:
+              "Automatically post new event launches, draw-completed alerts, and team celebrations directly into Slack or Microsoft Teams with zero match spoilers.",
+            slackChannel: "#company-announcements · Surprillo",
+            slackMsgTitle: "🎁 Secret Santa Draw Completed!",
+            slackMsgSub: "148 mystery envelopes are ready — matches stay strictly private.",
+            slackCta: "Open Mystery Envelope",
+            kudoBadge: "Year-Round · Group Card & Calendar",
+            kudoTitle: "Group Celebration Card (PDF) & Calendar",
+            kudoDesc:
+              "Track team birthdays and work anniversaries year-round, and export your team's signed thank-you board as a luxury keepsake PDF in 1 click.",
+            kudoSample1: "Birthday · in 2 days",
+            kudoSample2: "3-Year Anniversary · in 5 days",
+            kudoPdf: "Keepsake PDF Card",
           };
 
   return (
@@ -262,6 +310,75 @@ export function BentoShowcase() {
               <p className="font-bold text-foreground">{newFeatures.shipSampleCity}</p>
               <p className="text-muted">{newFeatures.shipSampleAddr}</p>
             </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Feature 5d: Slack & Microsoft Teams Channel Alerts */}
+      <div className="lg:col-span-6 rounded-3xl border border-border bg-surface p-6 sm:p-7 shadow-[var(--shadow-card)] hover:border-border-strong hover:shadow-[var(--shadow-card-hover)] transition-all duration-200 flex flex-col justify-between gap-5">
+        <div className="space-y-2.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+            <MessageSquare className="h-3.5 w-3.5" />
+            {newFeatures.slackBadge}
+          </span>
+          <h3 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-bold text-primary-deep leading-snug">
+            {newFeatures.slackTitle}
+          </h3>
+          <p className="text-xs sm:text-sm text-muted leading-relaxed">
+            {newFeatures.slackDesc}
+          </p>
+        </div>
+
+        {/* Mini Slack/Teams Adaptive Card Preview */}
+        <div className="rounded-2xl border border-border bg-background/80 p-4 space-y-2.5">
+          <div className="flex items-center justify-between text-[10px] font-bold text-muted">
+            <span>{newFeatures.slackChannel}</span>
+            <span className="rounded-full bg-success-soft text-success px-2 py-0.5">Webhook Live</span>
+          </div>
+          <div className="rounded-xl border-l-4 border-primary bg-surface p-3 space-y-1.5 shadow-2xs">
+            <p className="text-xs font-bold text-primary-deep">{newFeatures.slackMsgTitle}</p>
+            <p className="text-[11px] text-muted leading-relaxed">{newFeatures.slackMsgSub}</p>
+            <span className="inline-flex items-center rounded-lg bg-primary px-2.5 py-1 text-[10px] font-bold text-white">
+              {newFeatures.slackCta}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Feature 5e: Kudoboard Group PDF Card & Celebration Calendar */}
+      <div className="lg:col-span-6 rounded-3xl border border-gold/45 bg-gradient-to-br from-[#FFFDF9] via-gold-soft/45 to-[#F7EADA] p-6 sm:p-7 shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)] transition-all duration-200 flex flex-col justify-between gap-5">
+        <div className="space-y-2.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-soft border border-gold/50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary-deep">
+            <Cake className="h-3.5 w-3.5 text-gold-dark" />
+            {newFeatures.kudoBadge}
+          </span>
+          <h3 className="font-[family-name:var(--font-display)] text-xl sm:text-2xl font-bold text-primary-deep leading-snug">
+            {newFeatures.kudoTitle}
+          </h3>
+          <p className="text-xs sm:text-sm text-foreground/75 leading-relaxed">
+            {newFeatures.kudoDesc}
+          </p>
+        </div>
+
+        {/* Mini Celebration Calendar + PDF Card Preview */}
+        <div className="rounded-2xl border border-gold/40 bg-white/90 p-4 space-y-2.5 shadow-2xs">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="font-bold text-foreground">Ayşe Yılmaz</span>
+            <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-[10px] font-bold text-primary-deep">
+              {newFeatures.kudoSample1}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2 text-xs border-t border-border/70 pt-2">
+            <span className="font-bold text-foreground">Mert Kaya</span>
+            <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-[10px] font-semibold text-muted">
+              {newFeatures.kudoSample2}
+            </span>
+          </div>
+          <div className="flex items-center justify-end pt-1">
+            <span className="inline-flex items-center gap-1 rounded-lg bg-primary-deep px-2.5 py-1 text-[10px] font-bold text-gold">
+              <Printer className="h-3 w-3" />
+              {newFeatures.kudoPdf}
+            </span>
           </div>
         </div>
       </div>
