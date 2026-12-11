@@ -106,7 +106,7 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="rounded-xl border border-error/25 bg-error-soft px-4 py-3 text-sm text-error">
               {error}
             </div>
           )}
@@ -119,7 +119,7 @@ export default function LoginPage() {
                 {t.auth.emailLabel}
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-bordo/50" />
+                <Mail className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-bordo/50" />
                 <input
                   id="email"
                   type="email"
@@ -128,7 +128,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@company.com"
-                  className="w-full rounded-xl border border-krem-border bg-krem/40 py-2.5 pl-10 pr-4 text-sm text-bordo-dark placeholder:text-bordo/40 focus:border-bordo focus:bg-white focus:outline-none"
+                  className="min-h-11 w-full rounded-xl border border-border bg-background/55 py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted/70 transition-[border-color,background-color,box-shadow] duration-150 hover:border-border-strong focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/15"
                 />
               </div>
             </div>
@@ -150,7 +150,7 @@ export default function LoginPage() {
                 </Link>
               </div>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-bordo/50" />
+                <Lock className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-bordo/50" />
                 <input
                   id="password"
                   type="password"
@@ -159,7 +159,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-krem-border bg-krem/40 py-2.5 pl-10 pr-4 text-sm text-bordo-dark placeholder:text-bordo/40 focus:border-bordo focus:bg-white focus:outline-none"
+                  className="min-h-11 w-full rounded-xl border border-border bg-background/55 py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted/70 transition-[border-color,background-color,box-shadow] duration-150 hover:border-border-strong focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/15"
                 />
               </div>
             </div>
@@ -167,7 +167,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-bordo py-3 text-sm font-semibold text-white hover:bg-bordo-dark disabled:opacity-60 transition-colors cursor-pointer"
+              className="min-h-11 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-bordo py-3 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(84,19,41,0.18)] hover:bg-bordo-dark hover:shadow-[0_4px_12px_rgba(84,19,41,0.22)] active:scale-[0.985] disabled:opacity-60 transition-all cursor-pointer"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {loading ? t.auth.loggingIn : t.auth.loginButton}

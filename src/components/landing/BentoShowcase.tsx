@@ -157,29 +157,29 @@ export function BentoShowcase() {
       </div>
 
       {/* Feature 3: Mystery Envelope 2.0 */}
-      <div className="lg:col-span-4 rounded-3xl border border-border bg-surface p-7 space-y-4 hover:border-border-strong transition-colors">
+      <div className="lg:col-span-4 rounded-3xl border border-border bg-surface p-6 sm:p-7 space-y-4 shadow-[var(--shadow-card)] hover:border-border-strong hover:shadow-[var(--shadow-card-hover)] transition-all duration-200">
         <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gold-soft text-gold-dark border border-gold/40">
           <BarChart3 className="h-5 w-5" />
         </div>
-        <h3 className="text-lg font-bold text-foreground">{c.envelopeTitle}</h3>
+        <h3 className="text-lg font-bold tracking-tight text-foreground">{c.envelopeTitle}</h3>
         <p className="text-sm text-muted leading-relaxed">{c.envelopeDesc}</p>
       </div>
 
       {/* Feature 4: Smart Engine */}
-      <div className="lg:col-span-4 rounded-3xl border border-border bg-surface p-7 space-y-4 hover:border-border-strong transition-colors">
+      <div className="lg:col-span-4 rounded-3xl border border-border bg-surface p-6 sm:p-7 space-y-4 shadow-[var(--shadow-card)] hover:border-border-strong hover:shadow-[var(--shadow-card-hover)] transition-all duration-200">
         <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent/10 text-accent">
           <Bell className="h-5 w-5" />
         </div>
-        <h3 className="text-lg font-bold text-foreground">{c.smartTitle}</h3>
+        <h3 className="text-lg font-bold tracking-tight text-foreground">{c.smartTitle}</h3>
         <p className="text-sm text-muted leading-relaxed">{c.smartDesc}</p>
       </div>
 
       {/* Feature 5: Corporate Suite */}
-      <div className="lg:col-span-4 rounded-3xl border border-border bg-surface p-7 space-y-4 hover:border-border-strong transition-colors">
+      <div className="lg:col-span-4 rounded-3xl border border-border bg-surface p-6 sm:p-7 space-y-4 shadow-[var(--shadow-card)] hover:border-border-strong hover:shadow-[var(--shadow-card-hover)] transition-all duration-200">
         <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-success-soft text-success">
           <ShieldCheck className="h-5 w-5" />
         </div>
-        <h3 className="text-lg font-bold text-foreground">{c.corporateTitle}</h3>
+        <h3 className="text-lg font-bold tracking-tight text-foreground">{c.corporateTitle}</h3>
         <p className="text-sm text-muted leading-relaxed">{c.corporateDesc}</p>
       </div>
 

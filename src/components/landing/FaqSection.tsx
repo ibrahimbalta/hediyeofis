@@ -16,13 +16,17 @@ export function FaqSection() {
         return (
           <div
             key={item.q}
-            className="rounded-2xl border border-border bg-surface overflow-hidden transition-colors hover:border-border-strong"
+            className={`rounded-2xl border bg-surface overflow-hidden transition-all duration-200 ${
+              isOpen
+                ? "border-primary/25 shadow-[var(--shadow-card)]"
+                : "border-border hover:border-border-strong"
+            }`}
           >
             <button
               type="button"
               aria-expanded={isOpen}
               onClick={() => setOpenIdx(isOpen ? null : idx)}
-              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left cursor-pointer"
+              className="flex min-h-[56px] w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-background/40 cursor-pointer"
             >
               <span className="text-sm sm:text-base font-semibold text-foreground">
                 {item.q}

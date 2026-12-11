@@ -84,7 +84,7 @@ function RegisterForm() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-xl border border-error/25 bg-error-soft px-4 py-3 text-sm text-error">
           {error}
         </div>
       )}
@@ -103,7 +103,7 @@ function RegisterForm() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Ayşe Yılmaz"
-            className="w-full rounded-xl border border-krem-border bg-krem/40 px-4 py-2.5 text-sm text-bordo-dark focus:border-bordo focus:bg-white focus:outline-none"
+            className="min-h-11 w-full rounded-xl border border-border bg-background/55 px-4 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition-[border-color,background-color,box-shadow] duration-150 hover:border-border-strong focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/15"
           />
         </div>
 
@@ -118,7 +118,7 @@ function RegisterForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="ayse.yilmaz@sirket.com"
-            className="w-full rounded-xl border border-krem-border bg-krem/40 px-4 py-2.5 text-sm text-bordo-dark focus:border-bordo focus:bg-white focus:outline-none"
+            className="min-h-11 w-full rounded-xl border border-border bg-background/55 px-4 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition-[border-color,background-color,box-shadow] duration-150 hover:border-border-strong focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/15"
           />
         </div>
 
@@ -134,7 +134,7 @@ function RegisterForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Güçlü bir parola belirleyin"
-            className="w-full rounded-xl border border-krem-border bg-krem/40 px-4 py-2.5 text-sm text-bordo-dark focus:border-bordo focus:bg-white focus:outline-none"
+            className="min-h-11 w-full rounded-xl border border-border bg-background/55 px-4 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition-[border-color,background-color,box-shadow] duration-150 hover:border-border-strong focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/15"
           />
         </div>
 
@@ -149,7 +149,7 @@ function RegisterForm() {
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
               placeholder="Yazılım, Pazarlama..."
-              className="w-full rounded-xl border border-krem-border bg-krem/40 px-4 py-2.5 text-sm text-bordo-dark focus:border-bordo focus:bg-white focus:outline-none"
+              className="min-h-11 w-full rounded-xl border border-border bg-background/55 px-4 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition-[border-color,background-color,box-shadow] duration-150 hover:border-border-strong focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/15"
             />
           </div>
           <div className="space-y-1.5">
@@ -162,17 +162,17 @@ function RegisterForm() {
               value={jobTitle}
               onChange={(e) => setJobTitle(e.target.value)}
               placeholder="Ürün Tasarımcısı..."
-              className="w-full rounded-xl border border-krem-border bg-krem/40 px-4 py-2.5 text-sm text-bordo-dark focus:border-bordo focus:bg-white focus:outline-none"
+              className="min-h-11 w-full rounded-xl border border-border bg-background/55 px-4 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition-[border-color,background-color,box-shadow] duration-150 hover:border-border-strong focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/15"
             />
           </div>
         </div>
 
-        <label className="flex items-start gap-2.5 rounded-xl bg-krem p-3 border border-krem-border cursor-pointer">
+        <label className="flex items-start gap-2.5 rounded-xl bg-background/70 p-3.5 border border-border hover:border-border-strong transition-colors cursor-pointer">
           <input
             type="checkbox"
             checked={kvkkConsent}
             onChange={(e) => setKvkkConsent(e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-krem-border accent-bordo"
+            className="mt-0.5 h-4 w-4 rounded border-border accent-primary"
           />
           <span className="text-xs text-bordo-dark/80 leading-relaxed">
             Kişisel verilerimin 6698 sayılı KVKK kapsamında yalnızca Hediye Ofis
@@ -183,7 +183,7 @@ function RegisterForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-bordo py-3 text-sm font-semibold text-white hover:bg-bordo-dark disabled:opacity-60 transition-colors cursor-pointer"
+          className="min-h-11 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-bordo py-3 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(84,19,41,0.18)] hover:bg-bordo-dark hover:shadow-[0_4px_12px_rgba(84,19,41,0.22)] active:scale-[0.985] disabled:opacity-60 transition-all cursor-pointer"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
           {loading ? t.auth.registering : t.auth.registerButton}

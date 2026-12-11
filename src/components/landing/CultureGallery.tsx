@@ -69,13 +69,13 @@ export function CultureGallery() {
   return (
     <div className="space-y-10">
       <div className="text-center max-w-2xl mx-auto space-y-3">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-dark">
+        <p className="section-eyebrow text-gold-dark">
           {copy.eyebrow}
         </p>
-        <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-primary-deep">
+        <h2 className="section-heading text-3xl sm:text-4xl">
           {copy.heading}
         </h2>
-        <p className="text-sm sm:text-base text-muted">{copy.subheading}</p>
+        <p className="section-subheading text-sm sm:text-base">{copy.subheading}</p>
       </div>
 
       {/* Editorial Asymmetric Photo Grid */}

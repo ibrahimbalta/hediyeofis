@@ -146,8 +146,8 @@ export default async function HomePage() {
         />
 
         {/* Airy Frosted-Glass Top Navigation */}
-        <header className="sticky top-0 z-40 border-b border-border/80 bg-white/80 backdrop-blur-xl">
-          <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-40 border-b border-border/80 bg-white/85 backdrop-blur-xl shadow-[0_1px_3px_rgba(48,35,42,0.03)]">
+          <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 sm:gap-4 px-4 sm:px-6 lg:px-8">
             <Link href="/" className="shrink-0">
               <Logo size="md" showSlogan slogan={t.brand.slogan} />
             </Link>
@@ -187,7 +187,7 @@ export default async function HomePage() {
             </nav>
 
             <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-              <LanguageSwitcher variant="light" />
+              <LanguageSwitcher variant="light" className="hidden sm:inline-flex" />
               <span
                 aria-hidden="true"
                 className="hidden md:block h-5 w-px bg-border-strong"
@@ -195,7 +195,7 @@ export default async function HomePage() {
               {user ? (
                 <Link
                   href={dashboardHref}
-                  className="hidden md:inline-flex whitespace-nowrap items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-accent px-4.5 py-2 text-[13px] font-bold text-white hover:brightness-105 transition-all shadow-[0_6px_20px_rgba(123,23,56,0.22)]"
+                  className="hidden md:inline-flex h-10 whitespace-nowrap items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-accent px-4.5 text-[13px] font-bold text-white hover:brightness-105 active:scale-[0.985] transition-all shadow-[0_6px_20px_rgba(123,23,56,0.22)]"
                 >
                   {t.landing.nav.goToPanel}
                   <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -204,13 +204,13 @@ export default async function HomePage() {
                 <>
                   <Link
                     href="/giris"
-                    className="hidden md:inline-flex whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-semibold text-foreground/85 hover:bg-surface-muted hover:text-primary-deep transition-colors"
+                    className="hidden md:inline-flex h-10 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold text-foreground/85 hover:bg-surface-muted hover:text-primary-deep transition-colors"
                   >
                     {t.landing.nav.login}
                   </Link>
                   <Link
                     href="/kayit"
-                    className="hidden md:inline-flex whitespace-nowrap items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-accent px-4.5 py-2 text-[13px] font-bold text-white hover:brightness-105 transition-all shadow-[0_6px_20px_rgba(123,23,56,0.22)]"
+                    className="hidden md:inline-flex h-10 whitespace-nowrap items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-accent px-4.5 text-[13px] font-bold text-white hover:brightness-105 active:scale-[0.985] transition-all shadow-[0_6px_20px_rgba(123,23,56,0.22)]"
                   >
                     {t.landing.nav.startFree}
                     <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -226,15 +226,15 @@ export default async function HomePage() {
         </header>
 
         {/* Hero Split Stage */}
-        <section className="relative z-10 mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:py-24">
-          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+        <section className="relative z-10 mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-18 lg:py-22">
+          <div className="grid gap-10 lg:gap-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-gold/60 bg-white/85 px-4 py-1.5 text-xs font-bold text-primary-deep shadow-2xs backdrop-blur-sm">
-                <Sparkles className="h-3.5 w-3.5 text-gold-dark" />
+                <Sparkles className="h-3.5 w-3.5 text-gold-dark shrink-0" />
                 {t.landing.hero.badge}
               </div>
 
-              <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-primary-deep sm:text-5xl lg:text-[58px] leading-[1.08]">
+              <h1 className="font-[family-name:var(--font-display)] text-[32px] font-bold tracking-[-0.02em] text-primary-deep sm:text-5xl lg:text-[56px] leading-[1.1]">
                 {t.landing.hero.titlePrefix}
                 <span className="italic bg-gradient-to-r from-primary via-accent to-gold-dark bg-clip-text text-transparent">
                   {t.landing.hero.titleItalic}
@@ -246,21 +246,21 @@ export default async function HomePage() {
                 {t.landing.hero.titleSuffix}
               </h1>
 
-              <p className="max-w-xl text-base sm:text-lg text-foreground/75 leading-relaxed">
+              <p className="max-w-xl text-[15px] sm:text-lg text-foreground/75 leading-relaxed">
                 {t.landing.hero.subtitle}
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-3.5 pt-2">
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-3.5 pt-2">
                 <Link
                   href={user ? dashboardHref : "/kayit"}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary via-[#8E1C42] to-accent px-7 py-3.5 text-sm font-bold text-white hover:brightness-105 transition-all shadow-[0_12px_28px_rgba(123,23,56,0.26)]"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary via-[#8E1C42] to-accent px-7 py-3 text-sm font-bold text-white hover:brightness-105 active:scale-[0.985] transition-all shadow-[0_12px_28px_rgba(123,23,56,0.26)]"
                 >
                   {user ? t.landing.hero.ctaAuthed : t.landing.hero.ctaGuest}
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 shrink-0" />
                 </Link>
                 <a
                   href="#planlayici"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-border-strong bg-white/85 px-6 py-3.5 text-sm font-semibold text-primary-deep hover:bg-white transition-colors shadow-2xs backdrop-blur-sm"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border-strong bg-white/85 px-6 py-3 text-sm font-semibold text-primary-deep hover:bg-white hover:border-primary/35 active:scale-[0.985] transition-all shadow-2xs backdrop-blur-sm"
                 >
                   {t.landing.hero.ctaPlanner}
                 </a>
@@ -328,14 +328,14 @@ export default async function HomePage() {
       </section>
 
       {/* EDITORIAL CULTURE PHOTO GALLERY */}
-      <section className="mx-auto max-w-6xl w-full px-4 pt-18 pb-4 sm:px-6 sm:pt-22">
+      <section className="mx-auto max-w-6xl w-full px-4 pt-16 pb-4 sm:px-6 sm:pt-20">
         <ScrollReveal>
           <CultureGallery />
         </ScrollReveal>
       </section>
 
       {/* YEAR-ROUND OCCASIONS + INTERACTIVE 4-TAB PRODUCT TOUR */}
-      <section className="mx-auto max-w-6xl w-full px-4 py-18 sm:px-6 sm:py-22">
+      <section className="mx-auto max-w-6xl w-full px-4 py-16 sm:px-6 sm:py-20">
         <ScrollReveal>
           <PlatformShowcase />
         </ScrollReveal>
@@ -343,15 +343,15 @@ export default async function HomePage() {
 
       {/* 4 STEPS */}
       <section id="nasil-calisir" className="border-t border-border bg-surface/60">
-        <div className="mx-auto max-w-6xl px-4 py-18 sm:px-6 sm:py-22">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+          <p className="section-eyebrow text-accent">
             {t.landing.steps.eyebrow}
           </p>
-          <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-primary-deep">
+          <h2 className="section-heading text-3xl sm:text-4xl">
             {t.landing.steps.heading}
           </h2>
-          <p className="text-sm sm:text-base text-muted">{t.landing.steps.subheading}</p>
+          <p className="section-subheading text-sm sm:text-base">{t.landing.steps.subheading}</p>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -360,7 +360,7 @@ export default async function HomePage() {
             return (
               <div
                 key={step.num}
-                className="group card-surface rounded-2xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:border-gold/70 shadow-xs"
+                className="group card-surface rounded-2xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1 hover:border-gold/70 hover:shadow-[var(--shadow-card-hover)]"
               >
                 <div className="relative h-36 w-full overflow-hidden bg-surface-muted">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -393,44 +393,44 @@ export default async function HomePage() {
       </section>
 
       {/* BENTO SHOWCASE */}
-      <section id="ozellikler" className="border-y border-border bg-surface py-18 sm:py-22">
+      <section id="ozellikler" className="border-y border-border bg-surface py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 space-y-12">
           <div className="max-w-2xl space-y-3">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-dark">
+            <p className="section-eyebrow text-gold-dark">
               {t.landing.bento.eyebrow}
             </p>
-            <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-primary-deep">
+            <h2 className="section-heading text-3xl sm:text-4xl">
               {t.landing.bento.heading}
             </h2>
-            <p className="text-sm sm:text-base text-muted">{t.landing.bento.subheading}</p>
+            <p className="section-subheading text-sm sm:text-base">{t.landing.bento.subheading}</p>
           </div>
           <BentoShowcase />
         </div>
       </section>
 
       {/* WHY COMPANIES SWITCH TO SURPRILLO — COMPARISON MATRIX */}
-      <section className="mx-auto max-w-6xl w-full px-4 py-18 sm:px-6 sm:py-22">
+      <section className="mx-auto max-w-6xl w-full px-4 py-16 sm:px-6 sm:py-20">
         <ScrollReveal>
           <ComparisonSection />
         </ScrollReveal>
       </section>
 
       {/* INTERACTIVE CORPORATE PLANNER */}
-      <section id="planlayici" className="mx-auto max-w-6xl w-full px-4 py-18 sm:px-6 sm:py-22">
+      <section id="planlayici" className="mx-auto max-w-6xl w-full px-4 py-16 sm:px-6 sm:py-20">
         <ScrollReveal>
           <CorporatePlanner ctaHref={user ? dashboardHref : "/kayit"} />
         </ScrollReveal>
       </section>
 
       {/* ENTERPRISE SECURITY, COMPLIANCE & 1-CLICK LIVE DEMO */}
-      <section className="mx-auto max-w-6xl w-full px-4 pb-18 sm:px-6 sm:pb-22">
+      <section className="mx-auto max-w-6xl w-full px-4 pb-16 sm:px-6 sm:pb-20">
         <ScrollReveal>
           <EnterpriseTrustStrip />
         </ScrollReveal>
       </section>
 
       {/* PRICING WITH MONTHLY/ANNUAL TOGGLE, SINGLE EVENT PASS & EFT QUOTE */}
-      <section id="paketler" className="border-y border-border bg-surface py-18 sm:py-22">
+      <section id="paketler" className="border-y border-border bg-surface py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <ScrollReveal>
             <PricingSection ctaHref={user ? dashboardHref : "/kayit"} />
@@ -439,17 +439,17 @@ export default async function HomePage() {
       </section>
 
       {/* FAQ WITH EDITORIAL VISUAL SIDEBAR */}
-      <section id="sss" className="mx-auto max-w-6xl w-full px-4 py-18 sm:px-6 sm:py-22">
+      <section id="sss" className="mx-auto max-w-6xl w-full px-4 py-16 sm:px-6 sm:py-20">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-5 space-y-6">
             <div className="space-y-3">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+              <p className="section-eyebrow text-accent">
                 {t.landing.faq.eyebrow}
               </p>
-              <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-primary-deep leading-tight">
+              <h2 className="section-heading text-3xl sm:text-4xl">
                 {t.landing.faq.heading}
               </h2>
-              <p className="text-sm text-muted leading-relaxed">
+              <p className="section-subheading text-sm">
                 {locale === "tr"
                   ? "Gizlilik mimarisi, çoklu departman kuralları ve kurumsal faturalandırma hakkında İK ekiplerinin en çok sorduğu sorular."
                   : locale === "de"

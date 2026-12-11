@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useState } from "react";
 import { useRouter } from "next/navigation";
+import { MotionConfig } from "framer-motion";
 import { LOCALE_COOKIE, type Locale } from "@/lib/i18n/types";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
 
@@ -35,11 +36,13 @@ export function I18nProvider({
   );
 
   return (
-    <I18nContext.Provider
-      value={{ locale, t: getDictionary(locale), setLocale }}
-    >
-      {children}
-    </I18nContext.Provider>
+    <MotionConfig reducedMotion="user">
+      <I18nContext.Provider
+        value={{ locale, t: getDictionary(locale), setLocale }}
+      >
+        {children}
+      </I18nContext.Provider>
+    </MotionConfig>
   );
 }
 

@@ -108,20 +108,20 @@ export function PricingSection({ ctaHref }: PricingSectionProps) {
       {/* Header + Billing Cycle Toggle */}
       <div className="text-center max-w-2xl mx-auto space-y-5">
         <div className="space-y-3">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+          <p className="section-eyebrow text-accent">
             {t.landing.pricing.eyebrow}
           </p>
-          <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-primary-deep">
+          <h2 className="section-heading text-3xl sm:text-4xl">
             {t.landing.pricing.heading}
           </h2>
-          <p className="text-sm sm:text-base text-muted">{t.landing.pricing.subheading}</p>
+          <p className="section-subheading text-sm sm:text-base">{t.landing.pricing.subheading}</p>
         </div>
 
         <div className="inline-flex items-center rounded-full border border-border-strong bg-background p-1 shadow-xs">
           <button
             type="button"
             onClick={() => setCycle("MONTHLY")}
-            className={`rounded-full px-5 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            className={`min-h-10 rounded-full px-5 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               cycle === "MONTHLY"
                 ? "bg-primary text-white shadow-sm"
                 : "text-muted hover:text-foreground"
@@ -132,7 +132,7 @@ export function PricingSection({ ctaHref }: PricingSectionProps) {
           <button
             type="button"
             onClick={() => setCycle("ANNUAL")}
-            className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            className={`min-h-10 inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               cycle === "ANNUAL"
                 ? "bg-primary text-white shadow-sm"
                 : "text-muted hover:text-foreground"
@@ -192,10 +192,10 @@ export function PricingSection({ ctaHref }: PricingSectionProps) {
           return (
             <div
               key={tier}
-              className={`rounded-3xl p-7 flex flex-col justify-between gap-6 transition-all ${
+              className={`rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-6 transition-all duration-200 ${
                 featured
                   ? "bg-gradient-to-b from-primary-deep to-primary text-white border-2 border-gold shadow-2xl lg:-translate-y-2"
-                  : "bg-background border border-border text-foreground"
+                  : "bg-background border border-border text-foreground shadow-[var(--shadow-card)] hover:border-border-strong hover:shadow-[var(--shadow-card-hover)]"
               }`}
             >
               <div className="space-y-4">

@@ -111,21 +111,23 @@ export function ComparisonSection() {
   return (
     <div className="space-y-10">
       <div className="text-center max-w-2xl mx-auto space-y-3">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+        <p className="section-eyebrow text-accent">
           {copy.eyebrow}
         </p>
-        <h2 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold text-primary-deep">
+        <h2 className="section-heading text-3xl sm:text-4xl">
           {copy.heading}
         </h2>
-        <p className="text-sm sm:text-base text-muted">{copy.subheading}</p>
+        <p className="section-subheading text-sm sm:text-base">{copy.subheading}</p>
       </div>
 
       <div className="rounded-3xl border border-border bg-surface shadow-[0_16px_48px_rgba(84,19,41,0.06)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
             <thead>
-              <tr className="border-b border-border bg-background/70">
-                <th className="py-4 px-5 font-bold text-foreground">{copy.colFeature}</th>
+              <tr className="border-b border-border bg-background/80">
+                <th className="sticky left-0 z-10 min-w-[200px] sm:min-w-0 bg-background/95 backdrop-blur-sm py-4 px-4 sm:px-5 font-bold text-foreground border-r border-border/60 sm:border-r-0">
+                  {copy.colFeature}
+                </th>
                 <th className="py-4 px-4 text-center font-semibold text-muted whitespace-nowrap">
                   {copy.colExcel}
                 </th>
@@ -139,8 +141,10 @@ export function ComparisonSection() {
             </thead>
             <tbody className="divide-y divide-border">
               {copy.rows.map((row) => (
-                <tr key={row.label} className="hover:bg-background/40 transition-colors">
-                  <td className="py-3.5 px-5 font-medium text-foreground">{row.label}</td>
+                <tr key={row.label} className="group hover:bg-background/40 transition-colors">
+                  <td className="sticky left-0 z-10 bg-surface group-hover:bg-[#fcfaf6] py-3.5 px-4 sm:px-5 font-medium text-foreground border-r border-border/60 sm:border-r-0 transition-colors">
+                    {row.label}
+                  </td>
                   <td className="py-3.5 px-4 text-center">{renderCell(row.excel)}</td>
                   <td className="py-3.5 px-4 text-center">{renderCell(row.free)}</td>
                   <td className="py-3.5 px-5 text-center bg-primary-deep/[0.04]">

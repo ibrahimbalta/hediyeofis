@@ -19,7 +19,7 @@ export function DropdownMenuContent({
         sideOffset={sideOffset}
         align={align}
         className={cn(
-          "z-50 min-w-[190px] overflow-hidden rounded-xl border border-border bg-surface p-1.5 shadow-lg",
+          "animate-popover-in z-50 min-w-[200px] overflow-hidden rounded-xl border border-border bg-surface/98 backdrop-blur-md p-1.5 shadow-[var(--shadow-popover)]",
           className
         )}
         {...props}
@@ -35,7 +35,7 @@ export function DropdownMenuItem({
   return (
     <DropdownMenuPrimitive.Item
       className={cn(
-        "relative flex cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-foreground outline-none transition-colors hover:bg-surface-muted focus:bg-surface-muted data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-2.5 sm:py-2 text-xs font-medium text-foreground outline-none transition-colors hover:bg-surface-muted focus:bg-surface-muted data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className
       )}
       {...props}

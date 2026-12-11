@@ -372,7 +372,7 @@ export function AppShell({
                   type="button"
                   onClick={() => setMobileOpen(false)}
                   aria-label="Menüyü kapat"
-                  className="rounded-lg p-1.5 text-muted hover:bg-surface-muted hover:text-foreground cursor-pointer"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-muted hover:bg-surface-muted hover:text-foreground transition-colors cursor-pointer"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -385,7 +385,7 @@ export function AppShell({
 
       {/* Right Column */}
       <div className="flex flex-1 flex-col min-w-0 max-w-full">
-        <header className="sticky top-0 z-30 flex min-h-15 items-center justify-between gap-2 sm:gap-4 border-b border-border bg-surface/95 backdrop-blur-md px-3 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] print:hidden">
+        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-2 sm:gap-4 border-b border-border bg-surface/95 backdrop-blur-md px-3 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -440,7 +440,7 @@ export function AppShell({
             <Link
               href="/bildirimler"
               aria-label={t.nav.notifications}
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-background text-foreground/80 hover:bg-surface-muted hover:text-primary transition-colors"
+              className="relative inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-border bg-background text-foreground/80 hover:bg-surface-muted hover:border-border-strong hover:text-primary transition-colors"
             >
               <Bell className="h-4 w-4" />
               {unreadNotifications > 0 && (
@@ -454,7 +454,7 @@ export function AppShell({
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-background py-1 pl-1.5 pr-2.5 hover:bg-surface-muted transition-colors cursor-pointer"
+                  className="inline-flex h-10 sm:h-auto items-center gap-2 rounded-xl border border-border bg-background py-1 pl-1.5 pr-2.5 hover:bg-surface-muted hover:border-border-strong transition-colors cursor-pointer"
                 >
                   <Avatar name={user.name} size="sm" variant="burgundy" />
                   <span className="hidden sm:block text-left max-w-[130px]">
