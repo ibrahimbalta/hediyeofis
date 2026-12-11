@@ -236,7 +236,7 @@ export default async function HomePage() {
 
               <h1 className="font-[family-name:var(--font-display)] text-[32px] font-bold tracking-[-0.02em] text-primary-deep sm:text-5xl lg:text-[56px] leading-[1.1]">
                 {t.landing.hero.titlePrefix}
-                <span className="italic bg-gradient-to-r from-primary via-accent to-gold-dark bg-clip-text text-transparent">
+                <span className="italic inline-block pr-[0.18em] -mr-[0.18em] bg-gradient-to-r from-primary via-accent to-gold-dark bg-clip-text text-transparent">
                   {t.landing.hero.titleItalic}
                 </span>
                 {t.landing.hero.titleMid}
