@@ -129,20 +129,20 @@ export default async function HomePage() {
             alt=""
             fetchPriority="high"
             decoding="async"
-            className="h-full w-full object-cover object-right opacity-95"
+            className="h-full w-full object-cover object-right lg:scale-[1.08] lg:-translate-x-[8%] transition-transform"
           />
-          {/* Smooth left-to-right warm ivory veil so left typography stays razor-sharp while right gift studio shines */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#FAF6EF] via-[#FAF6EF]/90 via-45% to-[#FAF6EF]/15" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#FFFDF9]/55 via-transparent to-[#FAF6EF]/90" />
+          {/* Crisp warm ivory veil only over left text column so gift box, ribbon & plant stay vivid */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#FAF6EF] via-[#FAF6EF]/92 via-36% to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#FFFDF9]/45 via-transparent to-[#FAF6EF]/75" />
           {/* Subtle Editorial Hairline Arcs */}
           <svg
-            className="hidden lg:block absolute inset-0 h-full w-full opacity-45"
+            className="hidden lg:block absolute inset-0 h-full w-full opacity-50"
             viewBox="0 0 1440 760"
             fill="none"
             preserveAspectRatio="none"
           >
             <circle cx="420" cy="680" r="560" stroke="#D7B66D" strokeOpacity="0.32" strokeWidth="1" />
-            <circle cx="980" cy="720" r="640" stroke="#FFFFFF" strokeOpacity="0.65" strokeWidth="1" />
+            <circle cx="980" cy="720" r="640" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="1" />
           </svg>
         </div>
 
@@ -233,15 +233,15 @@ export default async function HomePage() {
         </header>
 
         {/* Hero Split Stage */}
-        <section className="relative z-10 mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-18 lg:py-22">
-          <div className="grid gap-10 lg:gap-12 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-7 space-y-6">
+        <section className="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+          <div className="grid gap-10 lg:gap-8 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-6 space-y-5">
               <div className="inline-flex items-center gap-2 rounded-full border border-gold/60 bg-white/85 px-4 py-1.5 text-xs font-bold text-primary-deep shadow-2xs backdrop-blur-sm">
                 <Sparkles className="h-3.5 w-3.5 text-gold-dark shrink-0" />
                 {t.landing.hero.badge}
               </div>
 
-              <h1 className="font-[family-name:var(--font-display)] text-[32px] font-bold tracking-[-0.02em] text-primary-deep sm:text-5xl lg:text-[56px] leading-[1.1]">
+              <h1 className="font-[family-name:var(--font-display)] text-[32px] font-bold tracking-[-0.02em] text-primary-deep sm:text-5xl lg:text-[54px] leading-[1.08]">
                 {t.landing.hero.titlePrefix}
                 <span className="italic inline-block pr-[0.18em] -mr-[0.18em] bg-gradient-to-r from-primary via-accent to-gold-dark bg-clip-text text-transparent">
                   {t.landing.hero.titleItalic}
@@ -289,8 +289,10 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5">
-              <HeroEnvelopeShowcase />
+            <div className="lg:col-span-6 flex justify-center lg:justify-end lg:pr-6">
+              <div className="w-full max-w-[375px]">
+                <HeroEnvelopeShowcase />
+              </div>
             </div>
           </div>
         </section>

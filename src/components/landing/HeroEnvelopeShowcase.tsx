@@ -94,8 +94,8 @@ export function HeroEnvelopeShowcase() {
         </div>
       </motion.div>
 
-      <div className="relative rounded-[28px] border border-white/85 ring-1 ring-gold/35 bg-white/95 backdrop-blur-xl p-5 sm:p-7 shadow-[0_32px_80px_rgba(84,19,41,0.18),0_4px_16px_rgba(48,35,42,0.06)] lg:rotate-[1.6deg] lg:hover:rotate-0 transition-transform duration-500 ease-out">
-        <div className="flex items-center justify-between pb-4 mb-5 border-b border-border">
+      <div className="relative rounded-[26px] border border-white/90 ring-1 ring-gold/30 bg-white/95 backdrop-blur-xl p-4 sm:p-5 shadow-[0_32px_80px_rgba(84,19,41,0.22),0_4px_16px_rgba(48,35,42,0.08)] lg:rotate-[3deg] lg:hover:rotate-0 transition-transform duration-500 ease-out">
+        <div className="flex items-center justify-between pb-3 mb-3.5 border-b border-border/70">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
             <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
@@ -116,7 +116,7 @@ export function HeroEnvelopeShowcase() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.94 }}
               transition={{ duration: 0.3 }}
-              className="rounded-2xl bg-gradient-to-b from-[#541329] via-[#7B1738] to-[#470E22] p-6 sm:p-7 text-center text-white border border-gold/30 space-y-6 relative overflow-hidden"
+              className="rounded-2xl bg-gradient-to-b from-[#541329] via-[#7B1738] to-[#470E22] p-5 text-center text-white border border-gold/30 space-y-4 relative overflow-hidden"
             >
               <div
                 aria-hidden="true"
