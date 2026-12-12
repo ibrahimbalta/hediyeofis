@@ -94,7 +94,7 @@ export function HeroEnvelopeShowcase() {
         </div>
       </motion.div>
 
-      <div className="relative rounded-[28px] border border-gold/45 bg-white/90 backdrop-blur-xl p-5 sm:p-7 shadow-[0_24px_70px_rgba(123,23,56,0.14)]">
+      <div className="relative rounded-[28px] border border-white/85 ring-1 ring-gold/35 bg-white/95 backdrop-blur-xl p-5 sm:p-7 shadow-[0_32px_80px_rgba(84,19,41,0.18),0_4px_16px_rgba(48,35,42,0.06)] lg:rotate-[1.6deg] lg:hover:rotate-0 transition-transform duration-500 ease-out">
         <div className="flex items-center justify-between pb-4 mb-5 border-b border-border">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-accent animate-pulse" />
@@ -246,13 +246,13 @@ export function HeroEnvelopeShowcase() {
           )}
         </AnimatePresence>
 
-        <div className="mt-4 grid grid-cols-3 gap-2.5 text-center">
+        <div className="mt-5 pt-4 border-t border-border/70 grid grid-cols-3 divide-x divide-border/70 text-center">
           {stripItems.map((item, idx) => (
-            <div key={item.sub} className="rounded-xl bg-background border border-border p-3">
-              <div className={`text-sm font-bold tabular-nums ${idx === 1 ? "text-primary" : "text-gold-dark"}`}>
+            <div key={item.sub} className="px-2">
+              <div className={`text-sm font-bold tabular-nums ${idx === 1 ? "text-primary" : "text-primary-deep"}`}>
                 {item.top}
               </div>
-              <div className="text-[10px] font-medium text-muted">{item.sub}</div>
+              <div className="text-[10px] font-medium text-muted mt-0.5">{item.sub}</div>
             </div>
           ))}
         </div>

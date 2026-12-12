@@ -116,33 +116,40 @@ export default async function HomePage() {
         }}
       />
 
-      {/* LUMINOUS WARM HERO STAGE WITH SOFT BACKGROUND PHOTOGRAPHY */}
-      <div className="relative overflow-x-clip bg-gradient-to-br from-[#FFFDF9] via-[#FDF4E9] to-[#F6E4D8] text-foreground">
-        {/* Soft Editorial Background Photography Layer */}
+      {/* LUMINOUS WARM HERO STAGE WITH BESPOKE EDITORIAL GIFT PHOTOGRAPHY */}
+      <div className="relative overflow-x-clip bg-[#FAF6EF] text-foreground">
+        {/* Bespoke Editorial Gift Studio Photography Layer */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="https://images.unsplash.com/photo-1758691737584-a8f17fb34475?auto=format&fit=crop&w=1400&q=78"
+            src="/images/hero-luxury-backdrop.jpg"
             alt=""
             fetchPriority="high"
             decoding="async"
-            className="h-full w-full object-cover opacity-[0.13] scale-105"
+            className="h-full w-full object-cover object-right opacity-95"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#FFFDF9]/95 via-[#FDF4E9]/82 to-[#F7E6D8]/70" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#FFFDF9]/75 via-transparent to-[#FAF6EF]" />
+          {/* Smooth left-to-right warm ivory veil so left typography stays razor-sharp while right gift studio shines */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#FAF6EF] via-[#FAF6EF]/90 via-45% to-[#FAF6EF]/15" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#FFFDF9]/55 via-transparent to-[#FAF6EF]/90" />
+          {/* Subtle Editorial Hairline Arcs */}
+          <svg
+            className="hidden lg:block absolute inset-0 h-full w-full opacity-45"
+            viewBox="0 0 1440 760"
+            fill="none"
+            preserveAspectRatio="none"
+          >
+            <circle cx="420" cy="680" r="560" stroke="#D7B66D" strokeOpacity="0.32" strokeWidth="1" />
+            <circle cx="980" cy="720" r="640" stroke="#FFFFFF" strokeOpacity="0.65" strokeWidth="1" />
+          </svg>
         </div>
 
-        {/* Soft Champagne & Rose Sunlight Halos */}
+        {/* Soft Champagne Sunlight Halo */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-28 left-1/4 h-[420px] w-[620px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(215,182,109,0.28),transparent_68%)] blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-24 right-0 h-[380px] w-[520px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(197,45,73,0.12),transparent_68%)] blur-3xl"
+          className="pointer-events-none absolute -top-24 left-1/4 h-[380px] w-[540px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(215,182,109,0.22),transparent_68%)] blur-3xl"
         />
 
         {/* Airy Frosted-Glass Top Navigation */}
@@ -253,14 +260,14 @@ export default async function HomePage() {
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-3.5 pt-2">
                 <Link
                   href={user ? dashboardHref : "/kayit"}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary via-[#8E1C42] to-accent px-7 py-3 text-sm font-bold text-white hover:brightness-105 active:scale-[0.985] transition-all shadow-[0_12px_28px_rgba(123,23,56,0.26)]"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary via-[#8E1C42] to-accent px-7 py-3 text-sm font-bold text-white hover:brightness-105 active:scale-[0.985] transition-all shadow-[0_12px_28px_rgba(123,23,56,0.28)]"
                 >
                   {user ? t.landing.hero.ctaAuthed : t.landing.hero.ctaGuest}
                   <ArrowRight className="h-4 w-4 shrink-0" />
                 </Link>
                 <a
                   href="#planlayici"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border-strong bg-white/85 px-6 py-3 text-sm font-semibold text-primary-deep hover:bg-white hover:border-primary/35 active:scale-[0.985] transition-all shadow-2xs backdrop-blur-sm"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border-strong/80 bg-white/90 px-6 py-3 text-sm font-semibold text-primary-deep hover:bg-white hover:border-primary/35 active:scale-[0.985] transition-all shadow-xs backdrop-blur-md"
                 >
                   {t.landing.hero.ctaPlanner}
                 </a>
