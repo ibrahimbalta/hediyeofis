@@ -12,6 +12,7 @@ import {
 } from "./security";
 import { loginSchema } from "./validators";
 import { writeAuditLog } from "./audit";
+import { verifyMagicLinkToken } from "./magic-link";
 
 export function isGoogleAuthConfigured(): boolean {
   return Boolean(
@@ -120,6 +121,44 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         await writeAuditLog({
           actorId: user.id,
           action: "AUTH_LOGIN_SUCCESS",
+          entityType: "User",
+          entityId: user.id,
+        });
+
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+        };
+      },
+    }),
+    Credentials({
+      id: "magic-link",
+      name: "Surprillo Magic Link",
+      credentials: {
+        token: { label: "Token", type: "text" },
+      },
+      async authorize(credentials) {
+        const rawToken = typeof credentials?.token === "string" ? credentials.token.trim() : "";
+        if (!rawToken) return null;
+
+        const verified = verifyMagicLinkToken(rawToken);
+        if (!verified) return null;
+
+        const rl = checkRateLimit(`magic-redeem:${verified.userId}`, 10, 15 * 60_000);
+        if (!rl.allowed) return null;
+
+        const user = await prisma.user.findUnique({
+          where: { id: verified.userId },
+        });
+        if (!user || user.deletedAt || user.email.toLowerCase() !== verified.email) {
+          return null;
+        }
+
+        await writeAuditLog({
+          actorId: user.id,
+          action: "AUTH_MAGIC_LINK_LOGIN",
           entityType: "User",
           entityId: user.id,
         });

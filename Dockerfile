@@ -4,11 +4,13 @@ FROM node:22-alpine AS base
 RUN apk add --no-cache libc6-compat openssl curl
 WORKDIR /app
 
-# 1. Install dependencies
+# 1. Install dependencies & generate Prisma Client in cached deps layer
 FROM base AS deps
 COPY package.json package-lock.json ./
 COPY prisma ./prisma
 RUN npm ci --legacy-peer-deps
+# Cached across code-only commits + resilient retry against transient binaries.prisma.sh timeouts
+RUN for i in 1 2 3; do npx prisma generate && break || (echo "Prisma generate retry $i..." && sleep 5); done
 
 # 2. Build Next.js standalone bundle
 FROM base AS builder
@@ -18,11 +20,10 @@ COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV DOCKER_BUILD=1
-# Placeholder DATABASE_URL only for build-time Prisma client generation
+# Placeholder DATABASE_URL only for build-time Next.js compilation
 ARG DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder"
 ENV DATABASE_URL=$DATABASE_URL
 
-RUN npx prisma generate
 RUN npm run build
 
 # 3. Minimal production runner

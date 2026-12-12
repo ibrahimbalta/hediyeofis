@@ -13,5 +13,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/giris`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${baseUrl}/kvkk`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     { url: `${baseUrl}/gizlilik`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${baseUrl}/iletisim`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
   ];
 }

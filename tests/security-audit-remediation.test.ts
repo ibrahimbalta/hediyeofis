@@ -4,6 +4,7 @@ import {
   createPasswordResetToken,
   verifyPasswordResetToken,
 } from "@/lib/password-reset";
+import { createMagicLinkToken, verifyMagicLinkToken } from "@/lib/magic-link";
 import { verifyStripeWebhookSignature } from "@/modules/billing/providers/stripe";
 import { hasPermission } from "@/modules/rbac/permissions";
 import { checkRateLimit } from "@/lib/security";
@@ -73,5 +74,20 @@ describe("Security Audit Remediation Verification", () => {
     expect(checkRateLimit(bucket, 2, 60_000).allowed).toBe(true);
     expect(checkRateLimit(bucket, 2, 60_000).allowed).toBe(true);
     expect(checkRateLimit(bucket, 2, 60_000).allowed).toBe(false);
+  });
+
+  it("MAGIC LINK: signs, verifies, rejects tampering, and fails closed in production", () => {
+    process.env.AUTH_SECRET = "test-strong-secret-key-at-least-32-chars";
+    const token = createMagicLinkToken("u-42", "Ayse@Company.com");
+    const verified = verifyMagicLinkToken(token);
+    expect(verified).toEqual({ userId: "u-42", email: "ayse@company.com" });
+    expect(verifyMagicLinkToken(`${token}tampered`)).toBeNull();
+
+    (process.env as Record<string, string | undefined>).NODE_ENV = "production";
+    delete process.env.AUTH_SECRET;
+    delete process.env.NEXTAUTH_SECRET;
+    expect(() => createMagicLinkToken("u-42", "ayse@company.com")).toThrow(
+      /AUTH_SECRET is required in production/
+    );
   });
 });

@@ -759,6 +759,15 @@ export default async function HomePage() {
                     {t.landing.footer.privacy}
                   </Link>
                 </li>
+                <li>
+                  <Link href="/iletisim" className="hover:text-primary transition-colors">
+                    {locale === "tr"
+                      ? "İletişim & Künye"
+                      : locale === "de"
+                        ? "Kontakt & Impressum"
+                        : "Contact & Legal Notice"}
+                  </Link>
+                </li>
                 <li className="flex items-center gap-1.5 text-foreground/80 font-medium pt-1">
                   <ShieldCheck className="h-3.5 w-3.5 text-success shrink-0" />
                   <span>Zero-Knowledge · GDPR / KVKK</span>
