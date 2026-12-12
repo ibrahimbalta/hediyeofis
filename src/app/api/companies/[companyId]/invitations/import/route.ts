@@ -151,7 +151,19 @@ export async function POST(
           { status: 400 }
         );
       }
-      const xlsxRows = (await readXlsxFile(buffer)) as unknown as unknown[][];
+      const rawXlsx = (await readXlsxFile(buffer)) as unknown;
+      const xlsxRows: unknown[][] =
+        Array.isArray(rawXlsx) &&
+        rawXlsx.length > 0 &&
+        rawXlsx[0] &&
+        typeof rawXlsx[0] === "object" &&
+        !Array.isArray(rawXlsx[0]) &&
+        "data" in (rawXlsx[0] as Record<string, unknown>) &&
+        Array.isArray((rawXlsx[0] as { data?: unknown }).data)
+          ? ((rawXlsx[0] as { data: unknown[][] }).data)
+          : Array.isArray(rawXlsx)
+            ? (rawXlsx as unknown[][])
+            : [];
       rows = xlsxRows.map((r) =>
         (Array.isArray(r) ? r : []).map((c) => (c == null ? "" : String(c).trim()))
       );
