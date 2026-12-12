@@ -16,6 +16,7 @@ import {
   CreditCard,
   Gift,
   History,
+  Home,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -194,15 +195,12 @@ export function AppShell({
     );
   }, [allNavItems, searchQuery]);
 
+  const mobileHomeLabel =
+    locale === "tr" ? "Ana Sayfa" : locale === "de" ? "Start" : "Home";
+
   const mobileTabs = [
-    { href: isManager ? "/yonetici" : "/panel", label: t.nav.mobilePanel, icon: Gift },
+    { href: isManager ? "/yonetici" : "/panel", label: mobileHomeLabel, icon: Home },
     { href: "/etkinlikler", label: t.nav.mobileEvents, icon: CalendarDays },
-    {
-      href: "/bildirimler",
-      label: t.nav.mobileNotif,
-      icon: Bell,
-      badge: unreadNotifications,
-    },
     { href: "/profil", label: t.nav.mobileProfile, icon: User },
   ];
 
@@ -385,33 +383,34 @@ export function AppShell({
 
       {/* Right Column */}
       <div className="flex flex-1 flex-col min-w-0 max-w-full">
-        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-2 sm:gap-4 border-b border-border bg-surface/95 backdrop-blur-md px-3 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] print:hidden">
-          <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Menüyü aç"
-              className="inline-flex lg:hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary text-white shadow-xs active:scale-95 transition-transform cursor-pointer"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-            <div className="min-w-0 flex-1">
+        <header className="sticky top-0 z-30 flex min-h-14 lg:min-h-16 items-center justify-between gap-2 sm:gap-4 border-b border-border/80 bg-surface/95 backdrop-blur-md px-4 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] print:hidden">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {/* Mobile Brand + Company Pill (clean, airy native-app header) */}
+            <div className="flex lg:hidden items-center gap-2 min-w-0">
+              <Link
+                href={isManager ? "/yonetici" : "/panel"}
+                className="shrink-0"
+              >
+                <Logo size="sm" />
+              </Link>
+              {company && (
+                <span className="inline-flex items-center rounded-full bg-surface-muted/90 border border-border/80 px-2.5 py-0.5 text-[11px] font-medium text-muted truncate max-w-[125px] sm:max-w-[180px]">
+                  {company.name}
+                </span>
+              )}
+            </div>
+
+            {/* Desktop Breadcrumbs / Title (preserved unchanged) */}
+            <div className="hidden lg:block min-w-0 flex-1">
               {breadcrumbs && breadcrumbs.length > 0 ? (
-                <>
-                  <span className="block sm:hidden text-sm font-bold text-foreground truncate">
-                    {resolvedTitle}
-                  </span>
-                  <div className="hidden sm:block">
-                    <Breadcrumb items={breadcrumbs} />
-                  </div>
-                </>
+                <Breadcrumb items={breadcrumbs} />
               ) : (
                 <div className="flex items-center gap-2">
-                  <span className="text-sm sm:text-base font-bold text-foreground truncate">
+                  <span className="text-base font-bold text-foreground truncate">
                     {resolvedTitle}
                   </span>
                   {company && (
-                    <span className="hidden md:inline-flex items-center gap-1 rounded-full bg-background px-2.5 py-0.5 text-[11px] font-medium text-muted border border-border">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-background px-2.5 py-0.5 text-[11px] font-medium text-muted border border-border">
                       <CalendarDays className="h-3 w-3 text-gold-dark" />
                       {company.name}
                     </span>
@@ -421,7 +420,7 @@ export function AppShell({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* Quick Search / Command Palette Trigger */}
             <button
               type="button"
@@ -440,12 +439,14 @@ export function AppShell({
             <Link
               href="/bildirimler"
               aria-label={t.nav.notifications}
-              className="relative inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-border bg-background text-foreground/80 hover:bg-surface-muted hover:border-border-strong hover:text-primary transition-colors"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full lg:rounded-xl lg:border lg:border-border lg:bg-background text-foreground/80 hover:bg-surface-muted hover:text-primary transition-colors"
             >
-              <Bell className="h-4 w-4" />
+              <Bell className="h-[19px] w-[19px] lg:h-4 lg:w-4" />
               {unreadNotifications > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-white tabular-nums">
-                  {unreadNotifications > 9 ? "9+" : unreadNotifications}
+                <span className="absolute top-1.5 right-1.5 lg:-top-1 lg:-right-1 flex h-2.5 w-2.5 lg:h-4 lg:min-w-4 lg:w-auto items-center justify-center rounded-full bg-accent lg:px-1 text-[10px] font-bold text-white tabular-nums ring-2 ring-surface lg:ring-0">
+                  <span className="hidden lg:inline">
+                    {unreadNotifications > 9 ? "9+" : unreadNotifications}
+                  </span>
                 </span>
               )}
             </Link>
@@ -454,7 +455,7 @@ export function AppShell({
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="inline-flex h-10 sm:h-auto items-center gap-2 rounded-xl border border-border bg-background py-1 pl-1.5 pr-2.5 hover:bg-surface-muted hover:border-border-strong transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-full lg:rounded-xl lg:border lg:border-border lg:bg-background p-0.5 lg:py-1 lg:pl-1.5 lg:pr-2.5 hover:bg-surface-muted lg:hover:border-border-strong transition-colors cursor-pointer"
                 >
                   <Avatar name={user.name} size="sm" variant="burgundy" />
                   <span className="hidden sm:block text-left max-w-[130px]">
@@ -465,7 +466,7 @@ export function AppShell({
                       {user.email}
                     </span>
                   </span>
-                  <ChevronDown className="h-3.5 w-3.5 text-muted" />
+                  <ChevronDown className="hidden lg:block h-3.5 w-3.5 text-muted" />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
@@ -567,24 +568,28 @@ export function AppShell({
           </DialogContent>
         </Dialog>
 
-        {/* Native-style Floating Mobile Bottom Tab Bar (symmetrical 5-slot grid) */}
+        {/* Native-style Floating Pill Mobile Bottom Dock (5-slot thumb-zone) */}
         <nav
           aria-label="Mobil alt menü"
-          className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-border bg-surface/98 backdrop-blur-xl shadow-[0_10px_32px_rgba(48,35,42,0.16)] lg:hidden print:hidden"
+          className="fixed inset-x-3.5 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-md rounded-full border border-border/80 bg-white/95 backdrop-blur-xl shadow-[0_12px_34px_rgba(48,35,42,0.14)] lg:hidden print:hidden"
         >
-          <div className="mx-auto grid max-w-lg grid-cols-5 items-center gap-1 px-1.5 py-1.5">
+          <div className="grid grid-cols-5 items-center px-2 py-1.5">
             {mobileTabs.slice(0, 2).map((tab) => {
               const active =
                 pathname === tab.href ||
-                (tab.href === "/etkinlikler" && pathname.startsWith("/etkinlikler") && !pathname.startsWith("/etkinlikler/yeni"));
+                (tab.href === "/etkinlikler" &&
+                  pathname.startsWith("/etkinlikler") &&
+                  !pathname.startsWith("/etkinlikler/yeni"));
               const Icon = tab.icon;
               return (
                 <Link
                   key={tab.href}
                   href={tab.href}
                   className={cn(
-                    "relative flex h-12 w-full flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] leading-none font-semibold transition-all active:scale-95",
-                    active ? "text-primary bg-primary/10" : "text-muted"
+                    "relative flex h-12 w-full flex-col items-center justify-center gap-1 rounded-full px-1 text-[10px] leading-none font-semibold transition-all active:scale-95",
+                    active
+                      ? "text-primary bg-primary/[0.09]"
+                      : "text-muted hover:text-foreground"
                   )}
                 >
                   <Icon className="h-[18px] w-[18px] shrink-0" />
@@ -593,18 +598,16 @@ export function AppShell({
               );
             })}
 
-            {/* Center Elevated Primary Action */}
+            {/* Center Circular Burgundy Primary Action */}
             <div className="flex items-center justify-center">
               <Link
-                href={perms.has("events.manage") ? "/etkinlikler/yeni" : "/etkinlikler"}
-                aria-label={perms.has("events.manage") ? t.nav.createEvent : t.nav.eventCenter}
-                className="-mt-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary via-primary-deep to-[#3d0c1e] text-gold shadow-[0_8px_20px_rgba(123,23,56,0.38)] border-2 border-surface active:scale-95 transition-transform"
+                href={perms.has("events.manage") ? "/etkinlikler/yeni" : "/ucretsiz-cekilis"}
+                aria-label={
+                  perms.has("events.manage") ? t.nav.createEvent : t.nav.eventCenter
+                }
+                className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-primary via-primary-deep to-[#3d0c1e] text-white shadow-[0_8px_20px_rgba(123,23,56,0.34)] ring-4 ring-white/90 active:scale-95 transition-transform"
               >
-                {perms.has("events.manage") ? (
-                  <Plus className="h-5 w-5" />
-                ) : (
-                  <Gift className="h-5 w-5" />
-                )}
+                <Plus className="h-5 w-5" strokeWidth={2.5} />
               </Link>
             </div>
 
@@ -616,28 +619,27 @@ export function AppShell({
                   key={tab.href}
                   href={tab.href}
                   className={cn(
-                    "relative flex h-12 w-full flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] leading-none font-semibold transition-all active:scale-95",
-                    active ? "text-primary bg-primary/10" : "text-muted"
+                    "relative flex h-12 w-full flex-col items-center justify-center gap-1 rounded-full px-1 text-[10px] leading-none font-semibold transition-all active:scale-95",
+                    active
+                      ? "text-primary bg-primary/[0.09]"
+                      : "text-muted hover:text-foreground"
                   )}
                 >
                   <Icon className="h-[18px] w-[18px] shrink-0" />
                   <span className="truncate max-w-full">{tab.label}</span>
-                  {tab.badge && tab.badge > 0 ? (
-                    <span className="absolute top-1 right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold text-white tabular-nums">
-                      {tab.badge > 9 ? "9+" : tab.badge}
-                    </span>
-                  ) : null}
                 </Link>
               );
             })}
 
-            {/* More / Menu Drawer Trigger */}
+            {/* More / Full Menu Drawer Trigger */}
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               className={cn(
-                "relative flex h-12 w-full flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] leading-none font-semibold transition-all active:scale-95 cursor-pointer",
-                mobileOpen ? "text-primary bg-primary/10" : "text-muted"
+                "relative flex h-12 w-full flex-col items-center justify-center gap-1 rounded-full px-1 text-[10px] leading-none font-semibold transition-all active:scale-95 cursor-pointer",
+                mobileOpen
+                  ? "text-primary bg-primary/[0.09]"
+                  : "text-muted hover:text-foreground"
               )}
             >
               <Menu className="h-[18px] w-[18px] shrink-0" />

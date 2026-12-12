@@ -9,6 +9,7 @@ import {
   Heart,
   History,
   Mail,
+  MessageSquareHeart,
   Sparkles,
   Wallet,
 } from "lucide-react";
@@ -55,6 +56,19 @@ export default async function EmployeeDashboardPage() {
           countdownDesc: "Şirket yöneticin çekilişi başlattığında gizemli zarfın tam burada açılmaya hazır olacak.",
           replayEnvelope: "Zarf Animasyonunu Tekrar İzle",
           waitingRoom: "Çekiliş Bekleme Ekranı",
+          welcomeEyebrow: (name: string) => `HOŞ GELDİN, ${name.toLocaleUpperCase("tr-TR")}`,
+          activePill: "Aktif",
+          daysLeft: (d: number) => (d <= 0 ? "Bugün" : `${d} gün`),
+          wishlistShort: "Tercihlerim",
+          savedShort: "Kayıtlı ✓",
+          emptyShort: "Eklenmedi",
+          editShort: "Düzenle",
+          addShort: "Ekle",
+          quickAccess: "Hızlı Erişim",
+          boardTile: "Tebrik Panosu",
+          calendarTile: "Kutlama Takvimi",
+          historyTile: "Etkinlik Geçmişi",
+          quickDrawTile: "Hızlı Çekiliş",
         }
       : locale === "de"
         ? {
@@ -81,6 +95,19 @@ export default async function EmployeeDashboardPage() {
             countdownDesc: "Sobald dein Admin die Auslosung startet, ist dein Umschlag hier bereit.",
             replayEnvelope: "Umschlag-Animation erneut ansehen",
             waitingRoom: "Warteraum öffnen",
+            welcomeEyebrow: (name: string) => `WILLKOMMEN, ${name.toUpperCase()}`,
+            activePill: "Aktiv",
+            daysLeft: (d: number) => (d <= 0 ? "Heute" : `${d} Tage`),
+            wishlistShort: "Wunschliste",
+            savedShort: "Gespeichert ✓",
+            emptyShort: "Offen",
+            editShort: "Bearbeiten",
+            addShort: "Hinzufügen",
+            quickAccess: "Schnellzugriff",
+            boardTile: "Grußwand",
+            calendarTile: "Feierkalender",
+            historyTile: "Verlauf",
+            quickDrawTile: "Schnell-Los",
           }
         : {
             budget: "Gift Budget",
@@ -106,6 +133,19 @@ export default async function EmployeeDashboardPage() {
             countdownDesc: "Once your company admin starts the draw, your mystery envelope will be ready right here.",
             replayEnvelope: "Replay Envelope Animation",
             waitingRoom: "Open Waiting Room",
+            welcomeEyebrow: (name: string) => `WELCOME, ${name.toUpperCase()}`,
+            activePill: "Active",
+            daysLeft: (d: number) => (d <= 0 ? "Today" : `${d}d`),
+            wishlistShort: "Preferences",
+            savedShort: "Saved ✓",
+            emptyShort: "Not set",
+            editShort: "Edit",
+            addShort: "Add",
+            quickAccess: "Quick Access",
+            boardTile: "Kudoboard",
+            calendarTile: "Celebrations",
+            historyTile: "Past Events",
+            quickDrawTile: "Quick Draw",
           };
 
   if (!company) return null;
@@ -136,6 +176,18 @@ export default async function EmployeeDashboardPage() {
   const myParticipation = activeEvent?.participants[0]?.status ?? null;
   const hasWishlist = (activeEvent?.wishlists.length ?? 0) > 0;
   const myAssignment = activeEvent?.assignments[0] ?? null;
+  const firstName = user.name.split(" ")[0] || user.name;
+  const targetCountdownDate = activeEvent
+    ? activeEvent.status === EventStatus.DRAWN
+      ? activeEvent.eventDate
+      : activeEvent.drawDate
+    : null;
+  const daysRemaining = targetCountdownDate
+    ? Math.max(
+        0,
+        Math.ceil((targetCountdownDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+      )
+    : null;
 
   return (
     <AppShell
@@ -145,21 +197,46 @@ export default async function EmployeeDashboardPage() {
       pageTitle={e.title}
       breadcrumbs={[{ label: company.name }, { label: e.title }]}
     >
-      <div className="space-y-6">
-        {/* Warm Personal Greeting */}
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+      <div className="space-y-4 lg:space-y-6">
+        {/* Mobile Compact Editorial Greeting (matches native app hierarchy) */}
+        <div className="lg:hidden space-y-1 pt-0.5">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+            {ui.welcomeEyebrow(firstName)}
+          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h1 className="font-[family-name:var(--font-display)] text-[22px] font-bold text-primary-deep leading-tight">
+              {activeEvent ? activeEvent.title : `${e.greetingPrefix} ${firstName}`}
+            </h1>
+            {activeEvent && (
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  {ui.activePill}
+                </span>
+                {daysRemaining !== null && (
+                  <span className="inline-flex items-center rounded-full bg-gold-soft/90 border border-gold/40 px-2.5 py-0.5 text-[11px] font-semibold text-primary-deep tabular-nums">
+                    {ui.daysLeft(daysRemaining)}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Desktop Warm Personal Greeting (preserved) */}
+        <div className="hidden lg:flex items-end justify-between gap-4">
           <div className="space-y-1">
             <p className="text-xs font-bold uppercase tracking-widest text-gold-dark">
               {company.name} · Surprillo
             </p>
-            <h1 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-primary-deep">
-              {e.greetingPrefix} {user.name.split(" ")[0]}, {e.greetingSuffix}
+            <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold text-primary-deep">
+              {e.greetingPrefix} {firstName}, {e.greetingSuffix}
             </h1>
             <p className="text-sm text-muted">{e.subtitle}</p>
           </div>
           <Link
             href="/gecmis"
-            className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-surface-muted transition-colors"
           >
             <History className="h-4 w-4 text-primary" />
             {e.historyBtn} ({pastEvents.length})
@@ -168,10 +245,10 @@ export default async function EmployeeDashboardPage() {
 
         {/* Active Event Experience */}
         {activeEvent ? (
-          <div className="grid gap-5 lg:grid-cols-12">
-            {/* Left: Main Event + Statuses */}
-            <div className="lg:col-span-7 space-y-4 sm:space-y-5">
-              <Card className="p-4 sm:p-7 space-y-4 sm:space-y-5">
+          <div className="grid gap-4 lg:gap-5 lg:grid-cols-12">
+            {/* Desktop Left Column: Main Event + Statuses */}
+            <div className="hidden lg:block lg:col-span-7 space-y-5">
+              <Card className="p-7 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge
                     variant={
@@ -197,7 +274,7 @@ export default async function EmployeeDashboardPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <h2 className="font-[family-name:var(--font-display)] text-xl sm:text-3xl font-bold text-primary-deep leading-snug">
+                  <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-primary-deep leading-snug">
                     {activeEvent.title}
                   </h2>
                   {activeEvent.description && (
@@ -207,13 +284,13 @@ export default async function EmployeeDashboardPage() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 items-stretch gap-2.5 sm:gap-3 pt-1">
-                  <div className="rounded-xl bg-background p-3 sm:p-3.5 border border-border min-w-0">
-                    <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-muted">
+                <div className="grid grid-cols-2 items-stretch gap-3 pt-1">
+                  <div className="rounded-xl bg-background p-3.5 border border-border min-w-0">
+                    <div className="flex items-center gap-1.5 text-xs text-muted">
                       <Wallet className="h-3.5 w-3.5 text-gold-dark shrink-0" />
                       <span className="truncate">{ui.budget}</span>
                     </div>
-                    <div className="text-xs sm:text-sm font-bold text-foreground mt-1 tabular-nums truncate">
+                    <div className="text-sm font-bold text-foreground mt-1 tabular-nums truncate">
                       {formatBudgetTR(
                         activeEvent.minBudget,
                         activeEvent.maxBudget,
@@ -221,21 +298,21 @@ export default async function EmployeeDashboardPage() {
                       )}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-background p-3 sm:p-3.5 border border-border min-w-0">
-                    <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-muted">
+                  <div className="rounded-xl bg-background p-3.5 border border-border min-w-0">
+                    <div className="flex items-center gap-1.5 text-xs text-muted">
                       <CalendarDays className="h-3.5 w-3.5 text-primary shrink-0" />
                       <span className="truncate">{ui.giftDay}</span>
                     </div>
-                    <div className="text-xs sm:text-sm font-bold text-foreground mt-1 truncate">
+                    <div className="text-sm font-bold text-foreground mt-1 truncate">
                       {formatDateTR(activeEvent.eventDate)}
                     </div>
                   </div>
                 </div>
               </Card>
 
-              <div className="grid gap-3.5 sm:gap-4 sm:grid-cols-2 items-stretch">
+              <div className="grid gap-4 sm:grid-cols-2 items-stretch">
                 {/* Participation Status */}
-                <Card interactive className="p-4 sm:p-5 flex flex-col justify-between gap-4">
+                <Card interactive className="p-5 flex flex-col justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted">
                       <CheckCircle2
@@ -268,7 +345,7 @@ export default async function EmployeeDashboardPage() {
                 </Card>
 
                 {/* Wishlist Card */}
-                <Card interactive className="p-4 sm:p-5 flex flex-col justify-between gap-4">
+                <Card interactive className="p-5 flex flex-col justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted">
                       <Heart className="h-4 w-4 shrink-0 text-accent" />
@@ -290,33 +367,57 @@ export default async function EmployeeDashboardPage() {
               </div>
             </div>
 
-            {/* Right: Prominent Signature Mystery Envelope Card */}
-            <div className="lg:col-span-5">
-              <div className="h-full rounded-3xl bg-gradient-to-br from-primary-deep via-primary to-[#931d41] p-5 sm:p-7 text-white flex flex-col justify-between gap-5 sm:gap-6 shadow-xl relative overflow-hidden">
+            {/* Signature Mystery Envelope Hero Card (First above-the-fold on Mobile, Right 5-col on Desktop) */}
+            <div className="order-first lg:order-none lg:col-span-5">
+              <div className="h-full rounded-[26px] bg-gradient-to-b from-[#7B1738] via-[#65122D] to-[#4A0E22] p-5 sm:p-7 text-white flex flex-col justify-between gap-5 shadow-[0_18px_40px_rgba(84,19,41,0.28)] ring-1 ring-gold/25 relative overflow-hidden">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-gold/15 blur-2xl"
+                  className="pointer-events-none absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 h-48 w-48 rounded-full bg-gold/20 blur-3xl"
                 />
 
-                <div className="space-y-4 relative z-10">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-gold border border-white/15">
-                    <Mail className="h-3.5 w-3.5" />
+                <div className="relative z-10 flex flex-col items-center text-center space-y-4">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-gold border border-gold/25 backdrop-blur-xs">
+                    <Sparkles className="h-3 w-3" />
                     {ui.envelopeBadge}
                   </span>
 
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/12 border border-gold/50 shadow-inner">
-                    <Gift className="h-8 w-8 text-gold" />
+                  {/* Crisp Luxury Ivory Envelope with Champagne Gold Wax Seal */}
+                  <div className="relative my-1 flex items-center justify-center">
+                    <div className="relative h-[88px] w-[144px] rounded-xl bg-gradient-to-b from-[#FFFDF9] to-[#F3E9D8] shadow-[0_12px_28px_rgba(24,5,11,0.42)] border border-white/80 overflow-hidden">
+                      {/* Envelope top flap lines */}
+                      <svg
+                        viewBox="0 0 144 88"
+                        className="absolute inset-0 h-full w-full"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M0 0 L72 48 L144 0"
+                          fill="rgba(215,182,109,0.16)"
+                          stroke="#DFC99B"
+                          strokeWidth="1.2"
+                        />
+                        <path
+                          d="M0 88 L56 44 M144 88 L88 44"
+                          stroke="#E8D8B9"
+                          strokeWidth="1"
+                        />
+                      </svg>
+                      {/* Raised Gold Wax Seal */}
+                      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#F0D693] via-[#D7B66D] to-[#A9843B] shadow-[0_4px_12px_rgba(45,10,22,0.45)] ring-2 ring-[#F8E7BA]/70">
+                        <Gift className="h-4 w-4 text-[#4A0E22]" strokeWidth={2.2} />
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold leading-snug">
+                  <div className="space-y-1.5 max-w-[280px]">
+                    <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-[26px] font-bold leading-snug text-white">
                       {myAssignment
                         ? myAssignment.revealedAt
                           ? ui.matchWaiting
                           : ui.surpriseReady
                         : ui.countdownTitle}
                     </h2>
-                    <p className="text-sm text-white/80 leading-relaxed">
+                    <p className="text-[13px] text-white/75 leading-relaxed">
                       {myAssignment
                         ? myAssignment.revealedAt
                           ? ui.matchWaitingDesc
@@ -326,7 +427,7 @@ export default async function EmployeeDashboardPage() {
                   </div>
                 </div>
 
-                <div className="relative z-10 space-y-2.5 pt-2">
+                <div className="relative z-10 space-y-2 pt-1">
                   {myAssignment ? (
                     <>
                       <Link
@@ -335,16 +436,17 @@ export default async function EmployeeDashboardPage() {
                             ? `/etkinlikler/${activeEvent.id}/sonuc`
                             : `/etkinlikler/${activeEvent.id}/zarf`
                         }
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-5 py-3.5 text-sm font-bold text-primary-deep hover:bg-[#cca95c] transition-colors shadow-lg"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#E2C47C] via-[#D7B66D] to-[#CCA758] px-5 py-3.5 text-sm font-bold text-primary-deep hover:brightness-105 active:scale-[0.99] transition-all shadow-[0_8px_22px_rgba(215,182,109,0.3)]"
                       >
-                        <Sparkles className="h-4 w-4" />
                         {myAssignment.revealedAt ? e.viewResultBtn : e.openEnvelopeBtn}
+                        <ArrowRight className="h-4 w-4" />
                       </Link>
                       {myAssignment.revealedAt && (
                         <Link
                           href={`/etkinlikler/${activeEvent.id}/zarf`}
-                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/10 border border-white/15 px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/20 transition-colors"
+                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/18 transition-colors"
                         >
+                          <Mail className="h-3.5 w-3.5 text-gold" />
                           {ui.replayEnvelope}
                         </Link>
                       )}
@@ -352,15 +454,130 @@ export default async function EmployeeDashboardPage() {
                   ) : (
                     <Link
                       href={`/etkinlikler/${activeEvent.id}/bekleme`}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white/15 border border-white/20 px-5 py-3.5 text-sm font-semibold text-white hover:bg-white/25 transition-colors"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#E2C47C] via-[#D7B66D] to-[#CCA758] px-5 py-3.5 text-sm font-bold text-primary-deep hover:brightness-105 active:scale-[0.99] transition-all shadow-[0_8px_22px_rgba(215,182,109,0.28)]"
                     >
-                      <Clock className="h-4 w-4 text-gold" />
+                      <Clock className="h-4 w-4" />
                       {ui.waitingRoom}
+                      <ArrowRight className="h-4 w-4" />
                     </Link>
                   )}
                 </div>
               </div>
             </div>
+
+            {/* Mobile 2-Column Compact Bento Status Row */}
+            <div className="grid grid-cols-2 gap-3 lg:hidden">
+              <Link
+                href={`/etkinlikler/${activeEvent.id}/tercihler`}
+                className="group rounded-2xl border border-border/90 bg-white p-4 shadow-[0_2px_12px_rgba(48,35,42,0.04)] active:scale-[0.98] transition-all flex flex-col justify-between gap-2.5"
+              >
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-accent/10 text-accent">
+                  <Gift className="h-4 w-4" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-medium text-muted">
+                    {ui.wishlistShort}
+                  </p>
+                  <p className="text-[15px] font-bold text-foreground mt-0.5">
+                    {hasWishlist ? ui.savedShort : ui.emptyShort}
+                  </p>
+                  <p className="text-[11px] font-medium text-primary mt-0.5">
+                    {hasWishlist ? ui.editShort : ui.addShort}
+                  </p>
+                </div>
+              </Link>
+
+              <Link
+                href={`/etkinlikler/${activeEvent.id}`}
+                className="group rounded-2xl border border-border/90 bg-white p-4 shadow-[0_2px_12px_rgba(48,35,42,0.04)] active:scale-[0.98] transition-all flex flex-col justify-between gap-2.5"
+              >
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gold-soft text-gold-dark">
+                  <Wallet className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-medium text-muted truncate">
+                    {ui.budget}
+                  </p>
+                  <p className="text-[15px] font-bold text-foreground mt-0.5 tabular-nums truncate">
+                    {formatBudgetTR(
+                      activeEvent.minBudget,
+                      activeEvent.maxBudget,
+                      activeEvent.currency
+                    )}
+                  </p>
+                  <p className="text-[11px] text-muted mt-0.5 truncate">
+                    {formatDateTR(activeEvent.eventDate)}
+                  </p>
+                </div>
+              </Link>
+            </div>
+
+            {/* Mobile Horizontal Quick Access 3-Tile Strip */}
+            <div className="lg:hidden space-y-2.5 pt-0.5">
+              <p className="text-xs font-semibold text-muted px-0.5">
+                {ui.quickAccess}
+              </p>
+              <div className="grid grid-cols-3 gap-2.5">
+                <Link
+                  href={`/etkinlikler/${activeEvent.id}/topluluk`}
+                  className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-border/90 bg-white px-2 py-3.5 text-center shadow-[0_2px_10px_rgba(48,35,42,0.04)] active:scale-95 transition-transform"
+                >
+                  <MessageSquareHeart className="h-5 w-5 text-primary" />
+                  <span className="text-[11px] font-semibold text-foreground leading-tight">
+                    {ui.boardTile}
+                  </span>
+                </Link>
+
+                <Link
+                  href={company.isManager ? "/sirket-ayarlari" : "/gecmis"}
+                  className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-border/90 bg-white px-2 py-3.5 text-center shadow-[0_2px_10px_rgba(48,35,42,0.04)] active:scale-95 transition-transform"
+                >
+                  <CalendarDays className="h-5 w-5 text-primary" />
+                  <span className="text-[11px] font-semibold text-foreground leading-tight">
+                    {company.isManager ? ui.calendarTile : ui.historyTile}
+                  </span>
+                </Link>
+
+                <Link
+                  href="/ucretsiz-cekilis"
+                  className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-border/90 bg-white px-2 py-3.5 text-center shadow-[0_2px_10px_rgba(48,35,42,0.04)] active:scale-95 transition-transform"
+                >
+                  <Sparkles className="h-5 w-5 text-primary" />
+                  <span className="text-[11px] font-semibold text-foreground leading-tight">
+                    {ui.quickDrawTile}
+                  </span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Mobile Participation Compact Summary Row */}
+            <Link
+              href={`/etkinlikler/${activeEvent.id}`}
+              className="lg:hidden flex items-center justify-between gap-3 rounded-2xl border border-border/80 bg-white/80 px-4 py-3 active:scale-[0.99] transition-transform"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <CheckCircle2
+                  className={`h-5 w-5 shrink-0 ${
+                    myParticipation === ParticipantStatus.JOINED
+                      ? "text-success"
+                      : "text-muted"
+                  }`}
+                />
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-foreground truncate">
+                    {myParticipation === ParticipantStatus.JOINED
+                      ? ui.joined
+                      : myParticipation === ParticipantStatus.DECLINED
+                        ? ui.declined
+                        : ui.pending}
+                  </p>
+                  <p className="text-[11px] text-muted truncate">
+                    {ui.colleaguesJoined(activeEvent._count.participants)}
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 text-muted shrink-0" />
+            </Link>
           </div>
         ) : (
           <EmptyState
