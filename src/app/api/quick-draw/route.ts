@@ -23,6 +23,10 @@ const quickDrawSchema = z.object({
     .array(z.object({ giver: z.string().trim(), receiver: z.string().trim() }))
     .optional()
     .default([]),
+  hints: z
+    .record(z.string().trim().max(60), z.string().trim().max(180))
+    .optional()
+    .default({}),
 });
 
 function sha256(value: string): string {
@@ -46,7 +50,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { title, budgetText, names, exclusions } = parsed.data;
+    const { title, budgetText, names, exclusions, hints } = parsed.data;
 
     // Ensure unique case-insensitive names
     const normMap = new Map<string, string>();
@@ -90,7 +94,7 @@ export async function POST(request: NextRequest) {
       };
     });
 
-    await prisma.quickDraw.create({
+    const createdDraw = await prisma.quickDraw.create({
       data: {
         title: title || "Hediye Çekilişi",
         budgetText: budgetText || null,
@@ -100,7 +104,28 @@ export async function POST(request: NextRequest) {
           createMany: { data: entryCreates },
         },
       },
+      select: { id: true },
     });
+
+    // Zero-migration storage for optional participant gift hints
+    const normalizedHints: Record<string, string> = {};
+    for (const [rawName, rawHint] of Object.entries(hints)) {
+      const key = rawName.trim().toLocaleLowerCase("tr-TR");
+      const val = rawHint.trim().slice(0, 180);
+      if (val && normMap.has(key)) {
+        normalizedHints[key] = val;
+      }
+    }
+    if (Object.keys(normalizedHints).length > 0) {
+      await prisma.auditLog.create({
+        data: {
+          action: "QUICK_DRAW_HINTS",
+          entityType: "QuickDraw",
+          entityId: createdDraw.id,
+          metadata: { hints: normalizedHints },
+        },
+      });
+    }
 
     // Sort links alphabetically by giver name so order never leaks anything
     links.sort((a, b) => a.name.localeCompare(b.name, "tr"));

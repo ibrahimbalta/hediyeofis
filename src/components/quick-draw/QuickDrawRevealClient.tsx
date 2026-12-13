@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import confetti from "canvas-confetti";
-import { Sparkles } from "lucide-react";
+import { Gift, Sparkles } from "lucide-react";
 import { LogoMark } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
 
@@ -15,6 +15,7 @@ export function QuickDrawRevealClient({ token }: { token: string }) {
     budgetText: string | null;
     giverName: string;
     receiverName: string;
+    receiverHint?: string | null;
   } | null>(null);
 
   async function reveal() {
@@ -60,7 +61,25 @@ export function QuickDrawRevealClient({ token }: { token: string }) {
             Bütçe: {result.budgetText}
           </p>
         )}
-        <div className="pt-4 border-t border-border">
+        {result.receiverHint && (
+          <div className="mx-auto max-w-md rounded-2xl border border-gold/50 bg-gold-soft/40 px-4 py-3 text-left space-y-1">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-gold-dark flex items-center gap-1.5">
+              <Gift className="h-3.5 w-3.5 text-primary" />
+              Hediye İpucu
+            </p>
+            <p className="text-sm text-foreground leading-relaxed">
+              {result.receiverHint}
+            </p>
+          </div>
+        )}
+        <div className="pt-4 border-t border-border flex flex-col sm:flex-row items-center justify-center gap-3">
+          <Link
+            href="/birlikte-kutla"
+            className="text-xs font-semibold text-primary-deep hover:underline"
+          >
+            Mühürlü Tebrik Zarfı Oluştur →
+          </Link>
+          <span className="hidden sm:inline text-border">·</span>
           <Link
             href="/kayit"
             className="text-xs font-semibold text-primary hover:underline"

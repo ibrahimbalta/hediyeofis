@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${baseUrl}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: `${baseUrl}/ucretsiz-cekilis`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/birlikte-kutla`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/sirket-yilbasi-cekilisi`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/corporate-secret-santa`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/wichteln-firma`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },

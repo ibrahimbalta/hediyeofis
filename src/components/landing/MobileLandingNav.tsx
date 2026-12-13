@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Gift, LogIn, Menu, Sparkles, X } from "lucide-react";
+import { ArrowRight, Gift, Heart, LogIn, Menu, Sparkles, X } from "lucide-react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 
@@ -15,7 +15,7 @@ export function MobileLandingMenuButton({
   isAuthenticated: boolean;
   dashboardHref: string;
 }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -90,6 +90,18 @@ export function MobileLandingMenuButton({
                   <Sparkles className="h-4 w-4" />
                   {t.landing.nav.quickDraw}
                 </Link>
+                <Link
+                  href="/birlikte-kutla"
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-12 items-center gap-2 rounded-xl bg-white/8 border border-white/15 px-4 text-sm font-bold text-white hover:bg-white/15"
+                >
+                  <Heart className="h-4 w-4 text-gold" />
+                  {locale === "tr"
+                    ? "Birlikte Kutla (Tebrik Zarfı)"
+                    : locale === "de"
+                      ? "Gemeinsam Feiern"
+                      : "Celebrate Together"}
+                </Link>
               </nav>
             </div>
 
@@ -152,7 +164,7 @@ export function MobileLandingBottomBar({
   isAuthenticated: boolean;
   dashboardHref: string;
 }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
 
   return (
     <div className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-gold/40 bg-[#240611]/95 backdrop-blur-xl p-2 shadow-[0_10px_32px_rgba(0,0,0,0.45)] md:hidden">

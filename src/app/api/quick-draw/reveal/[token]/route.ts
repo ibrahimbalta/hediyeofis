@@ -33,10 +33,35 @@ export async function GET(
     });
   }
 
-  return NextResponse.json({
-    title: entry.draw.title || "Hediye Çekilişi",
-    budgetText: entry.draw.budgetText,
-    giverName: entry.giverName,
-    receiverName: entry.receiverName,
+  const hintsLog = await prisma.auditLog.findFirst({
+    where: {
+      action: "QUICK_DRAW_HINTS",
+      entityType: "QuickDraw",
+      entityId: entry.drawId,
+    },
+    select: { metadata: true },
   });
+
+  const hintsMap =
+    hintsLog?.metadata &&
+    typeof hintsLog.metadata === "object" &&
+    "hints" in hintsLog.metadata &&
+    hintsLog.metadata.hints &&
+    typeof hintsLog.metadata.hints === "object"
+      ? (hintsLog.metadata.hints as Record<string, string>)
+      : null;
+
+  const receiverKey = entry.receiverName.trim().toLocaleLowerCase("tr-TR");
+  const receiverHint = hintsMap?.[receiverKey] ?? null;
+
+  return NextResponse.json(
+    {
+      title: entry.draw.title || "Hediye Çekilişi",
+      budgetText: entry.draw.budgetText,
+      giverName: entry.giverName,
+      receiverName: entry.receiverName,
+      receiverHint,
+    },
+    { headers: { "Cache-Control": "no-store" } }
+  );
 }

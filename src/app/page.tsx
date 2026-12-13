@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   Building2,
+  ChevronDown,
   Gift,
   Heart,
   Lock,
@@ -184,13 +185,72 @@ export default async function HomePage() {
               >
                 {t.landing.nav.faq}
               </a>
-              <Link
-                href="/ucretsiz-cekilis"
-                className="whitespace-nowrap inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-gold-soft px-3.5 py-1.5 text-[13px] font-semibold text-primary-deep hover:bg-gold/30 transition-all"
-              >
-                <Sparkles className="h-3.5 w-3.5 shrink-0 text-gold-dark" />
-                {t.landing.footer.quickDraw}
-              </Link>
+              <div className="relative group">
+                <Link
+                  href="/ucretsiz-cekilis"
+                  className="whitespace-nowrap inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-gold-soft px-3.5 py-1.5 text-[13px] font-semibold text-primary-deep hover:bg-gold/30 transition-all"
+                >
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-gold-dark" />
+                  {locale === "tr"
+                    ? "Ücretsiz Araçlar"
+                    : locale === "de"
+                      ? "Gratis-Tools"
+                      : "Free Tools"}
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0 text-primary-deep/70 transition-transform group-hover:rotate-180" />
+                </Link>
+                <div className="pointer-events-none opacity-0 translate-y-1 group-hover:pointer-events-auto group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-150 absolute right-0 top-full pt-2 w-72 z-50">
+                  <div className="rounded-2xl border border-border bg-white/98 backdrop-blur-xl p-2 shadow-[0_18px_40px_rgba(48,35,42,0.14)] space-y-1">
+                    <Link
+                      href="/ucretsiz-cekilis"
+                      className="flex items-start gap-3 rounded-xl p-2.5 hover:bg-background transition-colors"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gold-soft text-primary">
+                        <Gift className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-bold text-primary-deep">
+                          {locale === "tr"
+                            ? "Aile & Arkadaş Çekilişi"
+                            : locale === "de"
+                              ? "Familien- & Freunde-Wichteln"
+                              : "Family & Friends Secret Santa"}
+                        </span>
+                        <span className="block text-[11px] text-muted leading-snug mt-0.5">
+                          {locale === "tr"
+                            ? "Eş kısıtı & hediye ipucuyla 30 sn'de kura"
+                            : locale === "de"
+                              ? "Ausschlussregeln & Geschenktipps in 30 Sek."
+                              : "Exclusions & gift hints in 30 seconds"}
+                        </span>
+                      </span>
+                    </Link>
+                    <Link
+                      href="/birlikte-kutla"
+                      className="flex items-start gap-3 rounded-xl p-2.5 hover:bg-background transition-colors"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
+                        <Heart className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-xs font-bold text-primary-deep">
+                          {locale === "tr"
+                            ? "Birlikte Kutla: Tebrik Zarfı"
+                            : locale === "de"
+                              ? "Gemeinsam Feiern: Grußumschlag"
+                              : "Celebrate Together: Group Card"}
+                        </span>
+                        <span className="block text-[11px] text-muted leading-snug mt-0.5">
+                          {locale === "tr"
+                            ? "Doğum günü & özel gün mühürlü anı panosu"
+                            : locale === "de"
+                              ? "Versiegelter Grußumschlag & PDF-Andenken"
+                              : "Sealed keepsake envelope & printable PDF"}
+                        </span>
+                      </span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
             </nav>
 
             <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
@@ -545,6 +605,96 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* PERSONAL & FAMILY FREE TOOLS STRIP (B2C -> B2B VIRAL BRIDGE) */}
+      <section className="mx-auto max-w-6xl w-full px-4 pb-16 sm:px-6">
+        <div className="rounded-3xl border border-border bg-surface/90 p-6 sm:p-8 shadow-xs space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+            <div className="space-y-1">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-soft/80 border border-gold/40 px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest text-primary-deep">
+                <Sparkles className="h-3 w-3 text-gold-dark" />
+                {locale === "tr"
+                  ? "Bireysel · Ücretsiz & Hesapsız"
+                  : locale === "de"
+                    ? "Privat · Kostenlos ohne Konto"
+                    : "Personal · Free & No Sign-Up"}
+              </span>
+              <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold text-primary-deep">
+                {locale === "tr"
+                  ? "Şirket değil, aile veya arkadaş grubu için mi?"
+                  : locale === "de"
+                    ? "Für Familie, Freunde oder besondere Anlässe?"
+                    : "Planning for family, friends, or a personal milestone?"}
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-muted max-w-md">
+              {locale === "tr"
+                ? "Surprillo'nun altın mühürlü zarf deneyimini hesap açmadan saniyeler içinde sevdiklerinle ücretsiz kullan."
+                : locale === "de"
+                  ? "Nutzen Sie Surprillos goldversiegelte Umschläge kostenlos mit Familie und Freunden."
+                  : "Enjoy Surprillo's gold-sealed envelope experience for free with family and friends — no account needed."}
+            </p>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <Link
+              href="/ucretsiz-cekilis"
+              className="group rounded-2xl border border-border bg-background/70 p-5 hover:border-primary/40 hover:bg-white transition-all flex items-start justify-between gap-4"
+            >
+              <div className="flex items-start gap-3.5 min-w-0">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-primary">
+                  <Gift className="h-5 w-5" />
+                </div>
+                <div className="space-y-1 min-w-0">
+                  <h3 className="text-sm sm:text-base font-bold text-primary-deep group-hover:text-primary transition-colors">
+                    {locale === "tr"
+                      ? "Akıllı Aile & Arkadaş Çekilişi"
+                      : locale === "de"
+                        ? "Smartes Familien- & Freunde-Wichteln"
+                        : "Smart Family & Friends Secret Santa"}
+                  </h3>
+                  <p className="text-xs text-muted leading-relaxed">
+                    {locale === "tr"
+                      ? "Eşler birbirini çekmesin kuralı, kişisel hediye ipuçları ve tek tıkla WhatsApp zarf paylaşımı."
+                      : locale === "de"
+                        ? "Paar-Ausschlussregeln, persönliche Geschenktipps und 1-Klick-WhatsApp-Einladung."
+                        : "Couple exclusions, personal gift hints, and 1-tap WhatsApp envelope sharing."}
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 shrink-0 text-muted group-hover:text-primary group-hover:translate-x-0.5 transition-all mt-1" />
+            </Link>
+
+            <Link
+              href="/birlikte-kutla"
+              className="group rounded-2xl border border-gold/45 bg-gold-soft/25 p-5 hover:border-primary/40 hover:bg-white transition-all flex items-start justify-between gap-4"
+            >
+              <div className="flex items-start gap-3.5 min-w-0">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-gold">
+                  <Heart className="h-5 w-5" />
+                </div>
+                <div className="space-y-1 min-w-0">
+                  <h3 className="text-sm sm:text-base font-bold text-primary-deep group-hover:text-primary transition-colors">
+                    {locale === "tr"
+                      ? "Birlikte Kutla: Mühürlü Tebrik Zarfı"
+                      : locale === "de"
+                        ? "Gemeinsam Feiern: Versiegelter Grußumschlag"
+                        : "Celebrate Together: Sealed Group Card"}
+                  </h3>
+                  <p className="text-xs text-muted leading-relaxed">
+                    {locale === "tr"
+                      ? "Doğum günü, mezuniyet veya öğretmenler günü için ortak tebrik notları topla; konfetili zarf ve PDF hatıra defteri oluştur."
+                      : locale === "de"
+                        ? "Sammeln Sie Glückwünsche für Geburtstage oder Abschiede in einem versiegelten Umschlag inkl. PDF."
+                        : "Collect heartfelt group wishes for birthdays, graduations, or milestones in a sealed envelope + printable PDF."}
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 shrink-0 text-muted group-hover:text-primary group-hover:translate-x-0.5 transition-all mt-1" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* EXECUTIVE CONVERSION BANNER WITH PHOTO BACKDROP */}
       <section className="mx-auto max-w-6xl w-full px-4 pb-18 sm:px-6">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#7B1738] via-[#9E2448] to-[#C88E45] p-8 sm:p-12 text-white border border-gold/50 shadow-2xl">
@@ -732,6 +882,15 @@ export default async function HomePage() {
                 <li>
                   <Link href="/ucretsiz-cekilis" className="hover:text-primary transition-colors">
                     {t.landing.footer.quickDraw}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/birlikte-kutla" className="hover:text-primary transition-colors">
+                    {locale === "tr"
+                      ? "Birlikte Kutla (Tebrik Zarfı)"
+                      : locale === "de"
+                        ? "Gemeinsam Feiern (Grußkarte)"
+                        : "Celebrate Together (Group Card)"}
                   </Link>
                 </li>
                 <li>
