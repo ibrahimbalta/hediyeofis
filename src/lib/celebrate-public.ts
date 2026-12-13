@@ -8,14 +8,102 @@ export const PUBLIC_NOTE_ACTION = "PUBLIC_CELEBRATION_NOTE";
 export const PUBLIC_BOARD_ENTITY = "CelebrationBoard";
 
 export const CELEBRATE_OCCASIONS = [
-  { id: "birthday", emoji: "🎂", label: "Doğum Günü", sampleTitle: (name: string) => `${name} İyi ki Doğdun!` },
-  { id: "graduation", emoji: "🎓", label: "Mezuniyet", sampleTitle: (name: string) => `${name} Tebrikler!` },
-  { id: "wedding", emoji: "💍", label: "Düğün / Nişan", sampleTitle: (name: string) => `${name} Bir Ömür Mutluluklar!` },
-  { id: "baby", emoji: "👶", label: "Hoş Geldin Bebek", sampleTitle: (name: string) => `Hoş Geldin ${name}!` },
-  { id: "teachers", emoji: "🍎", label: "Öğretmenler Günü", sampleTitle: (name: string) => `Canım Öğretmenimiz ${name}` },
-  { id: "mothers", emoji: "💐", label: "Anneler / Babalar Günü", sampleTitle: (name: string) => `Canım ${name}` },
-  { id: "farewell", emoji: "✨", label: "Veda / Yeni Başlangıç", sampleTitle: (name: string) => `${name} Yolun Açık Olsun!` },
-  { id: "custom", emoji: "🎁", label: "Özel Kutlama", sampleTitle: (name: string) => `${name} İçin Sürpriz` },
+  {
+    id: "birthday",
+    emoji: "🎂",
+    label: "Doğum Günü",
+    labels: { tr: "Doğum Günü", en: "Birthday", de: "Geburtstag" },
+    sampleTitle: (name: string) => `${name} İyi ki Doğdun!`,
+    sampleTitles: {
+      tr: (name: string) => `${name} İyi ki Doğdun!`,
+      en: (name: string) => `Happy Birthday, ${name}!`,
+      de: (name: string) => `Alles Gute zum Geburtstag, ${name}!`,
+    },
+  },
+  {
+    id: "graduation",
+    emoji: "🎓",
+    label: "Mezuniyet",
+    labels: { tr: "Mezuniyet", en: "Graduation", de: "Abschluss" },
+    sampleTitle: (name: string) => `${name} Tebrikler!`,
+    sampleTitles: {
+      tr: (name: string) => `${name} Tebrikler!`,
+      en: (name: string) => `Congrats, ${name}!`,
+      de: (name: string) => `Herzlichen Glückwunsch, ${name}!`,
+    },
+  },
+  {
+    id: "wedding",
+    emoji: "💍",
+    label: "Düğün / Nişan",
+    labels: { tr: "Düğün / Nişan", en: "Wedding / Engagement", de: "Hochzeit / Verlobung" },
+    sampleTitle: (name: string) => `${name} Bir Ömür Mutluluklar!`,
+    sampleTitles: {
+      tr: (name: string) => `${name} Bir Ömür Mutluluklar!`,
+      en: (name: string) => `Wishing You Joy, ${name}!`,
+      de: (name: string) => `Alles Glück der Welt, ${name}!`,
+    },
+  },
+  {
+    id: "baby",
+    emoji: "👶",
+    label: "Hoş Geldin Bebek",
+    labels: { tr: "Hoş Geldin Bebek", en: "New Baby", de: "Willkommen Baby" },
+    sampleTitle: (name: string) => `Hoş Geldin ${name}!`,
+    sampleTitles: {
+      tr: (name: string) => `Hoş Geldin ${name}!`,
+      en: (name: string) => `Welcome, ${name}!`,
+      de: (name: string) => `Willkommen, ${name}!`,
+    },
+  },
+  {
+    id: "teachers",
+    emoji: "🍎",
+    label: "Öğretmenler Günü",
+    labels: { tr: "Öğretmenler Günü", en: "Teacher Appreciation", de: "Danke an Lehrkraft" },
+    sampleTitle: (name: string) => `Canım Öğretmenimiz ${name}`,
+    sampleTitles: {
+      tr: (name: string) => `Canım Öğretmenimiz ${name}`,
+      en: (name: string) => `Thank You, ${name}!`,
+      de: (name: string) => `Vielen Dank, ${name}!`,
+    },
+  },
+  {
+    id: "mothers",
+    emoji: "💐",
+    label: "Anneler / Babalar Günü",
+    labels: { tr: "Anneler / Babalar Günü", en: "Mother's / Father's Day", de: "Mutter- / Vatertag" },
+    sampleTitle: (name: string) => `Canım ${name}`,
+    sampleTitles: {
+      tr: (name: string) => `Canım ${name}`,
+      en: (name: string) => `With Love, ${name}`,
+      de: (name: string) => `Von Herzen für ${name}`,
+    },
+  },
+  {
+    id: "farewell",
+    emoji: "✨",
+    label: "Veda / Yeni Başlangıç",
+    labels: { tr: "Veda / Yeni Başlangıç", en: "Farewell / New Chapter", de: "Abschied / Neustart" },
+    sampleTitle: (name: string) => `${name} Yolun Açık Olsun!`,
+    sampleTitles: {
+      tr: (name: string) => `${name} Yolun Açık Olsun!`,
+      en: (name: string) => `Best Wishes, ${name}!`,
+      de: (name: string) => `Alles Gute für die Zukunft, ${name}!`,
+    },
+  },
+  {
+    id: "custom",
+    emoji: "🎁",
+    label: "Özel Kutlama",
+    labels: { tr: "Özel Kutlama", en: "Special Occasion", de: "Besonderer Anlass" },
+    sampleTitle: (name: string) => `${name} İçin Sürpriz`,
+    sampleTitles: {
+      tr: (name: string) => `${name} İçin Sürpriz`,
+      en: (name: string) => `A Surprise for ${name}`,
+      de: (name: string) => `Eine Überraschung für ${name}`,
+    },
+  },
 ] as const;
 
 export const NOTE_ACCENTS = ["cream", "gold", "rose", "burgundy", "sage"] as const;
