@@ -23,7 +23,7 @@ export default async function ContactPage() {
   const { locale, t } = await getServerI18n();
 
   const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "destek@surprillo.com";
-  const salesEmail = process.env.SALES_EMAIL || "satis@surprillo.com";
+  const salesEmail = process.env.NEXT_PUBLIC_SALES_EMAIL || "ibrahimbalta@surprillo.com";
   const whatsappUrl = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || "";
   const companyLegalName =
     process.env.NEXT_PUBLIC_LEGAL_ENTITY_NAME || "Surprillo Teknoloji & Kurumsal SaaS";

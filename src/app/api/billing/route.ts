@@ -42,6 +42,6 @@ export async function GET() {
     paymentConfigured: provider.isConfigured() || stripeReady,
     paymentProvider: provider.isConfigured() ? provider.id : stripeReady ? "stripe" : provider.id,
     stripeConfigured: stripeReady,
-    salesEmail: process.env.SALES_EMAIL || null,
+    salesEmail: process.env.NEXT_PUBLIC_SALES_EMAIL || "ibrahimbalta@surprillo.com",
   });
 }
