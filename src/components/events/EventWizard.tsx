@@ -9,16 +9,26 @@ import { toast } from "sonner";
 import {
   ArrowLeft,
   ArrowRight,
+  Building2,
   Check,
   Gift,
+  Heart,
   Lock,
+  Plus,
+  Shuffle,
   Sparkles,
+  Trash2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { eventFormSchema, type EventFormValues } from "@/lib/validators";
+import {
+  DEFAULT_COMPANY_GIFT_OPTIONS,
+  type EventGiftMode,
+  type GiftOption,
+} from "@/lib/event-modes";
 import { EVENT_THEME_LIST, getLocalizedEventTheme } from "@/modules/events/themes";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import type { PlanFeature } from "@/modules/billing/plans";
@@ -60,6 +70,134 @@ export function EventWizard({
   const { locale } = useI18n();
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
+  const [giftMode, setGiftMode] = useState<EventGiftMode>("PEER_DRAW");
+  const [giftOptions, setGiftOptions] = useState<GiftOption[]>(
+    () => DEFAULT_COMPANY_GIFT_OPTIONS[locale] ?? DEFAULT_COMPANY_GIFT_OPTIONS.tr
+  );
+  const [allowDeliveryNote, setAllowDeliveryNote] = useState(true);
+  const [honoreeName, setHonoreeName] = useState("");
+  const [celebrationNote, setCelebrationNote] = useState("");
+
+  const modeCopy =
+    locale === "tr"
+      ? {
+          heading: "Hediyeleşme Modeli",
+          desc: "Etkinliğin nasıl işleyeceğini seçin: çalışanlar arası gizli kura, şirketten çalışana hediye seçimi veya tek kişiye ortak kutlama.",
+          models: [
+            {
+              id: "PEER_DRAW" as EventGiftMode,
+              title: "Gizli Çekiliş",
+              badge: "Çalışan ↔ Çalışan",
+              desc: "Kriptografik kura ile herkes bir çalışma arkadaşına gizlice hediye alır.",
+            },
+            {
+              id: "COMPANY_GIFT" as EventGiftMode,
+              title: "Şirketten Çalışana",
+              badge: "Kendi Hediyeni Seç",
+              desc: "İK seçenekleri belirler; çalışanlar zarfı açıp kendi hediyesini seçer, siz tek tıkla CSV alırsınız.",
+            },
+            {
+              id: "TEAM_CELEBRATION" as EventGiftMode,
+              title: "Ekip Kutlaması",
+              badge: "Tüm Ekip → 1 Kişi",
+              desc: "Doğum günü, veda veya terfi için kura olmadan ortak mühürlü tebrik panosu açılır.",
+            },
+          ],
+          optionsHeading: "Çalışanların Seçeceği Hediye Seçenekleri (2–8 seçenek)",
+          optionsDesc:
+            "Çalışanlar altın mühürlü zarfı açtığında bu seçeneklerden 1 tanesini seçer ve size toplu sipariş listesi (CSV) oluşur.",
+          addOption: "Hediye Seçeneği Ekle",
+          optionTitlePh: "Hediye adı (ör. Özel Kahve Seti)",
+          optionDescPh: "Kısa açıklama (isteğe bağlı)",
+          allowNoteLabel: "Çalışanlardan beden, adres veya ek teslimat notu istenebilsin",
+          honoreeHeading: "Kutlanan Çalışan Bilgileri",
+          honoreeLabel: "Kimi kutluyoruz? *",
+          honoreePh: "Örn: Zeynep Yılmaz — 5. İş Yıldönümü",
+          celebNoteLabel: "Ekip için kısa kutlama notu (isteğe bağlı)",
+          celebNotePh: "Örn: Cuma 16:00'da sürpriz zarfı birlikte açacağız!",
+          themeHeading: "Görsel Tema & Zarf Atmosferi",
+          errOptions: "Şirketten Çalışana modunda en az 2 geçerli hediye seçeneği girin.",
+          errHonoree: "Ekip Kutlaması modunda kutlanan kişinin adını yazın.",
+        }
+      : locale === "de"
+        ? {
+            heading: "Geschenkemodell wählen",
+            desc: "Wählen Sie den Ablauf: geheimes Wichteln, Firmengeschenk zur Auswahl oder gemeinsame Team-Feier.",
+            models: [
+              {
+                id: "PEER_DRAW" as EventGiftMode,
+                title: "Geheimes Wichteln",
+                badge: "Team ↔ Team",
+                desc: "Kryptografische Auslosung — jede Person beschenkt geheim ein Teammitglied.",
+              },
+              {
+                id: "COMPANY_GIFT" as EventGiftMode,
+                title: "Firmengeschenk",
+                badge: "Geschenk wählen",
+                desc: "HR definiert 2–8 Optionen; Mitarbeitende wählen im Umschlag ihr Wunschgeschenk inkl. CSV-Export.",
+              },
+              {
+                id: "TEAM_CELEBRATION" as EventGiftMode,
+                title: "Team-Feier",
+                badge: "Alle → 1 Person",
+                desc: "Gemeinsame Grußwand ohne Auslosung für Geburtstag, Abschied oder Jubiläum.",
+              },
+            ],
+            optionsHeading: "Geschenkoptionen für Mitarbeitende (2–8 Optionen)",
+            optionsDesc:
+              "Mitarbeitende öffnen ihren Umschlag, wählen 1 Option und HR exportiert die Bestellliste als CSV.",
+            addOption: "Option hinzufügen",
+            optionTitlePh: "Geschenkname (z. B. Kaffee-Set)",
+            optionDescPh: "Kurze Beschreibung (optional)",
+            allowNoteLabel: "Größen-, Adress- oder Lieferhinweis von Mitarbeitenden abfragen",
+            honoreeHeading: "Gefeierte Person",
+            honoreeLabel: "Wen feiern wir? *",
+            honoreePh: "z. B. Anna Weber — 5. Firmenjubiläum",
+            celebNoteLabel: "Hinweis ans Team (optional)",
+            celebNotePh: "z. B. Am Freitag um 16 Uhr überreichen wir den Umschlag!",
+            themeHeading: "Visuelles Thema & Umschlag-Design",
+            errOptions: "Bitte geben Sie mindestens 2 gültige Geschenkoptionen an.",
+            errHonoree: "Bitte geben Sie den Namen der gefeierten Person an.",
+          }
+        : {
+            heading: "Choose Gifting Model",
+            desc: "Pick how this event works: peer-to-peer Secret Santa, company-funded gift choice, or a 1-person team celebration.",
+            models: [
+              {
+                id: "PEER_DRAW" as EventGiftMode,
+                title: "Secret Draw",
+                badge: "Peer ↔ Peer",
+                desc: "Cryptographic 1-to-1 draw where colleagues exchange surprise gifts.",
+              },
+              {
+                id: "COMPANY_GIFT" as EventGiftMode,
+                title: "Company Gift Picker",
+                badge: "Company → Staff",
+                desc: "HR curates 2–8 gift options; employees open their envelope, pick a gift & HR exports CSV orders.",
+              },
+              {
+                id: "TEAM_CELEBRATION" as EventGiftMode,
+                title: "Team Celebration",
+                badge: "Team → 1 Person",
+                desc: "No draw — celebrate one colleague's birthday, farewell, or milestone with a shared Kudoboard.",
+              },
+            ],
+            optionsHeading: "Curated Gift Options for Employees (2–8 options)",
+            optionsDesc:
+              "Employees open their gold-sealed envelope to choose 1 gift, and HR downloads a ready-to-order CSV.",
+            addOption: "Add Gift Option",
+            optionTitlePh: "Gift title (e.g. Artisan Coffee Set)",
+            optionDescPh: "Short description (optional)",
+            allowNoteLabel: "Allow employees to include size, shipping address, or delivery notes",
+            honoreeHeading: "Celebration Honoree",
+            honoreeLabel: "Who are we celebrating? *",
+            honoreePh: "e.g. Sarah Jenkins — 5th Work Anniversary",
+            celebNoteLabel: "Note for the team (optional)",
+            celebNotePh: "e.g. We'll reveal the sealed board together on Friday at 4 PM!",
+            themeHeading: "Visual Theme & Envelope Style",
+            errOptions: "Please add at least 2 valid gift options for Company Gift mode.",
+            errHonoree: "Please enter the honoree's name for Team Celebration mode.",
+          };
 
   const wiz =
     locale === "tr"
@@ -165,6 +303,19 @@ export function EventWizard({
   const errors = form.formState.errors;
 
   async function goNext() {
+    if (step === 1) {
+      if (giftMode === "COMPANY_GIFT") {
+        const validOpts = giftOptions.filter((o) => o.title.trim().length >= 2);
+        if (validOpts.length < 2) {
+          toast.error(modeCopy.errOptions);
+          return;
+        }
+      }
+      if (giftMode === "TEAM_CELEBRATION" && honoreeName.trim().length < 2) {
+        toast.error(modeCopy.errHonoree);
+        return;
+      }
+    }
     const fields = STEP_FIELDS[step];
     const ok = await form.trigger(fields);
     if (!ok) return;
@@ -186,6 +337,15 @@ export function EventWizard({
   async function onSubmit(data: EventFormValues) {
     setSubmitting(true);
     try {
+      const cleanedOptions = giftOptions
+        .filter((o) => o.title.trim().length >= 2)
+        .map((o, idx) => ({
+          id: o.id || `opt-${idx + 1}`,
+          title: o.title.trim(),
+          description: o.description.trim(),
+          emoji: o.emoji.trim() || "🎁",
+        }));
+
       const res = await fetch("/api/events", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -193,6 +353,14 @@ export function EventWizard({
           companyId,
           ...data,
           currency: "TRY",
+          giftModeConfig: {
+            mode: giftMode,
+            giftOptions: giftMode === "COMPANY_GIFT" ? cleanedOptions : [],
+            allowDeliveryNote,
+            honoreeName: giftMode === "TEAM_CELEBRATION" ? honoreeName.trim() : "",
+            celebrationNote:
+              giftMode === "TEAM_CELEBRATION" ? celebrationNote.trim() : "",
+          },
         }),
       });
       const json = await res.json();
@@ -258,45 +426,257 @@ export function EventWizard({
 
       <form onSubmit={form.handleSubmit(onSubmit)}>
         <Card>
-          {/* STEP 1: TYPE */}
+          {/* STEP 1: GIFTING MODEL + VISUAL THEME */}
           {step === 1 && (
             <>
               <CardHeader>
                 <CardTitle className="font-[family-name:var(--font-display)] text-xl text-primary-deep">
                   {wiz.s1Title}
                 </CardTitle>
-                <CardDescription>{wiz.s1Desc}</CardDescription>
+                <CardDescription>{modeCopy.desc}</CardDescription>
               </CardHeader>
-              <CardContent className="grid gap-3 sm:grid-cols-3">
-                {EVENT_THEME_LIST.map((baseTheme) => {
-                  const theme = getLocalizedEventTheme(baseTheme.type, locale);
-                  const selected = values.type === theme.type;
-                  return (
-                    <button
-                      key={theme.type}
-                      type="button"
-                      onClick={() => {
-                        form.setValue("type", theme.type, { shouldValidate: true });
-                        form.setValue("title", theme.label);
-                      }}
-                      className={`rounded-2xl p-4 text-left border transition-all cursor-pointer space-y-2 ${
-                        selected
-                          ? "border-primary bg-primary/5 ring-2 ring-primary/20"
-                          : "border-border bg-background/60 hover:border-border-strong"
-                      }`}
-                    >
-                      <div
-                        className={`h-2.5 w-10 rounded-full bg-gradient-to-r ${theme.envelopeGradient}`}
-                      />
-                      <div className="text-sm font-bold text-foreground">
-                        {theme.shortLabel}
-                      </div>
-                      <p className="text-[11px] text-muted leading-relaxed">
-                        {theme.description}
+              <CardContent className="space-y-6">
+                {/* 3 Corporate Gifting Models */}
+                <div className="space-y-2.5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted">
+                    {modeCopy.heading}
+                  </p>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {modeCopy.models.map((m) => {
+                      const active = giftMode === m.id;
+                      const Icon =
+                        m.id === "COMPANY_GIFT"
+                          ? Building2
+                          : m.id === "TEAM_CELEBRATION"
+                            ? Heart
+                            : Shuffle;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => {
+                            setGiftMode(m.id);
+                            if (m.id === "TEAM_CELEBRATION") {
+                              form.setValue("communityEnabled", true);
+                            }
+                          }}
+                          className={`rounded-2xl p-4 text-left border transition-all cursor-pointer space-y-2 ${
+                            active
+                              ? "border-primary bg-primary/[0.06] ring-2 ring-primary/25 shadow-xs"
+                              : "border-border bg-background/60 hover:border-border-strong"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+                                active
+                                  ? "bg-primary text-gold"
+                                  : "bg-surface-muted text-primary"
+                              }`}
+                            >
+                              <Icon className="h-4 w-4" />
+                            </span>
+                            <span className="rounded-full bg-gold-soft/80 border border-gold/40 px-2 py-0.5 text-[10px] font-bold text-primary-deep">
+                              {m.badge}
+                            </span>
+                          </div>
+                          <div className="text-sm font-bold text-primary-deep">
+                            {m.title}
+                          </div>
+                          <p className="text-[11px] text-muted leading-relaxed">
+                            {m.desc}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Company Gift Options Builder */}
+                {giftMode === "COMPANY_GIFT" && (
+                  <div className="rounded-2xl border border-gold/50 bg-gold-soft/25 p-4 sm:p-5 space-y-3.5">
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-bold text-primary-deep flex items-center gap-1.5">
+                        <Gift className="h-3.5 w-3.5 text-primary" />
+                        {modeCopy.optionsHeading}
                       </p>
-                    </button>
-                  );
-                })}
+                      <p className="text-[11px] text-muted">{modeCopy.optionsDesc}</p>
+                    </div>
+
+                    <div className="space-y-2">
+                      {giftOptions.map((opt, idx) => (
+                        <div
+                          key={opt.id}
+                          className="grid grid-cols-12 gap-2 items-center rounded-xl bg-surface border border-border/80 p-2"
+                        >
+                          <Input
+                            value={opt.emoji}
+                            onChange={(e) =>
+                              setGiftOptions((prev) =>
+                                prev.map((o, i) =>
+                                  i === idx ? { ...o, emoji: e.target.value } : o
+                                )
+                              )
+                            }
+                            maxLength={4}
+                            className="col-span-2 sm:col-span-1 text-center px-1"
+                            aria-label="Emoji"
+                          />
+                          <Input
+                            value={opt.title}
+                            onChange={(e) =>
+                              setGiftOptions((prev) =>
+                                prev.map((o, i) =>
+                                  i === idx ? { ...o, title: e.target.value } : o
+                                )
+                              )
+                            }
+                            maxLength={80}
+                            placeholder={modeCopy.optionTitlePh}
+                            className="col-span-8 sm:col-span-5"
+                          />
+                          <Input
+                            value={opt.description}
+                            onChange={(e) =>
+                              setGiftOptions((prev) =>
+                                prev.map((o, i) =>
+                                  i === idx
+                                    ? { ...o, description: e.target.value }
+                                    : o
+                                )
+                              )
+                            }
+                            maxLength={180}
+                            placeholder={modeCopy.optionDescPh}
+                            className="col-span-10 sm:col-span-5"
+                          />
+                          <div className="col-span-2 sm:col-span-1 flex justify-end">
+                            {giftOptions.length > 2 && (
+                              <Button
+                                type="button"
+                                size="icon"
+                                variant="ghost"
+                                onClick={() =>
+                                  setGiftOptions((prev) =>
+                                    prev.filter((_, i) => i !== idx)
+                                  )
+                                }
+                                aria-label="Sil"
+                              >
+                                <Trash2 className="h-4 w-4 text-error" />
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                      {giftOptions.length < 8 && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() =>
+                            setGiftOptions((prev) => [
+                              ...prev,
+                              {
+                                id: `opt-${Date.now()}`,
+                                title: "",
+                                description: "",
+                                emoji: "🎁",
+                              },
+                            ])
+                          }
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          {modeCopy.addOption} ({giftOptions.length}/8)
+                        </Button>
+                      )}
+                      <label className="inline-flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={allowDeliveryNote}
+                          onChange={(e) => setAllowDeliveryNote(e.target.checked)}
+                          className="h-4 w-4 accent-primary rounded"
+                        />
+                        {modeCopy.allowNoteLabel}
+                      </label>
+                    </div>
+                  </div>
+                )}
+
+                {/* Team Celebration Honoree Panel */}
+                {giftMode === "TEAM_CELEBRATION" && (
+                  <div className="rounded-2xl border border-gold/50 bg-gold-soft/25 p-4 sm:p-5 space-y-3">
+                    <p className="text-xs font-bold text-primary-deep flex items-center gap-1.5">
+                      <Heart className="h-3.5 w-3.5 text-accent" />
+                      {modeCopy.honoreeHeading}
+                    </p>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-foreground">
+                          {modeCopy.honoreeLabel}
+                        </label>
+                        <Input
+                          value={honoreeName}
+                          onChange={(e) => setHonoreeName(e.target.value)}
+                          maxLength={80}
+                          placeholder={modeCopy.honoreePh}
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-foreground">
+                          {modeCopy.celebNoteLabel}
+                        </label>
+                        <Input
+                          value={celebrationNote}
+                          onChange={(e) => setCelebrationNote(e.target.value)}
+                          maxLength={240}
+                          placeholder={modeCopy.celebNotePh}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Visual Theme Grid */}
+                <div className="space-y-2.5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted">
+                    {modeCopy.themeHeading}
+                  </p>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {EVENT_THEME_LIST.map((baseTheme) => {
+                      const theme = getLocalizedEventTheme(baseTheme.type, locale);
+                      const selected = values.type === theme.type;
+                      return (
+                        <button
+                          key={theme.type}
+                          type="button"
+                          onClick={() => {
+                            form.setValue("type", theme.type, { shouldValidate: true });
+                            form.setValue("title", theme.label);
+                          }}
+                          className={`rounded-2xl p-4 text-left border transition-all cursor-pointer space-y-2 ${
+                            selected
+                              ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                              : "border-border bg-background/60 hover:border-border-strong"
+                          }`}
+                        >
+                          <div
+                            className={`h-2.5 w-10 rounded-full bg-gradient-to-r ${theme.envelopeGradient}`}
+                          />
+                          <div className="text-sm font-bold text-foreground">
+                            {theme.shortLabel}
+                          </div>
+                          <p className="text-[11px] text-muted leading-relaxed">
+                            {theme.description}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </CardContent>
             </>
           )}

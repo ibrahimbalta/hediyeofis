@@ -23,6 +23,7 @@ import {
 } from "@/lib/security";
 import { createEventSchema } from "@/lib/validators";
 import { writeAuditLog } from "@/lib/audit";
+import { eventModeConfigSchema, saveEventModeConfig } from "@/lib/event-modes";
 import { notifyManyUsers } from "@/lib/notifications";
 import { broadcastCompanyWebhook } from "@/lib/webhooks";
 import { canManageEvent } from "@/modules/rbac/permissions";
@@ -156,6 +157,44 @@ export async function POST(request: NextRequest) {
     }
 
     const data = parsed.data;
+    const rawModeParsed = body.giftModeConfig
+      ? eventModeConfigSchema.safeParse(body.giftModeConfig)
+      : {
+          success: true as const,
+          data: {
+            mode: "PEER_DRAW" as const,
+            giftOptions: [],
+            allowDeliveryNote: true,
+            honoreeName: "",
+            celebrationNote: "",
+          },
+        };
+
+    if (!rawModeParsed.success) {
+      return NextResponse.json(
+        {
+          error:
+            rawModeParsed.error.issues[0]?.message ??
+            "Etkinlik hediyeleşme modeli ayarları geçersiz.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const modeConfig = rawModeParsed.data;
+    if (modeConfig.mode === "COMPANY_GIFT" && modeConfig.giftOptions.length < 2) {
+      return NextResponse.json(
+        { error: "Şirketten Çalışana hediye modunda en az 2 hediye seçeneği tanımlamalısınız." },
+        { status: 400 }
+      );
+    }
+    if (modeConfig.mode === "TEAM_CELEBRATION" && modeConfig.honoreeName.trim().length < 2) {
+      return NextResponse.json(
+        { error: "Ekip Kutlaması modunda kutlanan kişinin adını yazmalısınız." },
+        { status: 400 }
+      );
+    }
+
     const targetDepartments = data.scope === "DEPARTMENTS" ? data.departmentIds : [];
 
     // RBAC check (handles DEPARTMENT_MANAGER scoping too)
@@ -180,7 +219,7 @@ export async function POST(request: NextRequest) {
     if (data.matchingMode !== "ANY") {
       await assertFeature(membership.companyId, "smartRules", "Akıllı Eşleştirme Kuralları");
     }
-    if (data.communityEnabled) {
+    if (data.communityEnabled && modeConfig.mode !== "TEAM_CELEBRATION") {
       await assertFeature(membership.companyId, "community", "Surprillo Topluluk");
     }
     if (data.recurrence !== "NONE") {
@@ -243,7 +282,8 @@ export async function POST(request: NextRequest) {
         matchingMode: data.matchingMode,
         avoidRepeats: data.avoidRepeats,
         messagingEnabled: data.messagingEnabled,
-        communityEnabled: data.communityEnabled,
+        communityEnabled:
+          modeConfig.mode === "TEAM_CELEBRATION" ? true : data.communityEnabled,
         recurrence: data.recurrence,
         eventDate,
         drawDate,
@@ -276,6 +316,10 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    if (modeConfig.mode !== "PEER_DRAW") {
+      await saveEventModeConfig(membership.companyId, event.id, user.id, modeConfig);
+    }
+
     await writeAuditLog({
       companyId: membership.companyId,
       actorId: user.id,
@@ -285,12 +329,27 @@ export async function POST(request: NextRequest) {
       metadata: {
         title: event.title,
         type: event.type,
+        giftMode: modeConfig.mode,
         scope: event.scope,
         minBudget: event.minBudget,
         maxBudget: event.maxBudget,
       },
       ipAddress: getClientIp(request),
     });
+
+    const notifMessage =
+      modeConfig.mode === "COMPANY_GIFT"
+        ? `${event.title} başladı! Şirketinizden size özel hediye seçenekleri hazır — zarfınızı açıp beğendiğiniz hediyeyi seçin.`
+        : modeConfig.mode === "TEAM_CELEBRATION"
+          ? `${modeConfig.honoreeName} için ekip kutlaması başladı! Ortak tebrik panosuna mesajınızı bırakın.`
+          : `${event.title} etkinliği oluşturuldu! Bütçe: ${event.minBudget}-${event.maxBudget} TL. Katılımınızı onaylayıp hediye tercihlerinizi ekleyebilirsiniz.`;
+
+    const notifCta =
+      modeConfig.mode === "COMPANY_GIFT"
+        ? "Hediyeni Seç"
+        : modeConfig.mode === "TEAM_CELEBRATION"
+          ? "Tebrik Notu Bırak"
+          : "Etkinliği İncele";
 
     await notifyManyUsers(
       members.map((m) => ({
@@ -300,16 +359,16 @@ export async function POST(request: NextRequest) {
         eventId: event.id,
         type: NotificationType.NEW_EVENT,
         title: `Yeni Etkinlik: ${event.title}`,
-        message: `${event.title} etkinliği oluşturuldu! Bütçe: ${event.minBudget}-${event.maxBudget} TL. Katılımınızı onaylayıp hediye tercihlerinizi ekleyebilirsiniz.`,
+        message: notifMessage,
         link: `/etkinlikler/${event.id}`,
-        ctaLabel: "Etkinliği İncele",
+        ctaLabel: notifCta,
       }))
     );
 
     await broadcastCompanyWebhook(membership.companyId, "new_event", {
       title: `Yeni Etkinlik: ${event.title}`,
-      message: `${event.title} etkinliği başladı! Katılımınızı onaylayıp hediye tercihlerinizi ekleyebilirsiniz.`,
-      ctaLabel: "Etkinliği İncele",
+      message: notifMessage,
+      ctaLabel: notifCta,
       path: `/etkinlikler/${event.id}`,
       meta: [
         { label: "Bütçe", value: `${event.minBudget} – ${event.maxBudget} ${event.currency}` },

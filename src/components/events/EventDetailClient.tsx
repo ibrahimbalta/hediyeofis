@@ -40,7 +40,10 @@ import {
 import { Input, Select } from "@/components/ui/input";
 import { ProgressBar } from "@/components/ui/progress";
 import { ErrorState, LoadingState } from "@/components/ui/states";
+import { CompanyGiftChoicePanel } from "@/components/events/CompanyGiftChoicePanel";
+import { TeamCelebrationPanel } from "@/components/events/TeamCelebrationPanel";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import type { EventModeConfig } from "@/lib/event-modes";
 
 interface EventDetailResponse {
   event: {
@@ -60,6 +63,7 @@ interface EventDetailResponse {
     createdBy: { id: string; name: string };
   };
   isAdmin: boolean;
+  modeConfig?: EventModeConfig;
   stats: {
     totalCompanyMembers: number;
     joinedCount: number;
@@ -452,7 +456,9 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
     );
   }
 
-  const { event, isAdmin, stats, myStatus, participants, exclusions } = data;
+  const { event, isAdmin, modeConfig, stats, myStatus, participants, exclusions } = data;
+  const giftMode = modeConfig?.mode ?? "PEER_DRAW";
+  const isPeerDraw = giftMode === "PEER_DRAW";
   const isOpen = event.status === "OPEN" || event.status === "DRAFT";
   const isDrawn = event.status === "DRAWN" || event.status === "COMPLETED";
   const joinedParticipants = participants.filter((p) => p.status === "JOINED");
@@ -483,6 +489,24 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
                     ? c.statusCompleted
                     : c.statusOpen}
               </Badge>
+              {giftMode === "COMPANY_GIFT" && (
+                <Badge variant="burgundy">
+                  {locale === "tr"
+                    ? "Şirketten Çalışana"
+                    : locale === "de"
+                      ? "Firmengeschenk"
+                      : "Company Gift Picker"}
+                </Badge>
+              )}
+              {giftMode === "TEAM_CELEBRATION" && (
+                <Badge variant="burgundy">
+                  {locale === "tr"
+                    ? "Ekip Kutlaması"
+                    : locale === "de"
+                      ? "Team-Feier"
+                      : "Team Celebration"}
+                </Badge>
+              )}
               <CountdownBadge
                 targetDate={isDrawn ? event.eventDate : event.drawDate}
                 label={isDrawn ? c.cdGift : c.cdDraw}
@@ -673,8 +697,20 @@ export function EventDetailClient({ eventId }: { eventId: string }) {
         </div>
       </Card>
 
-      {/* Admin Controls */}
-      {isAdmin && (
+      {/* Mode-Specific Experience Panels */}
+      {giftMode === "COMPANY_GIFT" && (
+        <CompanyGiftChoicePanel eventId={event.id} isAdmin={isAdmin} />
+      )}
+      {giftMode === "TEAM_CELEBRATION" && (
+        <TeamCelebrationPanel
+          eventId={event.id}
+          honoreeName={modeConfig?.honoreeName || event.title}
+          celebrationNote={modeConfig?.celebrationNote}
+        />
+      )}
+
+      {/* Admin Controls (Peer Draw Management) */}
+      {isAdmin && isPeerDraw && (
         <Card className="border-primary/20">
           <CardHeader className="p-4 sm:p-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">

@@ -10,6 +10,7 @@ import {
 } from "@/lib/session";
 import { csrfErrorResponse, getClientIp, verifyCsrfOrigin } from "@/lib/security";
 import { writeAuditLog } from "@/lib/audit";
+import { getEventModeConfig } from "@/lib/event-modes";
 import { canManageEvent } from "@/modules/rbac/permissions";
 
 export async function GET(
@@ -68,6 +69,7 @@ export async function GET(
     myReceivedAssignment,
     totalScopedMembers,
     deliveryGrouped,
+    modeConfig,
   ] = await Promise.all([
     prisma.assignment.count({
       where: { eventId: event.id, revealedAt: { not: null } },
@@ -103,6 +105,7 @@ export async function GET(
           _count: { _all: true },
         })
       : Promise.resolve([]),
+    getEventModeConfig(event.companyId, event.id),
   ]);
 
   const deliveryCounts: Record<string, number> = {
@@ -148,6 +151,7 @@ export async function GET(
       createdAt: event.createdAt,
     },
     isAdmin: isManager,
+    modeConfig,
     stats: {
       totalCompanyMembers: totalScopedMembers,
       joinedCount: joinedParticipants.length,
